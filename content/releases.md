@@ -1,10 +1,142 @@
 ---
 title: "Notes de version"
-description: "Nouveautés, corrections et points de migration de Raiton 6.10."
+description: "Nouveautés, corrections et points de migration de Raiton 6.14."
 section: versions
 order: 70
 since: "6.0"
 ---
+
+## 6.14.0-beta.33
+
+**30 novembre 2026** · `v6.14.0-beta.33` · [Comparer sur GitHub](https://github.com/protorians/raiton/compare/v6.13.0-beta.32...v6.14.0-beta.33)
+
+La version 6.14 ajoute les kits d'intégration ORM et rend le CLI extensible par
+le projet et par des packages.
+
+### Kits ORM
+
+- `raiton generate orm:prisma|drizzle|typeorm|kysely|sequelize <directory>`.
+- Chaque kit produit un provider DI, un dépôt générique, un service avec
+  `ping()` et transaction, puis un `index.ts`.
+- La cible est un répertoire relatif au projet ; `--dry-run`, `--force` et
+  `--json` sont supportés.
+- Aucune dépendance n'est installée et rien n'est écrasé sans `--force`.
+
+### CLI extensible
+
+- Commandes de projet dans `.raiton/cli/commands/*.command.ts`, chargées après
+  les commandes du framework.
+- `raiton generate command <name>` produit le squelette.
+- `main.cli.ts` et `defineCli({ packages })` autorisent des packages de
+  `node_modules` à fournir des commandes, `setup` ou `register`.
+- `.gitignore` ignore `.raiton/*` mais versionne `.raiton/cli/` ; `doctor`
+  détecte l'ancien ignore global et `--fix` le corrige.
+
+### Migration depuis 6.13
+
+Aucun changement cassant. Les commandes existantes restent inchangées. Ajoutez
+`main.cli.ts` et le dossier `.raiton/cli/` seulement si vous étendez le CLI.
+
+## 6.13.0-beta.32
+
+**28 novembre 2026** · `v6.13.0-beta.32` · [Comparer sur GitHub](https://github.com/protorians/raiton/compare/v6.12.0-beta.31...v6.13.0-beta.32)
+
+La version 6.13 livre le runtime événementiel, le transport MCP HTTP autonome et
+un CLI durci pour l'outillage.
+
+### Runtime événementiel
+
+- Contrats typés `defineEvent()`, abonnés `@EventSubscriber` / `@OnEvent` et
+  `EventBus` injectable.
+- Transports mémoire et queue, Redis Streams et RabbitMQ topic, consumer groups,
+  retries avec backoff, DLQ, idempotence, ordre par clé et outbox.
+- Découverte par scan, bridge et HMR, mode worker, manifeste et export AsyncAPI.
+- CLI `raiton events` : catalogue, graphe, publication, tail, DLQ, check et
+  AsyncAPI.
+- Générateurs `event` et `subscriber`, harnais de test, métriques, traces et
+  benchmarks.
+
+### MCP HTTP
+
+- `raiton mcp serve <server> --http --port <port> --token <token>` sert un
+  serveur MCP autonome en Streamable HTTP.
+- Sessions `mcp-session-id`, notifications `202`, versions inconnues `406` et
+  flux SSE `GET`.
+- La même suite de conformité couvre HTTP et stdio.
+
+### CLI
+
+- `dev`, `build` et `start` émettent des événements NDJSON avec `--json`
+  (`spawned`, `starting`, `ready`, `built`, `child-exit`).
+- `start --worker` / `--events` sert le runtime sans HTTP ; `build --bootstrap`
+  démarre sans compiler.
+- Erreurs enrichies (`details`, `hint`), codes de sortie stables et commandes
+  déterministes pour l'outillage.
+- `new` demande template et runtime en terminal ; `generate` suit `rootDir`.
+
+### Migration depuis 6.12
+
+Aucun changement cassant. Le runtime événementiel est opt-in : sans abonné,
+aucun transport n'est connecté. Les scripts qui parsent `--json` doivent
+accepter les événements NDJSON des commandes longues.
+
+## 6.12.0-beta.31
+
+**27 novembre 2026** · `v6.12.0-beta.31` · [Comparer sur GitHub](https://github.com/protorians/raiton/compare/v6.11.1-beta.30...v6.12.0-beta.31)
+
+La version 6.12 ajoute l'artifact bridge pour monter les artefacts hors
+convention sans modifier le scan existant.
+
+### Artifact bridge
+
+- Fichier `artifacts.bridge.ts` auto-découvert, avec classification par
+  métadonnées.
+- Support des packages npm, fichiers locaux hors convention, middleware, hooks
+  et délégation de plugins.
+- Découverte des dépendances directes via `package.json#raiton.artifacts`.
+- Origine `scan`/`bridge` exposée dans le manifeste, `artifact`, `inspect`,
+  `why` et `doctor`.
+- Diagnostics `BRIDGE_*` stables et rechargement à chaud du bridge.
+- Compilation Node.js dédiée (`artifacts.bridge.mjs`).
+
+### Migration depuis 6.11
+
+Aucun changement cassant. Sans `artifacts.bridge.ts`, le scan des artefacts est
+identique.
+
+## 6.11.1-beta.30
+
+**27 novembre 2026** · `v6.11.1-beta.30` · [Comparer sur GitHub](https://github.com/protorians/raiton/compare/v6.11.0-beta.29...v6.11.1-beta.30)
+
+Correctif de documentation et de préparation de la 6.12. Aucun changement
+d'API par rapport à la 6.11.0.
+
+## 6.11.0-beta.29
+
+**27 novembre 2026** · `v6.11.0-beta.29` · [Comparer sur GitHub](https://github.com/protorians/raiton/compare/v6.10.0-beta.28...v6.11.0-beta.29)
+
+La version 6.11 ajoute le debug runtime assisté par IA. La surface est opt-in et
+n'altère pas le comportement existant quand elle n'est pas activée.
+
+### Debug runtime
+
+- Commandes `call`, `requests`, `explain` et `verify`, plus le rejeu via
+  `call --replay`.
+- Journal de requêtes borné en mémoire, avec expurgation, chronologie,
+  emplacement source et détection de fraîcheur HMR.
+- Serveur MCP de debug (`raiton mcp debug`) en stdio et HTTP, avec scopes,
+  audit et suite de conformité.
+- Erreurs enrichies : `hint`, valeurs attendues et reçues, emplacement du
+  contrat.
+- Exemples de routes et documentation d'erreurs publiés dans le manifeste et
+  OpenAPI.
+- Surfaces désactivées par défaut en production, liaison locale et jeton
+  comparé en temps constant.
+
+### Migration depuis 6.10
+
+Aucun changement cassant. Le debug est désactivé en production tant que
+`debug.enabled` n'est pas vrai.
 
 ## 6.10.0-beta.28
 
@@ -108,6 +240,10 @@ bun raiton client --out ./sdk
 
 | Version | Point clé |
 |---|---|
+| 6.14 | Kits ORM et CLI extensible |
+| 6.13 | Runtime événementiel, MCP HTTP et CLI NDJSON |
+| 6.12 | Artifact bridge |
+| 6.11 | Debug runtime assisté par IA |
 | 6.10 | Performance, benchmarks et consolidation |
 | 6.9 | Contrats, manifeste, MCP stdio, observabilité, CLI |
 | 6.8 | Scheduler et files d'attente |

@@ -12,7 +12,7 @@ Raiton follows `MAJOR.MINOR.PATCH` versioning with a pre-release suffix
 during beta:
 
 ```text
-6.10.0-beta.28
+6.14.0-beta.33
 │ │ │  │   └─ numéro de build beta
 │ │ │  └───── pré-release
 │ │ └──────── patch
@@ -31,7 +31,11 @@ codes and published contracts remain stable.
 
 | Version | Status | Documentation |
 |---|---|---|
-| 6.10 | **latest** | [Read](/docs/6.10) |
+| 6.14 | **latest** | [Read](/docs/6.14) |
+| 6.13 | archived | [Read](/docs/6.13) |
+| 6.12 | archived | [Read](/docs/6.12) |
+| 6.11 | archived | [Read](/docs/6.11) |
+| 6.10 | archived | [Read](/docs/6.10) |
 | 6.9 | archived | [Read](/docs/6.9) |
 | 6.8 | archived | [Read](/docs/6.8) |
 | 6.7 | archived | [Read](/docs/6.7) |
@@ -49,6 +53,41 @@ versions.
 - Public error codes are never reused.
 
 ## Migration
+
+### 6.13 → 6.14
+
+No breaking changes. Two opt-in additions:
+
+1. Generate an [ORM kit](/docs/orm) with
+   `raiton generate orm:<orm> source/database` if you want the provider /
+   repository / service wiring.
+2. Extend the CLI with `.raiton/cli/commands/*.command.ts` and `main.cli.ts` if
+   needed. Make sure `.raiton/cli/` is versioned: `raiton doctor --fix`.
+
+### 6.12 → 6.13
+
+No breaking changes. The [event runtime](/docs/events) is opt-in: without a
+discovered subscriber, no transport is connected.
+
+1. Declare contracts with `defineEvent()` and subscribers with
+   `@EventSubscriber()` / `@OnEvent()`.
+2. Pick a transport: `memory` in development, `redis-streams` or `rabbitmq` in
+   production.
+3. Enable the DLQ and idempotency before production.
+4. If you parse `--json` on `dev`, `build` or `start`, accept NDJSON events from
+   now on.
+
+### 6.11 → 6.12
+
+No breaking changes. Add `artifacts.bridge.ts` only if you mount
+non-conventional artifacts. Otherwise, the suffix scan is unchanged. Public
+errors keep their fields and gain `hint` and `location`.
+
+### 6.10 → 6.11
+
+No breaking changes. The [runtime debug](/docs/debug) is an opt-in surface:
+enable `debug.enabled` if you want `call`, `requests`, `explain`, `verify` or
+the debug MCP in production.
 
 ### 6.9 → 6.10
 

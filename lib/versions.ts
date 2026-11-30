@@ -28,7 +28,11 @@ interface VersionCopy {
 }
 
 const VERSIONS_BASE: VersionBase[] = [
-  { id: "6.10", label: "v6.10", tag: "v6.10.0-beta.28", status: "latest" },
+  { id: "6.14", label: "v6.14", tag: "v6.14.0-beta.33", status: "latest" },
+  { id: "6.13", label: "v6.13", tag: "v6.13.0-beta.32", status: "archived" },
+  { id: "6.12", label: "v6.12", tag: "v6.12.0-beta.31", status: "archived" },
+  { id: "6.11", label: "v6.11", tag: "v6.11.1-beta.30", status: "archived" },
+  { id: "6.10", label: "v6.10", tag: "v6.10.0-beta.28", status: "archived" },
   { id: "6.9", label: "v6.9", tag: "v6.9.0-beta.26", status: "archived" },
   { id: "6.8", label: "v6.8", tag: "v6.8.9-beta.25", status: "archived" },
   { id: "6.7", label: "v6.7", tag: "v6.7.0-beta.15", status: "archived" },
@@ -37,6 +41,58 @@ const VERSIONS_BASE: VersionBase[] = [
 
 const VERSION_COPY: Record<Locale, Record<string, VersionCopy>> = {
   fr: {
+    "6.14": {
+      released: "30 novembre 2026",
+      headline: "Kits ORM et CLI extensible",
+      summary:
+        "Raiton 6.14 génère des kits d'intégration Prisma, Drizzle, TypeORM, Kysely et Sequelize, et ouvre le CLI au projet : commandes versionnées dans .raiton/cli et extensions de packages déclarées dans main.cli.ts.",
+      highlights: [
+        "Générateurs orm:prisma, orm:drizzle, orm:typeorm, orm:kysely, orm:sequelize",
+        "Provider DI, dépôt générique et service transactionnel",
+        "Commandes de projet dans .raiton/cli/commands",
+        "Packages CLI via main.cli.ts et defineCli()",
+        "Générateur command et doctor --fix pour .gitignore",
+      ],
+    },
+    "6.13": {
+      released: "28 novembre 2026",
+      headline: "Runtime événementiel et MCP HTTP",
+      summary:
+        "Raiton 6.13 livre le runtime événementiel : contrats typés, abonnés injectables, transports mémoire, Redis Streams et RabbitMQ, retries, DLQ, idempotence et outbox. Le CLI sert aussi les serveurs MCP en Streamable HTTP autonome.",
+      highlights: [
+        "defineEvent, @EventSubscriber et @OnEvent",
+        "Transports mémoire, queue, Redis Streams et RabbitMQ",
+        "Retries, DLQ, idempotence, ordre par clé et outbox",
+        "raiton events, AsyncAPI et mode worker",
+        "MCP serve --http et CLI NDJSON durci",
+      ],
+    },
+    "6.12": {
+      released: "27 novembre 2026",
+      headline: "Artifact bridge",
+      summary:
+        "L'artifact bridge monte les artefacts hors convention — packages npm, fichiers legacy, middlewares et hooks — sans modifier le scan existant, avec diagnostics stables et rechargement à chaud.",
+      highlights: [
+        "artifacts.bridge.ts auto-découvert",
+        "Packages npm et fichiers locaux hors convention",
+        "Middleware, hooks et délégation de plugins",
+        "Découverte via package.json#raiton.artifacts",
+        "Origine scan/bridge et diagnostics BRIDGE_*",
+      ],
+    },
+    "6.11": {
+      released: "27 novembre 2026",
+      headline: "Debug runtime assisté par IA",
+      summary:
+        "Raiton 6.11 ouvre le debug runtime aux développeurs et aux agents : invocation, journal, explication et vérification des contrats, avec un serveur MCP de debug et des erreurs enrichies.",
+      highlights: [
+        "Commandes call, requests, explain et verify",
+        "Journal de requêtes borné avec chronologie et rejeu",
+        "Serveur MCP de debug en stdio et HTTP",
+        "Erreurs enrichies : hint, valeurs attendues, emplacement",
+        "Exemples de routes dans le manifeste et OpenAPI",
+      ],
+    },
     "6.10": {
       released: "27 novembre 2026",
       headline: "Performance et consolidation",
@@ -99,6 +155,58 @@ const VERSION_COPY: Record<Locale, Record<string, VersionCopy>> = {
     },
   },
   en: {
+    "6.14": {
+      released: "November 30, 2026",
+      headline: "ORM kits and an extensible CLI",
+      summary:
+        "Raiton 6.14 generates Prisma, Drizzle, TypeORM, Kysely and Sequelize integration kits, and opens the CLI to the project: versioned commands in .raiton/cli and package extensions declared in main.cli.ts.",
+      highlights: [
+        "orm:prisma, orm:drizzle, orm:typeorm, orm:kysely, orm:sequelize generators",
+        "DI provider, generic repository and transactional service",
+        "Project commands in .raiton/cli/commands",
+        "CLI packages via main.cli.ts and defineCli()",
+        "command generator and doctor --fix for .gitignore",
+      ],
+    },
+    "6.13": {
+      released: "November 28, 2026",
+      headline: "Event runtime and MCP HTTP",
+      summary:
+        "Raiton 6.13 ships the event runtime: typed contracts, injectable subscribers, memory, Redis Streams and RabbitMQ transports, retries, DLQ, idempotency and outbox. The CLI also serves MCP servers over standalone Streamable HTTP.",
+      highlights: [
+        "defineEvent, @EventSubscriber and @OnEvent",
+        "Memory, queue, Redis Streams and RabbitMQ transports",
+        "Retries, DLQ, idempotency, key ordering and outbox",
+        "raiton events, AsyncAPI and worker mode",
+        "MCP serve --http and a hardened NDJSON CLI",
+      ],
+    },
+    "6.12": {
+      released: "November 27, 2026",
+      headline: "Artifact bridge",
+      summary:
+        "The artifact bridge mounts non-conventional artifacts — npm packages, legacy files, middleware and hooks — without changing the existing scan, with stable diagnostics and hot reload.",
+      highlights: [
+        "Auto-discovered artifacts.bridge.ts",
+        "npm packages and non-conventional local files",
+        "Middleware, hooks and plugin delegation",
+        "Discovery through package.json#raiton.artifacts",
+        "scan/bridge origin and BRIDGE_* diagnostics",
+      ],
+    },
+    "6.11": {
+      released: "November 27, 2026",
+      headline: "AI-assisted runtime debug",
+      summary:
+        "Raiton 6.11 opens runtime debug to developers and agents: invocation, journal, explanation and contract verification, with a debug MCP server and enriched errors.",
+      highlights: [
+        "call, requests, explain and verify commands",
+        "Bounded request journal with timeline and replay",
+        "Debug MCP server over stdio and HTTP",
+        "Enriched errors: hint, expected values, location",
+        "Route examples in the manifest and OpenAPI",
+      ],
+    },
     "6.10": {
       released: "November 27, 2026",
       headline: "Performance and consolidation",

@@ -12,7 +12,7 @@ Raiton suit un versionnement `MAJOR.MINOR.PATCH` avec un suffixe de pré-release
 pendant la beta :
 
 ```text
-6.10.0-beta.28
+6.14.0-beta.33
 │ │ │  │   └─ numéro de build beta
 │ │ │  └───── pré-release
 │ │ └──────── patch
@@ -31,7 +31,11 @@ d'erreur et les contrats publiés restent stables.
 
 | Version | Statut | Documentation |
 |---|---|---|
-| 6.10 | **latest** | [Lire](/docs/6.10) |
+| 6.14 | **latest** | [Lire](/docs/6.14) |
+| 6.13 | archivée | [Lire](/docs/6.13) |
+| 6.12 | archivée | [Lire](/docs/6.12) |
+| 6.11 | archivée | [Lire](/docs/6.11) |
+| 6.10 | archivée | [Lire](/docs/6.10) |
 | 6.9 | archivée | [Lire](/docs/6.9) |
 | 6.8 | archivée | [Lire](/docs/6.8) |
 | 6.7 | archivée | [Lire](/docs/6.7) |
@@ -49,6 +53,42 @@ antérieures.
 - Les codes d'erreur publics ne sont jamais réutilisés.
 
 ## Migration
+
+### 6.13 → 6.14
+
+Aucun changement cassant. Deux ajouts opt-in :
+
+1. Générez un [kit ORM](/docs/orm) avec
+   `raiton generate orm:<orm> source/database` si vous voulez le câblage
+   provider / dépôt / service.
+2. Étendez le CLI avec `.raiton/cli/commands/*.command.ts` et `main.cli.ts` si
+   besoin. Vérifiez que `.raiton/cli/` est versionné :
+   `raiton doctor --fix`.
+
+### 6.12 → 6.13
+
+Aucun changement cassant. Le [runtime événementiel](/docs/events) est opt-in :
+sans abonné découvert, aucun transport n'est connecté.
+
+1. Déclarez vos contrats avec `defineEvent()` et vos abonnés avec
+   `@EventSubscriber()` / `@OnEvent()`.
+2. Choisissez le transport : `memory` en développement, `redis-streams` ou
+   `rabbitmq` en production.
+3. Activez la DLQ et l'idempotence avant la production.
+4. Si vous parsez `--json` sur `dev`, `build` ou `start`, acceptez désormais des
+   événements NDJSON.
+
+### 6.11 → 6.12
+
+Aucun changement cassant. Ajoutez `artifacts.bridge.ts` uniquement si vous montez
+des artefacts hors convention. Sinon, le scan par suffixe reste inchangé. Les
+erreurs publiques conservent leurs champs et gagnent `hint` et `location`.
+
+### 6.10 → 6.11
+
+Aucun changement cassant. Le [debug runtime](/docs/debug) est une surface
+opt-in : activez `debug.enabled` si vous voulez `call`, `requests`, `explain`,
+`verify` ou le MCP de debug en production.
 
 ### 6.9 → 6.10
 
