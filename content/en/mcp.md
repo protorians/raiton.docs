@@ -128,14 +128,15 @@ search(input: { query: string; limit?: number }) {
 :::note
 The **stdio** transport, tool schemas, scopes, audit and the conformance suite
 were added in **6.9**. In 6.8 and earlier, only the Streamable HTTP transport is
-available.
+available. Since **6.13**, `raiton mcp serve` also serves a standalone HTTP
+server.
 :::
 
 The same registry is served by two transports:
 
 | Transport | Usage | Command |
 |---|---|---|
-| Streamable HTTP | Remote clients, same port as the API | `POST /mcp` |
+| Streamable HTTP | Remote clients, same port as the API or standalone | `POST /mcp` |
 | stdio | Local agents that launch a subprocess | `raiton mcp serve math --stdio` |
 
 ```bash
@@ -143,11 +144,44 @@ bun raiton mcp list
 bun raiton mcp inspect math --json
 bun raiton mcp test math --tool add --args '{"a":2,"b":3}'
 bun raiton mcp serve math --stdio
+bun raiton mcp serve math --http --port 5711
 bun raiton mcp conformance math --json
 ```
 
 The conformance suite checks both transports: `initialize`, `ping`,
 `tools/list`, `tools/call`, `prompts`, `resources` and JSON-RPC errors.
+
+### Streamable HTTP
+
+The endpoint accepts JSON-RPC 2.0 requests over `POST`:
+
+- `initialize` negotiates the protocol version; an unknown version returns
+  `406`;
+- the response carries the `mcp-session-id` header;
+- a notification alone returns `202 Accepted` with no body;
+- `GET` opens an SSE stream for server notifications;
+- scopes are read from `x-mcp-scopes` and the actor from `x-mcp-actor`.
+
+The server can be embedded in the application (`/mcp` path) or started
+standalone:
+
+```bash
+bun raiton mcp serve math --http --port 5711 --token "$MCP_TOKEN"
+```
+
+## Debug MCP
+
+Raiton provides a debug MCP server that exposes routes, invocation, the journal,
+request explanation and the manifest to agents:
+
+```bash
+bun raiton mcp debug --stdio
+bun raiton mcp debug --http --port 5711
+```
+
+It is subject to the `debug:read`, `debug:call`, `debug:replay` and
+`debug:admin` scopes, and destructive tools are hidden by default. See
+[Runtime debug](/docs/debug#debug-mcp-server).
 
 ## Security
 

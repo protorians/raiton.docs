@@ -41,8 +41,8 @@ bun raiton inspect --check
 | `--force` | Écraser la sortie |
 
 Le manifeste contient les routes, le graphe d'injection, les artefacts, la
-configuration, les variables d'environnement et les serveurs MCP. Voir
-[Manifeste](/docs/manifest).
+configuration, les variables d'environnement, les serveurs MCP, les événements
+et la section `bridge`. Voir [Manifeste](/docs/manifest).
 
 ## `why`
 
@@ -57,7 +57,8 @@ Répond à « pourquoi cette route existe-t-elle ? » :
 - contrôleur et méthode ;
 - décorateur de route ;
 - contrat d'entrée/sortie ;
-- artefact associé.
+- artefact associé ;
+- origine de la route : `scan` ou `bridge`, et package fournisseur.
 
 C'est la commande à utiliser quand une route apparaît dans OpenAPI mais pas
 dans vos tests, ou l'inverse.
@@ -77,9 +78,11 @@ Vérifie :
 - métadonnées de décorateurs ;
 - versions des dépendances ;
 - variables d'environnement ;
-- ports occupés.
+- ports occupés ;
+- suivi des commandes CLI (`.raiton` ignoré en entier → `CLI_NOT_VERSIONED`).
 
-`--fix` applique uniquement des corrections sûres et non destructives.
+`--fix` applique uniquement des corrections sûres et non destructives. Il peut
+notamment corriger `.gitignore` pour versionner `.raiton/cli/`.
 
 ## `artifact`
 
@@ -89,7 +92,10 @@ bun raiton artifact --dump --json
 ```
 
 Liste les artefacts détectés par le scanner (contrôleurs, services, sockets,
-MCP, schedulers). Utile pour vérifier qu'un fichier est bien reconnu.
+MCP, schedulers). Avec `--json`, chaque entrée porte son origine (`scan` ou
+`bridge`), son type, son package et son fichier. Utile pour vérifier qu'un
+fichier est bien reconnu, ou qu'un artefact vient du
+[bridge](/docs/artifact-bridge).
 
 ## Codes de sortie
 
@@ -117,3 +123,4 @@ bloquer une pipeline.
 - [Manifeste](/docs/manifest)
 - [CLI OpenAPI](/docs/cli-openapi)
 - [Développer](/docs/cli-dev)
+- [Artifact bridge](/docs/artifact-bridge)

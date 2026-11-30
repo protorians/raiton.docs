@@ -14,9 +14,11 @@ new codes are additive.
 ```json
 {
   "error": true,
+  "schemaVersion": "1.0.0",
   "code": "VALIDATION_ERROR",
   "statusCode": 400,
   "message": "Invalid request",
+  "hint": "Fix the listed fields and retry; the handler was not executed.",
   "details": [],
   "requestId": "req_…",
   "docsUrl": "https://…"
@@ -26,14 +28,18 @@ new codes are additive.
 | Field | Present | Role |
 |---|---|---|
 | `error` | Always | `true` for an error |
+| `schemaVersion` | Always | Payload version |
 | `code` | Always | Stable code |
 | `statusCode` | Always | HTTP status |
 | `message` | Always | Readable message |
+| `hint` | Always | Suggested corrective action |
 | `details` | Depends on the code | Validation details |
 | `requestId` | If correlation | Request identifier |
 | `docsUrl` | Always | Documentation for the code |
+| `location` | Development | Source location |
+| `stack` | Development | Redacted stack trace |
 
-In production, no stack trace is returned.
+In production, no stack trace or internal location is returned.
 
 ## Catalog
 
@@ -74,6 +80,35 @@ In production, no stack trace is returned.
 - `code` describes the type of failure.
 - The handler is never executed.
 
+## Enriched errors
+
+In development, each error additionally contains the `hint`, a `location` (file
+and line) and the stack trace. Contract details carry the expected and received
+values:
+
+```json
+{
+  "error": true,
+  "code": "VALIDATION_ERROR",
+  "statusCode": 400,
+  "message": "Invalid request",
+  "hint": "Fix the listed fields and retry; the handler was not executed.",
+  "requestId": "req_9f2c…",
+  "details": [
+    {
+      "path": "email",
+      "code": "invalid_format",
+      "expected": "email",
+      "received": "not-an-email",
+      "location": "source/dtos/create-user.dto.ts:12"
+    }
+  ]
+}
+```
+
+`raiton explain <requestId>` rebuilds the full timeline from this information.
+See [Runtime debug](/docs/debug).
+
 ## Output errors
 
 `OUTPUT_VALIDATION_ERROR` only appears in development (`validation.responses`
@@ -110,8 +145,8 @@ if (!response.ok) {
 }
 ```
 
-The generated client exposes `statusCode`, `code`, `details`, `docsUrl` and
-`requestId` on `RaitonClientError`.
+The generated client exposes `statusCode`, `code`, `hint`, `details`, `docsUrl`
+and `requestId` on `RaitonClientError`.
 
 ## Logs
 
@@ -125,3 +160,4 @@ The generated client exposes `statusCode`, `code`, `details`, `docsUrl` and
 - [Responses and errors](/docs/responses)
 - [Validation](/docs/validation)
 - [Observability](/docs/observability)
+- [Runtime debug](/docs/debug)

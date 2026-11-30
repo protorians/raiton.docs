@@ -142,6 +142,21 @@ Pour un déploiement multi-instances :
 - définissez `singleton` pour éviter les doublons ;
 - ou exécutez le scheduler dans un processus dédié.
 
+## Workers d'événements
+
+Pour séparer le traitement des événements du trafic HTTP, lancez un processus
+dédié :
+
+```bash
+bun raiton start --worker
+```
+
+Le worker démarre le runtime événementiel sans serveur HTTP, draine les handlers
+en vol sur `SIGTERM` puis s'arrête. Déployez-le comme un service séparé, avec les
+mêmes transports Redis Streams ou RabbitMQ que l'API, et une grace period au
+moins égale à `events.shutdown.drainTimeoutMs`. Voir
+[Runtime événementiel](/docs/events).
+
 ## Checklist
 
 - [ ] `bun raiton build` passe en CI
@@ -153,6 +168,7 @@ Pour un déploiement multi-instances :
 - [ ] Métriques et logs collectés
 - [ ] `SIGTERM` géré et grace period suffisante
 - [ ] Le scheduler est conscient du nombre d'instances
+- [ ] Les workers d'événements ont leur propre déploiement et drainent sur `SIGTERM`
 
 ## Voir aussi
 

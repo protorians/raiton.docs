@@ -27,10 +27,15 @@ Le reste doit rester lisible par votre équipe.
 ```text
 my-api/
 ├── raiton.config.ts
+├── main.cli.ts
 ├── package.json
 ├── tsconfig.json
+├── .raiton/
+│   └── cli/commands/
+│       └── seed.command.ts
 └── source/
     ├── main.ts
+    ├── artifacts.bridge.ts
     ├── controllers/
     │   └── tasks.controller.ts
     ├── services/
@@ -39,6 +44,10 @@ my-api/
     │   └── tasks.repository.ts
     ├── dtos/
     │   └── create-task.dto.ts
+    ├── events/
+    │   └── task-created.event.ts
+    ├── subscribers/
+    │   └── task-events.subscriber.ts
     ├── middleware/
     │   └── auth.middleware.ts
     ├── plugins/
@@ -73,6 +82,8 @@ principaux :
 | `*.socket.ts` | Contrôleur temps réel | Oui |
 | `*.mcp.ts` | Serveur MCP | Oui |
 | `*.scheduler.ts`, `*.task.ts`, `*.cron.ts`, `*.job.ts` | Jobs planifiés | Oui |
+| `*.event.ts`, `*.event-contract.ts` | Contrat d'événement | Via DI / import |
+| `*.subscriber.ts`, `*.consumer.ts`, `*.event-handler.ts`, `*.projector.ts` | Abonné d'événements | Oui |
 | `*.service.ts` | Service injectable | Via DI |
 | `*.repository.ts` | Dépôt | Via DI |
 | `*.use-case.ts` | Cas d'usage métier | Via DI |
@@ -88,6 +99,10 @@ import { Artifacts } from "raiton/framework"
 
 Artifacts.registerMany("command", "event", "listener")
 ```
+
+Pour les artefacts hors convention — packages npm, fichiers legacy, middleware
+et hooks applicatifs — utilisez un [artifact bridge](/docs/artifact-bridge)
+`source/artifacts.bridge.ts`, détaillé plus bas.
 
 ## Organiser par domaine
 
@@ -155,35 +170,70 @@ métier. Le contrôleur traduit l'erreur en statut HTTP. Cette frontière rend l
 métier testable sans serveur et permet de changer de transport sans réécrire les
 règles.
 
-### Le composition root
+### L'artifact bridge
 
-Le scanner monte les contrôleurs, mais il n'évalue que les fichiers importés.
-Une implémentation `@Injectable()` jamais référencée n'est donc pas enregistrée
-dans le conteneur, et la résolution échoue. Centralisez les imports concrets
-dans un **composition root** importé au tout début de `main.ts` :
-
-```ts
-// source/shared/infrastructure/di/composition-root.ts
-import "@/modules/identity/infrastructure/persistence/prisma-user.repository"
-import "@/modules/identity/application/session-refresh-token.service"
-import "@/modules/organization/infrastructure/persistence/prisma-organization.repository"
-import "@/shared/infrastructure/database/prisma.service"
-```
+Le scanner ne voit que les fichiers dont le suffixe est connu. Pour monter des
+artefacts fournis par un package npm, des fichiers locaux hors convention, des
+middlewares ou des hooks, ajoutez un **artifact bridge** dans
+`source/artifacts.bridge.ts` :
 
 ```ts
-// source/main.ts
-import "reflect-metadata"
-import "@/shared/infrastructure/di/composition-root"
-import { Application } from "raiton/core/application"
+// source/artifacts.bridge.ts
+import { defineArtifactBridge } from "raiton/core"
+import { UsersController } from "@acme/users"
+import { auditHook } from "./hooks/audit.ts"
+
+export default defineArtifactBridge({
+  artifacts: [
+    // Classe déjà importée
+    UsersController,
+    // Module : tous les exports décorés sont inspectés
+    "@acme/analytics",
+    // Fichier local hors convention
+    "./legacy/handlers.ts",
+    // Hook applicatif
+    { hook: "onRequest", handler: auditHook, name: "acme-audit" },
+  ],
+})
 ```
 
-Le composition root ne contient que des imports. Il garantit que les
-dépendances des contrôleurs sont connues avant la compilation des routes.
+Le bridge est **optionnel** : sans lui, le scan par suffixe reste inchangé. Il
+ne remplace pas `main.ts` — le bootstrap, la configuration et les plugins y
+restent. Ses entrées forment une allowlist explicite, sans scan récursif de
+`node_modules`.
 
 :::tip
-Pour une API réelle, cette organisation est détaillée pas à pas dans
-[Architecture d'une API de production](/docs/architecture-production).
+Les entrées supportées, les packages auto-descriptifs, le rechargement à chaud
+et les diagnostics `BRIDGE_*` sont détaillés dans
+[Artifact bridge](/docs/artifact-bridge).
 :::
+
+## Le CLI du projet
+
+Deux emplacements étendent le CLI sans sortir du dépôt :
+
+```text
+main.cli.ts                     # packages npm autorisés à étendre le CLI
+.raiton/cli/commands/           # commandes du projet, versionnées
+└── seed.command.ts
+```
+
+- `.raiton/cli/commands/*.command.ts` contient les commandes du projet.
+- `main.cli.ts` déclare, via `defineCli({ packages: [...] })`, les packages de
+  `node_modules` autorisés à fournir des commandes ou des hooks.
+
+Le `.gitignore` doit ignorer `.raiton/*` tout en réintégrant `.raiton/cli/` :
+
+```gitignore
+node_modules
+.raiton/*
+!.raiton/cli/
+build
+.env
+```
+
+`raiton doctor --fix` corrige un ancien ignore global `.raiton`. Voir
+[Commandes personnalisées](/docs/cli-commands).
 
 ## Le bootstrapper reste mince
 
@@ -259,3 +309,5 @@ DTO et le test dans la structure recommandée. Voir
 - [Application et cycle de vie](/docs/application)
 - [Injection de dépendances](/docs/injection)
 - [Configuration](/docs/configuration)
+- [Runtime événementiel](/docs/events)
+- [Commandes personnalisées](/docs/cli-commands)

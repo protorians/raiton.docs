@@ -1,6 +1,6 @@
 ---
 title: "Tests"
-description: "Tester les services, les contrôleurs, les contrats et les serveurs MCP avec bun test."
+description: "Tester les services, les contrôleurs, les contrats, les événements et les serveurs MCP avec bun test."
 section: guides
 order: 63
 since: "6.0"
@@ -128,6 +128,49 @@ expect(reply.body.code).toBe("VALIDATION_ERROR")
 expect(reply.body.details[0].path).toBe("title")
 ```
 
+## Vérifier toutes les routes
+
+`raiton verify` appelle chaque route avec son exemple et valide le statut et le
+contrat de sortie, sans écrire de test par route :
+
+```bash
+bun raiton verify --json --fail-on 4xx,5xx
+bun raiton verify --route /api/tasks
+```
+
+Déclarez des exemples réalistes avec `@Example()` pour couvrir les cas métier.
+Voir [CLI de debug](/docs/cli-debug#verify).
+
+## Tester les événements
+
+`raiton/events/testing` fournit un harnais en mémoire, sans broker :
+
+```ts
+import { describe, expect, it } from "bun:test"
+import { createEventHarness } from "raiton/events/testing"
+import { UserCreated } from "../source/events/user-created.event"
+import { UserEventsSubscriber } from "../source/subscribers/user-events.subscriber"
+
+describe("UserEventsSubscriber", () => {
+  it("accueille le nouvel utilisateur", async () => {
+    const harness = createEventHarness({
+      subscribers: [UserEventsSubscriber],
+    })
+
+    await harness.publish(UserCreated, { userId: "u1", email: "a@b.co" })
+    await harness.drain()
+
+    expect(harness.handled("user.created")).toHaveLength(1)
+    expect(harness.dlq()).toHaveLength(0)
+
+    await harness.stop()
+  })
+})
+```
+
+Le harnais valide les contrats, applique les retries et la DLQ, et expose les
+enveloppes traitées. Voir [Runtime événementiel](/docs/events).
+
 ## Tester les sockets et MCP
 
 - **Sockets** : ouvrez une connexion vers un serveur de test et vérifiez les
@@ -152,6 +195,7 @@ directement, puis vérifiez la configuration du job via
 - run: bun test
 - run: bun raiton openapi export --out openapi.json
 - run: bun raiton contract check --baseline contracts.baseline.json
+- run: bun raiton verify --json --fail-on 4xx,5xx
 ```
 
 ## Bonnes pratiques

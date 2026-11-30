@@ -41,8 +41,8 @@ bun raiton inspect --check
 | `--force` | Overwrite the output |
 
 The manifest contains the routes, the injection graph, the artifacts, the
-configuration, the environment variables and the MCP servers. See
-[Manifest](/docs/manifest).
+configuration, the environment variables, the MCP servers, events and the
+`bridge` section. See [Manifest](/docs/manifest).
 
 ## `why`
 
@@ -57,7 +57,8 @@ Answers "why does this route exist?":
 - controller and method;
 - route decorator;
 - input/output contract;
-- associated artifact.
+- associated artifact;
+- route origin: `scan` or `bridge`, and the providing package.
 
 This is the command to use when a route appears in OpenAPI but not in your
 tests, or vice versa.
@@ -89,7 +90,10 @@ bun raiton artifact --dump --json
 ```
 
 Lists the artifacts detected by the scanner (controllers, services, sockets,
-MCP, schedulers). Useful for checking that a file is properly recognized.
+MCP, schedulers). With `--json`, each entry carries its origin (`scan` or
+`bridge`), type, package and file. Useful for checking that a file is properly
+recognized, or that an artifact comes from the
+[bridge](/docs/artifact-bridge).
 
 ## Exit codes
 
@@ -117,3 +121,4 @@ pipeline.
 - [Manifest](/docs/manifest)
 - [OpenAPI CLI](/docs/cli-openapi)
 - [Develop](/docs/cli-dev)
+- [Artifact bridge](/docs/artifact-bridge)

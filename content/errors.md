@@ -14,9 +14,11 @@ les nouveaux codes sont additifs.
 ```json
 {
   "error": true,
+  "schemaVersion": "1.0.0",
   "code": "VALIDATION_ERROR",
   "statusCode": 400,
   "message": "Invalid request",
+  "hint": "Fix the listed fields and retry; the handler was not executed.",
   "details": [],
   "requestId": "req_…",
   "docsUrl": "https://…"
@@ -26,14 +28,18 @@ les nouveaux codes sont additifs.
 | Champ | Présent | Rôle |
 |---|---|---|
 | `error` | Toujours | `true` pour une erreur |
+| `schemaVersion` | Toujours | Version du payload |
 | `code` | Toujours | Code stable |
 | `statusCode` | Toujours | Statut HTTP |
 | `message` | Toujours | Message lisible |
+| `hint` | Toujours | Action corrective suggérée |
 | `details` | Selon le code | Détails de validation |
 | `requestId` | Si corrélation | Identifiant de requête |
 | `docsUrl` | Toujours | Documentation du code |
+| `location` | Développement | Emplacement source |
+| `stack` | Développement | Pile d'appels expurgée |
 
-En production, aucune pile d'appels n'est renvoyée.
+En production, aucune pile d'appels ni emplacement interne n'est renvoyé.
 
 ## Catalogue
 
@@ -74,6 +80,35 @@ En production, aucune pile d'appels n'est renvoyée.
 - `code` décrit le type d'échec.
 - Le handler n'est jamais exécuté.
 
+## Erreurs enrichies
+
+En développement, chaque erreur contient en plus le `hint`, une `location`
+(fichier et ligne) et la pile d'appels. Les détails de contrat portent la valeur
+attendue et la valeur reçue :
+
+```json
+{
+  "error": true,
+  "code": "VALIDATION_ERROR",
+  "statusCode": 400,
+  "message": "Invalid request",
+  "hint": "Fix the listed fields and retry; the handler was not executed.",
+  "requestId": "req_9f2c…",
+  "details": [
+    {
+      "path": "email",
+      "code": "invalid_format",
+      "expected": "email",
+      "received": "not-an-email",
+      "location": "source/dtos/create-user.dto.ts:12"
+    }
+  ]
+}
+```
+
+`raiton explain <requestId>` reconstruit la chronologie complète à partir de
+ces informations. Voir [Debug runtime](/docs/debug).
+
 ## Erreurs de sortie
 
 `OUTPUT_VALIDATION_ERROR` n'apparaît qu'en développement (`validation.responses`
@@ -110,7 +145,7 @@ if (!response.ok) {
 }
 ```
 
-Le client généré expose `statusCode`, `code`, `details`, `docsUrl` et
+Le client généré expose `statusCode`, `code`, `hint`, `details`, `docsUrl` et
 `requestId` sur `RaitonClientError`.
 
 ## Logs
@@ -125,3 +160,4 @@ Le client généré expose `statusCode`, `code`, `details`, `docsUrl` et
 - [Réponses et erreurs](/docs/responses)
 - [Validation](/docs/validation)
 - [Observabilité](/docs/observability)
+- [Debug runtime](/docs/debug)

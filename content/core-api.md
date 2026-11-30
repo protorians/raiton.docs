@@ -10,8 +10,9 @@ Les classes de `raiton/core` forment le socle du framework. La plupart sont
 utilisées indirectement, mais elles restent accessibles pour les cas avancés.
 
 :::note
-`CacheManager` est apparu en 6.7, `SchedulerManager` en 6.8. Les managers
-`HealthCheckManager` et `SchedulerManager` partagent la même API `configure()`.
+`CacheManager` est apparu en 6.7, `SchedulerManager` en 6.8, `EventBus` et
+`EventBusManager` en 6.13. Les managers `HealthCheckManager`,
+`SchedulerManager` et `EventBusManager` partagent la même API `configure()`.
 :::
 
 ## Application
@@ -134,6 +135,25 @@ scheduler.getJobs()
 ```
 
 Backends : `MemoryQueueBackend`, `RedisQueueBackend`, `RabbitMqQueueBackend`.
+
+## EventBus et EventBusManager
+
+```ts
+import { EventBus, EventBusManager } from "raiton/core"
+import { UserCreated } from "../events/user-created.event"
+
+const bus = EventBus.current
+await bus.publish(UserCreated, { userId: "u1", email: "a@b.co" })
+await bus.publishLater(UserCreated, payload, 5_000)
+
+EventBusManager.current.registerTransport("memory", transport)
+EventBusManager.current.registerOutboxStore(new MemoryOutboxStore())
+await EventBusManager.current.stop()
+```
+
+`EventBus` est la façade injectable ; `EventBusManager` porte les transports,
+les abonnés, la DLQ, l'idempotence et l'outbox. Voir
+[Runtime événementiel](/docs/events).
 
 ## CacheManager
 

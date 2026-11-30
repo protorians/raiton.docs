@@ -57,10 +57,24 @@ http_errors_total{method,route,status}
 
 Le chemin est relatif au préfixe de l'application.
 
+Le [runtime événementiel](/docs/events) ajoute ses propres compteurs :
+
+```text
+events_published_total
+events_consumed_total
+events_failed_total
+events_retried_total
+events_dlq_total
+events_duplicate_total
+events_outbox_total{status}
+```
+
 ## Traces
 
 - Les spans entrants utilisent `traceparent` lorsqu'il est fourni.
 - Les appels sortants doivent utiliser `tracedFetch` pour partager la trace.
+- Les événements propagent `traceparent`, `correlation-id` et `causation-id`
+  dans l'enveloppe.
 
 ```ts
 import { tracedFetch } from "raiton/framework"

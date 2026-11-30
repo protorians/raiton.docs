@@ -230,6 +230,16 @@ const app = new Application({
 
 See [HTTPS](/docs/https) for certificates and environments.
 
+## Debug surfaces
+
+[Runtime debug](/docs/debug) is disabled by default in production. If enabled:
+
+- keep `loopbackOnly` at `true`, or expose it behind a private network;
+- set `RAITON_DEBUG_TOKEN` and never commit it;
+- keep `capture` at `metadata` in production;
+- protect the debug MCP with the `debug:*` scopes;
+- only allow `replay.allowUnsafeMethods` in a test environment.
+
 ## Production checklist
 
 - [ ] Security headers enabled
@@ -240,9 +250,11 @@ See [HTTPS](/docs/https) for certificates and environments.
 - [ ] HTTPS with valid certificates
 - [ ] Secrets outside the repository
 - [ ] Logs without sensitive data
+- [ ] Debug disabled or protected by a token
 
 ## See also
 
 - [HTTPS](/docs/https)
 - [Observability](/docs/observability)
 - [Error codes](/docs/errors)
+- [Runtime debug](/docs/debug)

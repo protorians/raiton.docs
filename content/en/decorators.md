@@ -1,18 +1,19 @@
 ---
 title: "Decorators"
-description: "Complete reference of Raiton decorators: controllers, routes, parameters, injection, middlewares, cache, sockets, MCP, scheduler, health checks and OpenAPI."
+description: "Complete reference of Raiton decorators: controllers, routes, parameters, injection, middlewares, cache, sockets, MCP, events, scheduler, health checks and OpenAPI."
 section: reference
 order: 50
 since: "6.0"
 ---
 
-All decorators are exported by `raiton/framework`, except `@Input` and
-`@Output` which come from `raiton/contracts`.
+All decorators are exported by `raiton/framework`, except `@Input`, `@Output`
+and `@Example` which come from `raiton/contracts`.
 
 :::note
-This reference covers version 6.10. Some decorators are newer
+This reference covers version 6.14. Some decorators are newer
 than others: `@HealthCheck` (6.6), `@Cache` (6.7), `@Scheduler`, `@Cron`,
-`@Every`, `@Timeout`, `@Task` (6.8), `@Input` and `@Output` (6.9).
+`@Every`, `@Timeout`, `@Task` (6.8), `@Input`, `@Output` and `@Example` (6.9+),
+`@EventSubscriber` and `@OnEvent` (6.13).
 :::
 
 ```ts
@@ -22,10 +23,11 @@ import {
   Cache, Socket, OnSocketMessage,
   McpServer, McpTool, McpArg,
   Scheduler, Cron, Every, Task,
+  EventSubscriber, OnEvent,
   HealthCheck,
 } from "raiton/framework"
 
-import { Input, Output } from "raiton/contracts"
+import { Input, Output, Example } from "raiton/contracts"
 ```
 
 ## Controllers and routes
@@ -108,6 +110,55 @@ featured() {}
 |---|---|
 | `@Input(schema | { body?, query?, params?, headers? })` | Validates the input |
 | `@Output(schema)` | Validates the output (dev by default) |
+| `@Example({ name, … })` | Declares an invocable example (`call`, `verify`) |
+
+```ts
+@Post("/")
+@Input(t.object({ name: t.string() }))
+@Output(User)
+@Example({
+  name: "create",
+  body: { name: "Raiton" },
+  expectedStatus: 201,
+})
+create(@Body() body: { name: string }) {}
+```
+
+## Events
+
+| Decorator | Role |
+|---|---|
+| `@EventSubscriber(options?)` | Declares an injectable singleton subscriber |
+| `@OnEvent(event, options?)` | Binds a method to a contract or event name |
+
+```ts
+import { EventSubscriber, OnEvent } from "raiton/framework"
+import type { EventContextInterface } from "raiton/types"
+import { UserCreated, type UserCreatedPayload } from "../events/user-created.event"
+
+@EventSubscriber({
+  name: "user-events",
+  transport: "memory",
+  concurrency: 4,
+  retry: { attempts: 3, backoff: "exponential" },
+  dlq: true,
+  idempotency: true,
+})
+export class UserEventsSubscriber {
+  @OnEvent(UserCreated)
+  async created(ctx: EventContextInterface<UserCreatedPayload>) {
+    await this.notifications.welcome(ctx.payload.userId)
+  }
+
+  @OnEvent("user.deleted", { priority: 10 })
+  async deleted(ctx: EventContextInterface<{ userId: string }>) {
+    await this.notifications.cleanup(ctx.payload.userId)
+  }
+}
+```
+
+Method options (`timeout`, `priority`, `filter`, …) override class options. See
+[Event runtime](/docs/events) and [Reliability](/docs/events-reliability).
 
 ## Sockets
 

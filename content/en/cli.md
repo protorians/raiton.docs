@@ -20,6 +20,7 @@ bun raiton --version
 |---|---|
 | [`new`](/docs/cli-new) | Create a project |
 | [`generate`](/docs/cli-generate) | Generate an artifact |
+| [`generate orm:<orm>`](/docs/orm) | Generate an ORM kit |
 | [`dev`](/docs/cli-dev) | Develop with HMR |
 | [`build`](/docs/cli-dev) | Compile the project |
 | [`start`](/docs/cli-dev) | Start in production |
@@ -28,17 +29,26 @@ bun raiton --version
 | [`why`](/docs/cli-inspect) | Explain a route |
 | [`doctor`](/docs/cli-inspect) | Diagnose the project |
 | [`artifact`](/docs/cli-inspect) | List artifacts |
+| [`call`](/docs/cli-debug) | Invoke a route with validation |
+| [`requests`](/docs/cli-debug) | List journaled requests |
+| [`explain`](/docs/cli-debug) | Explain a failure |
+| [`verify`](/docs/cli-debug) | Verify contracts end to end |
 | [`openapi export`](/docs/cli-openapi) | Export OpenAPI |
 | [`client`](/docs/cli-openapi) | Generate a typed client |
 | [`contract check/snapshot`](/docs/cli-openapi) | Check for breaks |
 | [`mcp`](/docs/cli-mcp) | MCP tools |
+| [`mcp debug`](/docs/cli-mcp) | Serve the debug MCP |
+| [`events`](/docs/cli-events) | Inspect, publish and operate events |
 | [`docs agents`](/docs/cli-mcp) | Generate `llms.txt`, `AGENTS.md`, … |
+| [project commands](/docs/cli-commands) | Extend the CLI in `.raiton/cli` |
 
 :::note
 The `new`, `generate`, `inspect`, `why`, `doctor`, `openapi`, `client`,
-`contract`, `mcp` and `docs agents` commands were generalized in **6.9**. In
-earlier versions, the CLI focuses on `dev`, `build`, `start` and
-`artifact`.
+`contract`, `mcp` and `docs agents` commands were generalized in **6.9**. The
+`call`, `requests`, `explain`, `verify` and `mcp debug` commands arrive in
+**6.11**. `events` and standalone MCP HTTP transports arrive in **6.13**. The
+`orm:<orm>` generators and custom commands arrive in **6.14**. In earlier
+versions, the CLI focuses on `dev`, `build`, `start` and `artifact`.
 :::
 
 ## Conventions
@@ -49,9 +59,14 @@ Every machine command accepts `--json` and writes **a single JSON document** to
 `stdout`. Logs and warnings go to `stderr`, which lets you parse
 the output without filtering.
 
+Long-running commands (`dev`, `build`, `start`) also reserve `stdout` for
+**NDJSON** lifecycle events: `starting`, `spawned`, `ready`, `built` and
+`child-exit`.
+
 ```bash
 bun raiton inspect --json | jq '.routes | length'
 bun raiton routes --json > routes.json
+bun raiton start --json # one JSON line per event
 ```
 
 ### Exit codes
@@ -102,20 +117,30 @@ deno task start
 
 ## Project commands
 
-Add your own commands in `commands/*.command.ts`:
+Extend the CLI with versioned commands in
+`.raiton/cli/commands/*.command.ts`:
 
 ```ts
-// commands/seed.command.ts
-export default {
-  name: "seed",
-  description: "Peuple la base de données",
-  run: async () => {
+// .raiton/cli/commands/seed.command.ts
+import { RaitonCommand } from "raiton/core"
+
+export default class SeedCommand extends RaitonCommand {
+  public readonly name = "seed"
+  public readonly description = "Seed the database"
+
+  public register(): void {
+    this.cli.command(this.name).action(() => this.run())
+  }
+
+  private async run(): Promise<void> {
     console.log("Seeding…")
-  },
+  }
 }
 ```
 
-They are detected automatically by `RaitonCommands.harvest()`.
+`raiton generate command seed` produces this skeleton. npm packages can also
+provide commands through `main.cli.ts`. See
+[Custom commands](/docs/cli-commands).
 
 ## Debugging the CLI
 
@@ -130,3 +155,6 @@ DEBUG=raiton:* bun raiton dev
 - [Create a project](/docs/cli-new)
 - [Generate code](/docs/cli-generate)
 - [Inspect](/docs/cli-inspect)
+- [Debug a request](/docs/cli-debug)
+- [Command events](/docs/cli-events)
+- [Custom commands](/docs/cli-commands)

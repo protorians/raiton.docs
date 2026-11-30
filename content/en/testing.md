@@ -1,6 +1,6 @@
 ---
 title: "Testing"
-description: "Test services, controllers, contracts and MCP servers with bun test."
+description: "Test services, controllers, contracts, events and MCP servers with bun test."
 section: guides
 order: 63
 since: "6.0"
@@ -128,6 +128,49 @@ expect(reply.body.code).toBe("VALIDATION_ERROR")
 expect(reply.body.details[0].path).toBe("title")
 ```
 
+## Verify all routes
+
+`raiton verify` calls each route with its example and validates the status and
+the output contract, without writing a test per route:
+
+```bash
+bun raiton verify --json --fail-on 4xx,5xx
+bun raiton verify --route /api/tasks
+```
+
+Declare realistic examples with `@Example()` to cover business cases. See
+[Debug CLI](/docs/cli-debug#verify).
+
+## Testing events
+
+`raiton/events/testing` provides an in-memory harness, without a broker:
+
+```ts
+import { describe, expect, it } from "bun:test"
+import { createEventHarness } from "raiton/events/testing"
+import { UserCreated } from "../source/events/user-created.event"
+import { UserEventsSubscriber } from "../source/subscribers/user-events.subscriber"
+
+describe("UserEventsSubscriber", () => {
+  it("welcomes the new user", async () => {
+    const harness = createEventHarness({
+      subscribers: [UserEventsSubscriber],
+    })
+
+    await harness.publish(UserCreated, { userId: "u1", email: "a@b.co" })
+    await harness.drain()
+
+    expect(harness.handled("user.created")).toHaveLength(1)
+    expect(harness.dlq()).toHaveLength(0)
+
+    await harness.stop()
+  })
+})
+```
+
+The harness validates contracts, applies retries and DLQ, and exposes handled
+envelopes. See [Event runtime](/docs/events).
+
 ## Testing sockets and MCP
 
 - **Sockets**: open a connection to a test server and verify the
@@ -152,6 +195,7 @@ directly, then verify the job configuration via
 - run: bun test
 - run: bun raiton openapi export --out openapi.json
 - run: bun raiton contract check --baseline contracts.baseline.json
+- run: bun raiton verify --json --fail-on 4xx,5xx
 ```
 
 ## Good practices

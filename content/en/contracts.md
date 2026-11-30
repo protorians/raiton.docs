@@ -58,7 +58,7 @@ OpenAPI or the manifest without transformation.
 
 ```ts
 import { Body, Controllable, Post } from "raiton/framework"
-import { Input, Output, t } from "raiton/contracts"
+import { Input, Output, Example, t } from "raiton/contracts"
 
 const UserSchema = t.object({
   id: t.string(),
@@ -94,6 +94,17 @@ An invalid input **never** executes the handler. The response is stable:
   ],
   "docsUrl": "https://github.com/protorians/raiton/blob/main/docs/user-guide/recipes/contracts.md"
 }
+```
+
+Add `@Example({ name, body, expectedStatus })` to publish an invocable example
+and use it with `raiton call --example` or `raiton verify`:
+
+```ts
+@Post("/")
+@Input(CreateUserSchema)
+@Output(UserSchema)
+@Example({ name: "create", body: { email: "a@b.co", name: "Ada" }, expectedStatus: 201 })
+create(@Body() input: CreateUser) {}
 ```
 
 ## Validating multiple parts
@@ -139,6 +150,46 @@ export default {
   },
 }
 ```
+
+## Event contracts
+
+`raiton/contracts` also exposes `defineEvent()`, which declares a business event
+once. The same schema powers runtime validation, types, the manifest and
+AsyncAPI.
+
+```ts
+import { defineEvent, t } from "raiton/contracts"
+import type { EventPayload } from "raiton/types"
+
+export const UserCreated = defineEvent({
+  name: "user.created",
+  version: 1,
+  description: "A user was just created",
+  payload: t.object({
+    userId: t.string().min(1),
+    email: t.string().email(),
+  }),
+  metadata: t.object({ tenantId: t.optional(t.string()) }),
+  examples: [{ name: "default", payload: { userId: "u1", email: "a@b.co" } }],
+})
+
+export type UserCreatedPayload = EventPayload<typeof UserCreated>
+```
+
+| Member | Role |
+|---|---|
+| `name`, `version` | Stable identity (`domain.action`, integer `>= 1`) |
+| `schema`, `metadataSchema` | TypeBox schemas |
+| `examples` | Examples published in the manifest |
+| `validate(payload)` | `{ success, value, issues }` |
+| `create(payload, metadata?)` | Builds an envelope without I/O |
+| `parse(envelope)` | Validates an envelope and its payload |
+| `jsonSchema()` | JSON Schema for OpenAPI, AsyncAPI and the manifest |
+
+The payload is validated before publishing and before running the handler. An
+error produces `EVENT_PAYLOAD_INVALID` with the faulty paths, without
+contacting the transport. See [Event runtime](/docs/events) and
+[Event contracts](/docs/events#contracts).
 
 ## Standard Schema schemas
 

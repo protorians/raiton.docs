@@ -1,6 +1,6 @@
 ---
 title: "Types"
-description: "The public interfaces of raiton/types for typing the bootstrap, controllers, middlewares, plugins and jobs."
+description: "The public interfaces of raiton/types for typing the bootstrap, controllers, middlewares, plugins, jobs and events."
 section: reference
 order: 53
 since: "6.0"
@@ -18,6 +18,11 @@ import type {
   PluginInterface,
   TaskContextInterface,
   QueueBackendInterface,
+  EventDefinition,
+  EventPayload,
+  EventEnvelope,
+  EventContextInterface,
+  EventTransportInterface,
 } from "raiton/types"
 ```
 
@@ -163,8 +168,46 @@ type User = Infer<typeof UserSchema>
 - Type plugins with `PluginInterface`.
 - Type tasks with `TaskContextInterface<Payload>`.
 
+## Event types
+
+The event catalog is fully typed:
+
+```ts
+import type {
+  EventDefinition,
+  EventPayload,
+  EventEnvelope,
+  EventContextInterface,
+  EventTransportInterface,
+  IdempotencyStoreInterface,
+  OutboxStoreInterface,
+  DeadLetterRecordInterface,
+} from "raiton/types"
+```
+
+| Type | Role |
+|---|---|
+| `EventDefinition<T>` | Contract created by `defineEvent()` |
+| `EventPayload<D>` | Payload inferred from a contract |
+| `EventEnvelope<T>` | Published envelope (id, correlation, headers, payload) |
+| `EventContextInterface<T>` | Context received by a handler |
+| `EventTransportInterface` | Custom transport contract |
+| `IdempotencyStoreInterface` | Idempotency store |
+| `OutboxStoreInterface` | Transactional outbox store |
+| `DeadLetterRecordInterface` | DLQ entry |
+
+```ts
+import type { EventPayload } from "raiton/types"
+import { UserCreated } from "./events/user-created.event"
+
+type UserCreatedPayload = EventPayload<typeof UserCreated>
+```
+
+See [Event runtime](/docs/events) and [Transports](/docs/events-transports).
+
 ## See also
 
 - [Core API](/docs/core-api)
 - [Decorators](/docs/decorators)
 - [Contracts](/docs/contracts)
+- [Events](/docs/events)

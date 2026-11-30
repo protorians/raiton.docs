@@ -128,14 +128,15 @@ search(input: { query: string; limit?: number }) {
 :::note
 Le transport **stdio**, les schémas d'outils, les scopes, l'audit et la suite de
 conformité ont été ajoutés en **6.9**. En 6.8 et antérieur, seul le transport
-Streamable HTTP est disponible.
+Streamable HTTP est disponible. Depuis **6.13**, `raiton mcp serve` sert aussi
+un serveur HTTP autonome.
 :::
 
 Le même registre est servi par deux transports :
 
 | Transport | Usage | Commande |
 |---|---|---|
-| Streamable HTTP | Clients distants, même port que l'API | `POST /mcp` |
+| Streamable HTTP | Clients distants, même port que l'API ou serveur autonome | `POST /mcp` |
 | stdio | Agents locaux qui lancent un sous-processus | `raiton mcp serve math --stdio` |
 
 ```bash
@@ -143,11 +144,44 @@ bun raiton mcp list
 bun raiton mcp inspect math --json
 bun raiton mcp test math --tool add --args '{"a":2,"b":3}'
 bun raiton mcp serve math --stdio
+bun raiton mcp serve math --http --port 5711
 bun raiton mcp conformance math --json
 ```
 
 La suite de conformité vérifie les deux transports : `initialize`, `ping`,
 `tools/list`, `tools/call`, `prompts`, `resources` et les erreurs JSON-RPC.
+
+### Streamable HTTP
+
+Le endpoint accepte des requêtes JSON-RPC 2.0 en `POST` :
+
+- `initialize` négocie la version du protocole ; une version inconnue renvoie
+  `406` ;
+- la réponse porte l'en-tête `mcp-session-id` ;
+- une notification seule renvoie `202 Accepted` sans corps ;
+- `GET` ouvre un flux SSE pour les notifications serveur ;
+- les scopes sont lus depuis `x-mcp-scopes` et l'acteur depuis `x-mcp-actor`.
+
+Le serveur peut être intégré à l'application (chemin `/mcp`) ou lancé
+autonome :
+
+```bash
+bun raiton mcp serve math --http --port 5711 --token "$MCP_TOKEN"
+```
+
+## MCP de debug
+
+Raiton fournit un serveur MCP de debug qui expose les routes, l'invocation, le
+journal, l'explication de requêtes et le manifeste aux agents :
+
+```bash
+bun raiton mcp debug --stdio
+bun raiton mcp debug --http --port 5711
+```
+
+Il est soumis aux scopes `debug:read`, `debug:call`, `debug:replay` et
+`debug:admin`, et les outils destructifs sont masqués par défaut. Voir
+[Debug runtime](/docs/debug#serveur-mcp-de-debug).
 
 ## Sécurité
 

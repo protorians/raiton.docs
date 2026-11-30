@@ -9,14 +9,14 @@ since: "6.0"
 Raiton is a TypeScript backend framework designed to build APIs and
 microservices without assembling a dozen libraries. It provides an HTTP server,
 a router, a dependency injection container, decorators, plugins, schema-first
-contracts, a scheduler, an MCP server and a CLI.
+contracts, a scheduler, an MCP server, an AI-assisted runtime debug and a CLI.
 
 The framework is **Bun-first**: it uses `Bun.serve` natively and takes advantage
 of direct TypeScript execution, HMR and artifacts. The same applications run on
 **Node.js** and **Deno** through dedicated adapters.
 
 :::note
-Raiton is currently published as a **beta** (`6.10.0-beta.28`). The public API is
+Raiton is currently published as a **beta** (`6.14.0-beta.33`). The public API is
 stable, but details may still change between minor versions. Check the
 [versioning policy](/docs/versioning) before going to production.
 :::
@@ -57,9 +57,11 @@ you with [`raiton new`](/docs/cli-new); see the [quickstart](/docs/quickstart).
 | Contracts | `raiton/contracts`, `@Input`, `@Output`, stable validation |
 | Documentation | OpenAPI, Redoc interface, generated TypeScript client |
 | AI | MCP HTTP and stdio server, tools, prompts, resources |
+| Events | Typed contracts, DI subscribers, memory, Redis and RabbitMQ transports |
+| Persistence | Generated Prisma, Drizzle, TypeORM, Kysely and Sequelize kits |
 | Asynchronous | Cron scheduler, in-memory, Redis and RabbitMQ queues |
 | Production | HTTP security, HTTPS, health checks, metrics, traces |
-| Tooling | `new`, `generate`, `inspect`, `doctor`, `why`, `contract` |
+| Tooling | `new`, `generate`, `events`, `inspect`, `doctor`, project commands |
 
 ## How a request travels through Raiton
 
@@ -81,13 +83,14 @@ Raiton is distributed with several entry points:
 ```ts
 import { Application, RaitonThread, Injection } from "raiton/core"
 import { Controllable, Get, Injectable, Security } from "raiton/framework"
-import { t, Input, Output } from "raiton/contracts"
+import { t, Input, Output, Example } from "raiton/contracts"
 import type { ThreadInterface, ContextInterface } from "raiton/types"
 ```
 
-- `raiton/core` — application, router, DI, plugins, scheduler, MCP, artifacts.
+- `raiton/core` — application, router, DI, plugins, scheduler, MCP, events, artifacts.
 - `raiton/framework` — decorators, runtime, responses, plugins, utilities.
-- `raiton/contracts` — TypeBox schemas, `@Input`, `@Output`, stable errors.
+- `raiton/contracts` — TypeBox schemas, `@Input`, `@Output`, `defineEvent`, stable errors.
+- `raiton/events` — event runtime test harness and utilities.
 - `raiton/types` — public interfaces for typing your code.
 - `raiton/manifest` — versioned inventory of the project.
 - `raiton` — the CLI.

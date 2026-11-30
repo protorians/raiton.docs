@@ -1,6 +1,6 @@
 ---
 title: "Types"
-description: "Les interfaces publiques de raiton/types pour typer le bootstrap, les contrôleurs, les middlewares, les plugins et les jobs."
+description: "Les interfaces publiques de raiton/types pour typer le bootstrap, les contrôleurs, les middlewares, les plugins, les jobs et les événements."
 section: reference
 order: 53
 since: "6.0"
@@ -18,6 +18,11 @@ import type {
   PluginInterface,
   TaskContextInterface,
   QueueBackendInterface,
+  EventDefinition,
+  EventPayload,
+  EventEnvelope,
+  EventContextInterface,
+  EventTransportInterface,
 } from "raiton/types"
 ```
 
@@ -155,6 +160,44 @@ import type { Infer, TSchema, ContractSchema, ContractIssue } from "raiton/contr
 type User = Infer<typeof UserSchema>
 ```
 
+## Types d'événements
+
+Le catalogue d'événements est entièrement typé :
+
+```ts
+import type {
+  EventDefinition,
+  EventPayload,
+  EventEnvelope,
+  EventContextInterface,
+  EventTransportInterface,
+  IdempotencyStoreInterface,
+  OutboxStoreInterface,
+  DeadLetterRecordInterface,
+} from "raiton/types"
+```
+
+| Type | Rôle |
+|---|---|
+| `EventDefinition<T>` | Contrat créé par `defineEvent()` |
+| `EventPayload<D>` | Payload inféré depuis un contrat |
+| `EventEnvelope<T>` | Enveloppe publiée (id, corrélation, en-têtes, payload) |
+| `EventContextInterface<T>` | Contexte reçu par un handler |
+| `EventTransportInterface` | Contrat d'un transport custom |
+| `IdempotencyStoreInterface` | Store d'idempotence |
+| `OutboxStoreInterface` | Store transactionnel outbox |
+| `DeadLetterRecordInterface` | Entrée de la DLQ |
+
+```ts
+import type { EventPayload } from "raiton/types"
+import { UserCreated } from "./events/user-created.event"
+
+type UserCreatedPayload = EventPayload<typeof UserCreated>
+```
+
+Voir [Runtime événementiel](/docs/events) et
+[Transports](/docs/events-transports).
+
 ## Bonnes pratiques
 
 - `import type` pour tout ce qui n'existe qu'à la compilation.
@@ -168,3 +211,4 @@ type User = Infer<typeof UserSchema>
 - [API core](/docs/core-api)
 - [Décorateurs](/docs/decorators)
 - [Contrats](/docs/contracts)
+- [Événements](/docs/events)

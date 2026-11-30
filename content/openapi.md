@@ -72,6 +72,11 @@ create(@Body() input: CreateUser) {
 
 Aucun décorateur OpenAPI supplémentaire n'est nécessaire.
 
+Les exemples déclarés avec `@Example()` et les erreurs de contrat sont publiés
+dans le document (`examples` et réponses d'erreur documentées). `raiton call`
+et `raiton verify` consomment les mêmes métadonnées. Voir
+[Debug runtime](/docs/debug).
+
 ## Décorateurs de documentation
 
 ```ts

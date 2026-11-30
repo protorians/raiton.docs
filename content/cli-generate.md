@@ -1,6 +1,6 @@
 ---
 title: "raiton generate"
-description: "Générer contrôleurs, services, dépôts, DTO, outils MCP, tests et ressources complètes."
+description: "Générer contrôleurs, services, dépôts, DTO, outils MCP, événements, abonnés, commandes, tests, ressources et kits ORM."
 section: cli
 order: 42
 since: "6.9"
@@ -19,8 +19,27 @@ bun raiton generate <type> <name>
 | `repository` | `*.repository.ts` |
 | `dto` | `*.dto.ts` |
 | `mcp-tool` | `*.mcp.ts` |
+| `event` | `*.event.ts` |
+| `subscriber` | `*.subscriber.ts` |
+| `command` | `.raiton/cli/commands/*.command.ts` |
 | `test` | `*.test.ts` |
 | `resource` | Contrôleur + service + dépôt + DTO + test |
+
+Les générateurs d'intégration ORM utilisent une syntaxe dédiée :
+
+```bash
+bun raiton generate orm:<orm> <directory>
+```
+
+| Générateur | Kit |
+|---|---|
+| `orm:prisma` | Prisma |
+| `orm:drizzle` | Drizzle |
+| `orm:typeorm` | TypeORM |
+| `orm:kysely` | Kysely |
+| `orm:sequelize` | Sequelize |
+
+Voir [ORM et persistance](/docs/orm) pour les fichiers produits et l'utilisation.
 
 ## Exemples
 
@@ -28,7 +47,11 @@ bun raiton generate <type> <name>
 bun raiton generate controller users
 bun raiton generate service billing
 bun raiton generate mcp-tool payments
+bun raiton generate event user.created
+bun raiton generate subscriber user-events
+bun raiton generate command seed
 bun raiton generate resource invoices
+bun raiton generate orm:prisma source/database
 ```
 
 Pour `resource`, les fichiers sont créés dans les dossiers conventionnels :
@@ -42,6 +65,15 @@ source/
 └── tests/invoices.test.ts
 ```
 
+Pour `command`, le squelette est versionné avec l'application :
+
+```text
+.raiton/cli/commands/seed.command.ts
+```
+
+Pour `event`, le contrat TypeBox est créé dans `source/events/` ; pour
+`subscriber`, l'abonné est créé dans `source/subscribers/`.
+
 ## Options
 
 | Option | Rôle |
@@ -53,7 +85,12 @@ source/
 ```bash
 bun raiton generate resource users --dry-run
 bun raiton generate resource users --force
+bun raiton generate orm:drizzle source/database --dry-run --json
 ```
+
+Le générateur suit le `rootDir` configuré : un chemin commençant par `source/`
+est déplacé sous la racine effective. Un générateur ORM refuse un chemin absolu
+ou qui sort du projet.
 
 ## Ce que contient un contrôleur généré
 
@@ -88,9 +125,12 @@ Vérifiez le plan avant d'écrire dans un dépôt partagé.
   domaine.
 - Complétez immédiatement le contrat d'entrée et de sortie.
 - Ajoutez le test avant la logique métier.
+- Versionnez les commandes CLI générées (`.raiton/cli/`).
 
 ## Voir aussi
 
 - [Structure du projet](/docs/project-structure)
 - [Contrats](/docs/contracts)
+- [ORM et persistance](/docs/orm)
+- [Commandes personnalisées](/docs/cli-commands)
 - [Tests](/docs/testing)

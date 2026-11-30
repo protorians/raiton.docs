@@ -72,6 +72,10 @@ create(@Body() input: CreateUser) {
 
 No additional OpenAPI decorator is needed.
 
+Examples declared with `@Example()` and contract errors are published in the
+document (documented `examples` and error responses). `raiton call` and
+`raiton verify` consume the same metadata. See [Runtime debug](/docs/debug).
+
 ## Documentation decorators
 
 ```ts

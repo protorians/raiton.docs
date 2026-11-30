@@ -6,7 +6,9 @@ order: 43
 since: "6.0"
 ---
 
-Le cycle local repose sur trois commandes : `dev`, `build` et `start`.
+Le cycle local repose sur trois commandes : `dev`, `build` et `start`. Les trois
+acceptent `--json` pour émettre des événements de cycle de vie NDJSON sur
+`stdout`.
 
 ## `dev`
 
@@ -27,18 +29,24 @@ bun raiton dev
 ```
 
 Les artifacts rechargés sont déterminés par leur suffixe. Un fichier sans
-suffixe connu n'est pas rechargé à chaud.
+suffixe connu n'est pas rechargé à chaud, sauf s'il est déclaré dans un
+[artifact bridge](/docs/artifact-bridge) : le bridge et ses entrées sont alors
+surveillés (Bun et Deno) ou repris au redémarrage contrôlé (Node.js).
 
 ## `build`
 
 ```bash
 bun raiton build
 bun raiton build --develop   # inclut les stacks de debug
+bun raiton build --bootstrap # démarre sans compiler
 ```
 
 `build` vérifie les types puis compile le bootstrapper avec esbuild vers
 `.raiton/server/main.mjs`. Sur Node.js, `start` utilise ce fichier compilé ; sur
 Bun et Deno, le bootstrapper TypeScript reste exécuté directement.
+
+Si un [artifact bridge](/docs/artifact-bridge) est présent, `build` le compile
+aussi dans `.raiton/server/artifacts.bridge.mjs` sous Node.js.
 
 Le typecheck du build **signale** les erreurs sans toujours bloquer. Pour une
 garantie stricte, lancez `tsc --noEmit` dans votre CI.
@@ -47,12 +55,19 @@ garantie stricte, lancez `tsc --noEmit` dans votre CI.
 
 ```bash
 bun raiton start
+bun raiton start --worker   # runtime événementiel sans HTTP
+bun raiton start --events   # alias de --worker
 ```
 
 - aucun HMR ;
 - performances optimales ;
 - utilise le build précédent ;
-- démarre le scheduler et l'observabilité configurée.
+- compile les artefacts manquants et démarre le scheduler après l'écoute ;
+- démarre l'observabilité configurée.
+
+En mode worker, aucun serveur HTTP n'est ouvert : le runtime événementiel se
+déclare ready, draine les handlers en vol sur `SIGINT`/`SIGTERM` puis s'arrête.
+Voir [Runtime événementiel](/docs/events).
 
 Sur Node.js :
 
@@ -61,6 +76,28 @@ node build/bin/index.mjs start
 # ou
 node .raiton/server/main.mjs
 ```
+
+## Événements de cycle de vie
+
+Avec `--json`, `dev`, `build` et `start` réservent `stdout` aux documents NDJSON
+et redirigent les logs vers `stderr` :
+
+```bash
+bun raiton dev --json
+bun raiton build --json
+bun raiton start --json
+```
+
+| Événement | Commande | Contenu |
+|---|---|---|
+| `starting` | `build`, `start` | mode, bootstrap |
+| `spawned` | `dev` | pid du processus enfant |
+| `ready` | `dev`, `build --develop`, `start` | URL ou mode worker |
+| `built` | `build` | sortie et bootstrapper |
+| `child-exit` | `dev` | code et signal de sortie |
+
+Les erreurs restent structurées avec un `code`, un `hint` et un `docsUrl`, et
+les codes de sortie sont stables.
 
 ## Scripts npm
 
@@ -84,6 +121,7 @@ node .raiton/server/main.mjs
 | Page `/__dev` | Oui | Non |
 | Validation de sortie | Oui (`auto`) | Non |
 | Scheduler | Oui | Oui |
+| Runtime événementiel | Oui | Oui (ou worker) |
 | Observabilité | Selon config | Selon config |
 
 ## HMR en détail

@@ -231,6 +231,17 @@ const app = new Application({
 
 Voir [HTTPS](/docs/https) pour les certificats et les environnements.
 
+## Surfaces de debug
+
+Le [debug runtime](/docs/debug) est désactivé par défaut en production. S'il est
+activé :
+
+- gardez `loopbackOnly` à `true`, ou exposez-le derrière un réseau privé ;
+- définissez `RAITON_DEBUG_TOKEN` et ne le committez jamais ;
+- laissez `capture` à `metadata` en production ;
+- protégez le MCP de debug avec les scopes `debug:*` ;
+- n'autorisez `replay.allowUnsafeMethods` qu'en environnement de test.
+
 ## Checklist production
 
 - [ ] En-têtes de sécurité activés
@@ -241,9 +252,11 @@ Voir [HTTPS](/docs/https) pour les certificats et les environnements.
 - [ ] HTTPS avec certificats valides
 - [ ] Secrets hors du dépôt
 - [ ] Logs sans données sensibles
+- [ ] Debug désactivé ou protégé par jeton
 
 ## Voir aussi
 
 - [HTTPS](/docs/https)
 - [Observabilité](/docs/observability)
 - [Codes d'erreur](/docs/errors)
+- [Debug runtime](/docs/debug)

@@ -46,12 +46,29 @@ La cible accepte `<server>.<tool>` ou `<tool>` quand le nom est unique.
 
 ```bash
 bun raiton mcp serve math --stdio
+bun raiton mcp serve math --http --port 5711
+bun raiton mcp serve math --http --port 5711 --token "$MCP_TOKEN"
 ```
 
-Lance le transport **stdio** pour les clients qui démarrent le serveur comme
-sous-processus (Claude Desktop, IDE, agents locaux).
+Lance un serveur MCP autonome pour les clients qui démarrent le serveur comme
+sous-processus ou sur un port dédié :
 
-Le transport HTTP reste disponible sur le chemin déclaré (`/mcp`).
+- `--stdio` — transport stdio (Claude Desktop, IDE, agents locaux) ;
+- `--http` — transport **Streamable HTTP** autonome, avec `--port` et
+  éventuellement `--token` ;
+- sans option, le transport **stdio** est utilisé.
+
+Le transport HTTP reste aussi disponible sur le chemin déclaré (`/mcp`) dans
+l'application. Depuis **6.13**, `mcp serve` sert les deux transports sans
+serveur séparé.
+
+### Protocole HTTP
+
+- `POST` accepte JSON-RPC 2.0, seul ou en lot ;
+- la réponse porte `mcp-session-id` ;
+- une notification seule renvoie `202 Accepted` sans corps ;
+- une version de protocole inconnue renvoie `406` ;
+- `GET` ouvre le flux SSE pour les notifications serveur (support de base).
 
 ## `mcp conformance`
 
@@ -69,6 +86,20 @@ Exécute la même suite sur HTTP et stdio :
 - erreurs JSON-RPC et outil inconnu.
 
 Utilisez-la dans le CI pour détecter une régression de protocole.
+
+## `mcp debug`
+
+```bash
+bun raiton mcp debug --stdio
+bun raiton mcp debug --http --port 5711 --token "$RAITON_DEBUG_TOKEN"
+```
+
+Sert le serveur MCP de debug, qui expose les routes, l'invocation, le journal,
+l'explication de requêtes, le manifeste et le diagnostic. Les outils destructifs
+comme `requests.replay` sont masqués par défaut, et les appels sont soumis aux
+scopes `debug:read`, `debug:call`, `debug:replay` et `debug:admin`.
+
+Voir [Debug runtime](/docs/debug#serveur-mcp-de-debug).
 
 ## `docs agents`
 
@@ -111,3 +142,4 @@ bun raiton docs agents --check
 - [MCP](/docs/mcp)
 - [Guide MCP](/docs/mcp-guide)
 - [Manifeste](/docs/manifest)
+- [Debug runtime](/docs/debug)

@@ -1,6 +1,6 @@
 ---
 title: "Décorateurs"
-description: "Référence complète des décorateurs Raiton : contrôleurs, routes, paramètres, injection, middlewares, cache, sockets, MCP, scheduler, health checks et OpenAPI."
+description: "Référence complète des décorateurs Raiton : contrôleurs, routes, paramètres, injection, middlewares, cache, sockets, MCP, événements, scheduler, health checks et OpenAPI."
 section: reference
 order: 50
 since: "6.0"
@@ -10,9 +10,10 @@ Tous les décorateurs sont exportés par `raiton/framework`, sauf `@Input` et
 `@Output` qui viennent de `raiton/contracts`.
 
 :::note
-Cette référence couvre la version 6.10. Certains décorateurs sont plus récents
+Cette référence couvre la version 6.14. Certains décorateurs sont plus récents
 que d'autres : `@HealthCheck` (6.6), `@Cache` (6.7), `@Scheduler`, `@Cron`,
-`@Every`, `@Timeout`, `@Task` (6.8), `@Input` et `@Output` (6.9).
+`@Every`, `@Timeout`, `@Task` (6.8), `@Input`, `@Output` et `@Example` (6.9+),
+`@EventSubscriber` et `@OnEvent` (6.13).
 :::
 
 ```ts
@@ -22,10 +23,11 @@ import {
   Cache, Socket, OnSocketMessage,
   McpServer, McpTool, McpArg,
   Scheduler, Cron, Every, Task,
+  EventSubscriber, OnEvent,
   HealthCheck,
 } from "raiton/framework"
 
-import { Input, Output } from "raiton/contracts"
+import { Input, Output, Example } from "raiton/contracts"
 ```
 
 ## Contrôleurs et routes
@@ -108,6 +110,56 @@ featured() {}
 |---|---|
 | `@Input(schema | { body?, query?, params?, headers? })` | Valide l'entrée |
 | `@Output(schema)` | Valide la sortie (dev par défaut) |
+| `@Example({ name, … })` | Déclare un exemple invocable (`call`, `verify`) |
+
+```ts
+@Post("/")
+@Input(t.object({ name: t.string() }))
+@Output(User)
+@Example({
+  name: "create",
+  body: { name: "Raiton" },
+  expectedStatus: 201,
+})
+create(@Body() body: { name: string }) {}
+```
+
+## Événements
+
+| Décorateur | Rôle |
+|---|---|
+| `@EventSubscriber(options?)` | Déclare un abonné singleton injectable |
+| `@OnEvent(event, options?)` | Lie une méthode à un contrat ou à un nom d'événement |
+
+```ts
+import { EventSubscriber, OnEvent } from "raiton/framework"
+import type { EventContextInterface } from "raiton/types"
+import { UserCreated, type UserCreatedPayload } from "../events/user-created.event"
+
+@EventSubscriber({
+  name: "user-events",
+  transport: "memory",
+  concurrency: 4,
+  retry: { attempts: 3, backoff: "exponential" },
+  dlq: true,
+  idempotency: true,
+})
+export class UserEventsSubscriber {
+  @OnEvent(UserCreated)
+  async created(ctx: EventContextInterface<UserCreatedPayload>) {
+    await this.notifications.welcome(ctx.payload.userId)
+  }
+
+  @OnEvent("user.deleted", { priority: 10 })
+  async deleted(ctx: EventContextInterface<{ userId: string }>) {
+    await this.notifications.cleanup(ctx.payload.userId)
+  }
+}
+```
+
+Les options de méthode (`timeout`, `priority`, `filter`, …) surchargent celles de
+la classe. Voir [Runtime événementiel](/docs/events) et
+[Fiabilité](/docs/events-reliability).
 
 ## Sockets
 

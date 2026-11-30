@@ -82,6 +82,33 @@ const app = new Application({
 
 Évitez de réutiliser `RAITON_` pour vos propres variables.
 
+Variables de debug :
+
+| Variable | Effet |
+|---|---|
+| `RAITON_DEBUG` | Active toutes les surfaces de debug |
+| `RAITON_DEBUG_JOURNAL` | Active le journal de requêtes |
+| `RAITON_DEBUG_MCP` | Active le MCP de debug |
+| `RAITON_DEBUG_TOKEN` | Jeton exigé hors loopback |
+
+Voir [Debug runtime](/docs/debug).
+
+Variables du runtime événementiel :
+
+| Variable | Effet |
+|---|---|
+| `RAITON_EVENTS_ENABLED` | Active le runtime |
+| `RAITON_EVENTS_TRANSPORT` | Transport par défaut |
+| `RAITON_EVENTS_CONCURRENCY` | Concurrence par abonné |
+| `RAITON_EVENTS_PAYLOAD_LIMIT` | Taille maximale d'un payload |
+| `RAITON_EVENTS_DLQ` | Active la file de messages morts |
+| `RAITON_EVENTS_CLAIM_IDLE_MS` | Délai de reprise Redis Streams |
+| `RAITON_REDIS_URL` | URL Redis Streams |
+| `RAITON_AMQP_URL` | URL RabbitMQ |
+
+Voir [Runtime événementiel](/docs/events) et
+[Transports](/docs/events-transports).
+
 ## Secrets
 
 - Ne commitez jamais `.env`.

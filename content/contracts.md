@@ -58,7 +58,7 @@ Les schémas restent du **JSON Schema pur** : ils sont sérialisables et peuvent
 
 ```ts
 import { Body, Controllable, Post } from "raiton/framework"
-import { Input, Output, t } from "raiton/contracts"
+import { Input, Output, Example, t } from "raiton/contracts"
 
 const UserSchema = t.object({
   id: t.string(),
@@ -94,6 +94,17 @@ Une entrée invalide n'exécute **jamais** le handler. La réponse est stable :
   ],
   "docsUrl": "https://github.com/protorians/raiton/blob/main/docs/user-guide/recipes/contracts.md"
 }
+```
+
+Ajoutez `@Example({ name, body, expectedStatus })` pour publier un exemple
+invocable et l'utiliser avec `raiton call --example` ou `raiton verify` :
+
+```ts
+@Post("/")
+@Input(CreateUserSchema)
+@Output(UserSchema)
+@Example({ name: "create", body: { email: "a@b.co", name: "Ada" }, expectedStatus: 201 })
+create(@Body() input: CreateUser) {}
 ```
 
 ## Valider plusieurs parties
@@ -140,6 +151,46 @@ export default {
 }
 ```
 
+## Contrats d'événements
+
+`raiton/contracts` expose aussi `defineEvent()`, qui déclare un événement métier
+une seule fois. Le même schéma alimente la validation runtime, les types, le
+manifeste et AsyncAPI.
+
+```ts
+import { defineEvent, t } from "raiton/contracts"
+import type { EventPayload } from "raiton/types"
+
+export const UserCreated = defineEvent({
+  name: "user.created",
+  version: 1,
+  description: "Un utilisateur vient d'être créé",
+  payload: t.object({
+    userId: t.string().min(1),
+    email: t.string().email(),
+  }),
+  metadata: t.object({ tenantId: t.optional(t.string()) }),
+  examples: [{ name: "default", payload: { userId: "u1", email: "a@b.co" } }],
+})
+
+export type UserCreatedPayload = EventPayload<typeof UserCreated>
+```
+
+| Membre | Rôle |
+|---|---|
+| `name`, `version` | Identité stable (`domaine.action`, entier `>= 1`) |
+| `schema`, `metadataSchema` | Schémas TypeBox |
+| `examples` | Exemples publiés dans le manifeste |
+| `validate(payload)` | Résultat `{ success, value, issues }` |
+| `create(payload, metadata?)` | Construit une enveloppe sans I/O |
+| `parse(envelope)` | Valide une enveloppe et son payload |
+| `jsonSchema()` | Schéma JSON pour OpenAPI, AsyncAPI et manifeste |
+
+Le payload est validé avant publication et avant l'exécution du handler. Une
+erreur produit `EVENT_PAYLOAD_INVALID` avec les chemins fautifs, sans contacter
+le transport. Voir [Runtime événementiel](/docs/events) et
+[Contrats d'événements](/docs/events#contrats).
+
 ## Schémas Standard Schema
 
 `@Input` et `@Output` acceptent aussi les schémas conformes à **Standard
@@ -169,6 +220,7 @@ exposent directement leur JSON Schema.
 ## Voir aussi
 
 - [Validation et DTO](/docs/validation)
+- [Événements](/docs/events)
 - [OpenAPI](/docs/openapi)
 - [Client typé](/docs/client)
 - [Codes d'erreur](/docs/errors)

@@ -20,7 +20,7 @@ bun raiton inspect --json
 {
   "schemaVersion": "1.0.0",
   "generatedAt": "2026-11-27T10:00:00.000Z",
-  "framework": { "name": "raiton", "version": "6.10.0-beta.28" },
+  "framework": { "name": "raiton", "version": "6.14.0-beta.33" },
   "runtime": "bun",
   "project": {
     "rootDir": "./source",
@@ -35,8 +35,19 @@ bun raiton inspect --json
       "handler": "getOne",
       "file": "source/controllers/users.controller.ts",
       "line": 24,
+      "origin": "scan",
       "input": "object",
-      "output": "User"
+      "output": "User",
+      "examples": [
+        {
+          "name": "default",
+          "params": { "id": "42" },
+          "expectedStatus": 200
+        }
+      ],
+      "errors": [
+        { "code": "NOT_FOUND", "status": 404, "description": "User not found" }
+      ]
     }
   ],
   "injection": {
@@ -44,15 +55,82 @@ bun raiton inspect --json
     "UsersService": ["UsersRepository"]
   },
   "artifacts": ["UsersController", "UsersService"],
+  "bridge": {
+    "file": "source/artifacts.bridge.ts",
+    "loaded": true,
+    "packages": ["@acme/users"],
+    "artifacts": [
+      {
+        "name": "UsersController",
+        "kind": "controller",
+        "origin": "bridge",
+        "package": "@acme/users",
+        "file": "node_modules/@acme/users/dist/users.controller.js"
+      }
+    ],
+    "unresolved": []
+  },
   "config": { "port": "5711" },
   "env": ["PORT", "DATABASE_URL"],
-  "mcp": []
+  "mcp": [],
+  "events": {
+    "contracts": [
+      {
+        "name": "user.created",
+        "version": 1,
+        "file": "source/events/user-created.event.ts",
+        "line": 5,
+        "origin": "scan"
+      }
+    ],
+    "subscribers": [
+      {
+        "name": "user-events",
+        "events": ["user.created@1"],
+        "transport": "memory",
+        "queue": "user-events",
+        "concurrency": 1,
+        "retries": 3,
+        "dlq": true,
+        "idempotency": false
+      }
+    ],
+    "transports": []
+  }
 }
 ```
 
 Le schéma JSON est publié et validable
 (`docs/generated/manifest-schema.json` dans le framework). Le manifeste est mis
 en cache et invalidé par le HMR.
+
+Chaque route porte :
+
+| Champ | Rôle |
+|---|---|
+| `origin` | `scan` ou `bridge` |
+| `package` | Package fournisseur quand l'origine est `bridge` |
+| `inputSchema`, `outputSchema` | Schémas publiés de la route |
+| `querySchema`, `paramsSchema`, `headersSchema` | Schémas par emplacement |
+| `examples` | Exemples nommés, utilisés par `call` et `verify` |
+| `errors` | Codes d'erreur documentés avec leur statut |
+
+Les exemples proviennent de `@Example()` ou sont générés depuis le schéma. Voir
+[Contrats](/docs/contracts) et [Debug runtime](/docs/debug).
+
+## Événements
+
+Le manifeste publie le catalogue du [runtime événementiel](/docs/events) :
+
+| Champ | Rôle |
+|---|---|
+| `events.contracts` | Nom, version, schémas, exemples, origine et fichier |
+| `events.subscribers` | Événements, transport, file, concurrence, retries, DLQ, idempotence |
+| `events.transports` | Transports enregistrés et capacités |
+
+`raiton events check --baseline raiton.manifest.json` compare ce catalogue pour
+détecter les ruptures de schéma. `raiton events asyncapi` produit un document
+AsyncAPI 3 à partir des mêmes contrats.
 
 ## Explorer les routes
 
@@ -67,8 +145,9 @@ bun raiton routes --json
 bun raiton why GET /api/users/:id
 ```
 
-Affiche le fichier, la ligne, le contrôleur, le handler, le décorateur et
-l'artefact associé.
+Affiche le fichier, la ligne, le contrôleur, le handler, le décorateur,
+l'artefact associé et son origine (`scan` ou `bridge`, avec le package
+fournisseur le cas échéant).
 
 ## Diagnostic
 
@@ -85,7 +164,8 @@ bun raiton doctor --fix
 - décorateurs et métadonnées ;
 - versions des dépendances ;
 - ports occupés ;
-- variables d'environnement manquantes.
+- variables d'environnement manquantes ;
+- diagnostics du [bridge d'artefacts](/docs/artifact-bridge) (`BRIDGE_*`).
 
 Les codes de sortie sont stables :
 
@@ -136,3 +216,5 @@ aide est calculée à partir du manifeste et n'est jamais active en production.
 - [CLI : inspecter et diagnostiquer](/docs/cli-inspect)
 - [OpenAPI](/docs/openapi)
 - [Client typé](/docs/client)
+- [Artifact bridge](/docs/artifact-bridge)
+- [Runtime événementiel](/docs/events)

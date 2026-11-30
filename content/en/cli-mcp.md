@@ -46,12 +46,29 @@ The target accepts `<server>.<tool>` or `<tool>` when the name is unique.
 
 ```bash
 bun raiton mcp serve math --stdio
+bun raiton mcp serve math --http --port 5711
+bun raiton mcp serve math --http --port 5711 --token "$MCP_TOKEN"
 ```
 
-Starts the **stdio** transport for clients that launch the server as a
-subprocess (Claude Desktop, IDE, local agents).
+Starts a standalone MCP server for clients that launch it as a subprocess or on
+a dedicated port:
 
-The HTTP transport remains available on the declared path (`/mcp`).
+- `--stdio` — stdio transport (Claude Desktop, IDE, local agents);
+- `--http` — standalone **Streamable HTTP** transport, with `--port` and an
+  optional `--token`;
+- without an option, the **stdio** transport is used.
+
+The HTTP transport also remains available on the declared path (`/mcp`) inside
+the application. Since **6.13**, `mcp serve` serves both transports without a
+separate server.
+
+### HTTP protocol
+
+- `POST` accepts JSON-RPC 2.0, alone or batched;
+- the response carries `mcp-session-id`;
+- a notification alone returns `202 Accepted` with no body;
+- an unknown protocol version returns `406`;
+- `GET` opens the SSE stream for server notifications (basic support).
 
 ## `mcp conformance`
 
@@ -69,6 +86,20 @@ Runs the same suite over HTTP and stdio:
 - JSON-RPC errors and unknown tool.
 
 Use it in CI to catch a protocol regression.
+
+## `mcp debug`
+
+```bash
+bun raiton mcp debug --stdio
+bun raiton mcp debug --http --port 5711 --token "$RAITON_DEBUG_TOKEN"
+```
+
+Serves the debug MCP server, which exposes routes, invocation, the journal,
+request explanation, the manifest and diagnostics. Destructive tools such as
+`requests.replay` are hidden by default, and calls are subject to the
+`debug:read`, `debug:call`, `debug:replay` and `debug:admin` scopes.
+
+See [Runtime debug](/docs/debug#debug-mcp-server).
 
 ## `docs agents`
 
@@ -111,3 +142,4 @@ bun raiton docs agents --check
 - [MCP](/docs/mcp)
 - [MCP guide](/docs/mcp-guide)
 - [Manifest](/docs/manifest)
+- [Runtime debug](/docs/debug)
