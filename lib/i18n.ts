@@ -229,12 +229,12 @@ const fr = {
   home: {
     metaTitle: "Raiton · Le framework backend TypeScript",
     metaDescription:
-      "Raiton est un framework backend TypeScript modulaire : injection de dépendances, contrôleurs, contrats schema-first, MCP, scheduler et observabilité. Optimisé pour Bun, compatible Node.js et Deno.",
+      "Raiton est un framework backend TypeScript modulaire : injection de dépendances, contrôleurs, contrats schema-first, MCP, événements typés, scheduler et observabilité. Optimisé pour Bun, compatible Node.js et Deno.",
     hero: {
       beta: "beta",
       titleFirst: "Le backend TypeScript,",
       titleSecond: "sans cérémonie.",
-      lede: "Contrôleurs, injection de dépendances, contrats, MCP et scheduler. Un seul framework, trois runtimes, zéro magie inutile.",
+      lede: "Contrôleurs, injection de dépendances, contrats, MCP, événements typés et scheduler. Un seul framework, trois runtimes, zéro magie inutile.",
       start: "Commencer",
       github: "Voir sur GitHub",
       installNote: "Fonctionne aussi avec npm, pnpm et Deno. TypeScript 5+.",
@@ -247,7 +247,7 @@ const fr = {
       },
       { value: "3", label: "runtimes", detail: "Bun, Node.js et Deno" },
       {
-        value: "15",
+        value: "30+",
         label: "commandes CLI",
         detail: "du scaffold au diagnostic",
       },
@@ -304,6 +304,15 @@ const fr = {
         tag: "Jobs",
       },
       {
+        key: "events",
+        title: "Événements typés",
+        description:
+          "Contrats TypeBox, abonnés injectables et transports mémoire, Redis Streams ou RabbitMQ. Retries, DLQ, idempotence, ordre par clé et outbox pour les traitements fiables.",
+        tag: "Événements",
+        pills: ["defineEvent", "DLQ", "outbox"],
+        wide: true,
+      },
+      {
         key: "observability",
         title: "Observabilité opt-in",
         description:
@@ -311,6 +320,14 @@ const fr = {
         tag: "Production",
         pills: ["Prometheus", "OTLP", "health"],
         wide: true,
+      },
+      {
+        key: "orm",
+        title: "Kits ORM",
+        description:
+          "Générez le câblage Prisma, Drizzle, TypeORM, Kysely ou Sequelize : provider DI, dépôt générique et service transactionnel.",
+        tag: "Données",
+        pills: ["Prisma", "Drizzle", "TypeORM"],
       },
     ],
     codeSection: {
@@ -545,12 +562,12 @@ const en: Messages = {
   home: {
     metaTitle: "Raiton · The TypeScript backend framework",
     metaDescription:
-      "Raiton is a modular TypeScript backend framework: dependency injection, controllers, schema-first contracts, MCP, scheduler and observability. Optimized for Bun, compatible with Node.js and Deno.",
+      "Raiton is a modular TypeScript backend framework: dependency injection, controllers, schema-first contracts, MCP, typed events, scheduler and observability. Optimized for Bun, compatible with Node.js and Deno.",
     hero: {
       beta: "beta",
       titleFirst: "The TypeScript backend,",
       titleSecond: "without the ceremony.",
-      lede: "Controllers, dependency injection, contracts, MCP and a scheduler. One framework, three runtimes, zero unnecessary magic.",
+      lede: "Controllers, dependency injection, contracts, MCP, typed events and a scheduler. One framework, three runtimes, zero unnecessary magic.",
       start: "Get started",
       github: "View on GitHub",
       installNote: "Also works with npm, pnpm and Deno. TypeScript 5+.",
@@ -563,7 +580,7 @@ const en: Messages = {
       },
       { value: "3", label: "runtimes", detail: "Bun, Node.js and Deno" },
       {
-        value: "15",
+        value: "30+",
         label: "CLI commands",
         detail: "from scaffolding to diagnostics",
       },
@@ -620,6 +637,15 @@ const en: Messages = {
         tag: "Jobs",
       },
       {
+        key: "events",
+        title: "Typed events",
+        description:
+          "TypeBox contracts, injectable subscribers and memory, Redis Streams or RabbitMQ transports. Retries, DLQ, idempotency, key ordering and outbox for reliable processing.",
+        tag: "Events",
+        pills: ["defineEvent", "DLQ", "outbox"],
+        wide: true,
+      },
+      {
         key: "observability",
         title: "Opt-in observability",
         description:
@@ -627,6 +653,14 @@ const en: Messages = {
         tag: "Production",
         pills: ["Prometheus", "OTLP", "health"],
         wide: true,
+      },
+      {
+        key: "orm",
+        title: "ORM kits",
+        description:
+          "Generate the Prisma, Drizzle, TypeORM, Kysely or Sequelize wiring: DI provider, generic repository and transactional service.",
+        tag: "Data",
+        pills: ["Prisma", "Drizzle", "TypeORM"],
       },
     ],
     codeSection: {

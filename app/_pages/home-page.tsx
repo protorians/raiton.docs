@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Boxes,
   Check,
+  Database,
   Github,
   Radio,
   Rocket,
@@ -11,6 +12,7 @@ import {
   Terminal,
   Timer,
   Wand2,
+  Waypoints,
   Zap,
 } from "lucide-react";
 import Link from "next/link";
@@ -35,7 +37,9 @@ const FEATURE_ICONS = {
   contracts: Sparkles,
   mcp: Radio,
   scheduler: Timer,
+  events: Waypoints,
   observability: ShieldCheck,
+  orm: Database,
 } as const;
 
 const LIFECYCLE_ICONS = {

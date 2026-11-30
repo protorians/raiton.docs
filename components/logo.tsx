@@ -2,8 +2,8 @@ import { asset } from "@/lib/site";
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <span className="relative inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[#f8e7c4] shadow-[inset_0_0_0_1px_rgba(255,255,255,.35),0_6px_16px_-8px_rgba(0,0,0,.8)]">
+    <span className="inline-flex items-center gap-2.5 px-2">
+      <span className="relative inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center overflow-hidden rounded-[10px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={asset("/brand/logo-mark.png")}
@@ -12,7 +12,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
           height={34}
           className="h-full w-full object-contain"
         />
-        <span className="pointer-events-none absolute inset-0 rounded-[10px] ring-1 ring-inset ring-white/25" />
+        <span className="pointer-events-none absolute inset-0 rounded-[10px]" />
       </span>
       {!compact && (
         <span className="flex items-baseline gap-2">
