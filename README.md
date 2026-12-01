@@ -41,7 +41,9 @@ since: "6.0"
   `guides` ou `versions`.
 - `order` : position dans la section.
 - `since` : version minimale qui affiche la page. Une page `since: "6.9"` est
-  masquée dans les archives 6.8 et antérieures.
+  masquée dans les archives 6.8 et antérieures. Une page dont `since` correspond
+  à la version `latest` reçoit automatiquement le badge **Nouveauté** / **New**
+  dans la sidebar, l’index de documentation et les cartes de fonctionnalités.
 - `draft` : masque la page.
 
 Les liens internes s'écrivent `/docs/<slug>`. Le rendu ajoute
@@ -56,13 +58,27 @@ Les versions sont déclarées dans `lib/versions.ts` :
 
 ```ts
 export const VERSIONS = [
-  { id: "6.14", label: "v6.14", status: "latest", ... },
-  { id: "6.9", label: "v6.9", status: "archived", ... },
+  { id: "6.18", label: "v6.18", status: "latest", ... },
+  { id: "6.17", label: "v6.17", status: "archived", ... },
+  { id: "6.16", label: "v6.16", status: "archived", ... },
+  { id: "6.15", label: "v6.15", status: "archived", ... },
+  { id: "6.14", label: "v6.14", status: "archived", ... },
 ]
 ```
 
 Le sélecteur de version navigue vers `/docs/<version>`. La version `latest`
 est mise en avant, les autres affichent un bandeau d'archive.
+
+Lors d’une nouvelle release, passez la nouvelle version en `latest` et donnez
+`since: "<nouvelle version>"` aux pages introduites : leur badge **Nouveauté**
+est calculé automatiquement via `isNewInVersion()` dans `lib/versions.ts`.
+
+Au premier accès à une version, une fenêtre de notes de version s’ouvre une
+seule fois par navigateur : le logo glitché à gauche, les nouveautés
+défilantes à droite. La version vue est mémorisée dans `localStorage`
+(`raiton-release-notes`) ; la fenêtre revient quand une nouvelle version
+devient `latest`. Pour la prévisualiser sans attendre une release :
+`?release=1`.
 
 ## Internationalisation
 

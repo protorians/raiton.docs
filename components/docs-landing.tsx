@@ -22,6 +22,7 @@ import {
   getLatestVersion,
   getVersions,
   isLatest,
+  isNewInVersion,
   type DocVersion,
 } from "@/lib/versions";
 
@@ -187,17 +188,25 @@ export function DocsLanding({
                     </div>
                   </div>
                   <ul className="mt-4 space-y-1.5">
-                    {section.items.slice(0, 5).map((doc) => (
-                      <li key={doc.slug}>
-                        <Link
-                          href={localizePath(locale, `/docs/${version.id}/${doc.slug}`)}
-                          className="group flex items-center justify-between gap-3 rounded-md px-2 py-1 text-[12.5px] text-[var(--fg-soft)] transition-colors hover:bg-[var(--bg-soft)] hover:text-[var(--accent-strong)]"
-                        >
-                          <span className="truncate">{doc.title}</span>
-                          <ArrowRight className="h-3 w-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
-                        </Link>
-                      </li>
-                    ))}
+                    {section.items.slice(0, 5).map((doc) => {
+                      const isNew = isNewInVersion(doc.since, version);
+                      return (
+                        <li key={doc.slug}>
+                          <Link
+                            href={localizePath(locale, `/docs/${version.id}/${doc.slug}`)}
+                            className="group flex items-center justify-between gap-3 rounded-md px-2 py-1 text-[12.5px] text-[var(--fg-soft)] transition-colors hover:bg-[var(--bg-soft)] hover:text-[var(--accent-strong)]"
+                          >
+                            <span className="flex min-w-0 items-center gap-1.5">
+                              <span className="truncate">{doc.title}</span>
+                              {isNew && (
+                                <span className="badge-new">{messages.docs.new}</span>
+                              )}
+                            </span>
+                            <ArrowRight className="h-3 w-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
+                          </Link>
+                        </li>
+                      );
+                    })}
                   </ul>
                   {section.items.length > 5 && (
                     <Link

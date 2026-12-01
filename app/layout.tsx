@@ -4,6 +4,7 @@ import { GeistSans } from "geist/font/sans";
 import { Atmosphere } from "@/components/atmosphere";
 import { Interactions } from "@/components/interactions";
 import { LocaleRuntime } from "@/components/locale-runtime";
+import { ReleaseNotesDialog } from "@/components/release-notes-dialog";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SplashScreen } from "@/components/splash-screen";
@@ -158,6 +159,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <div id="content" className="relative z-[1]">{children}</div>
         <SiteFooter />
+        <ReleaseNotesDialog />
       </body>
     </html>
   );

@@ -22,7 +22,7 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
-import type { DocVersion } from "@/lib/versions";
+import { isNewInVersion, type DocVersion } from "@/lib/versions";
 
 interface SidebarDoc {
   slug: string;
@@ -101,18 +101,24 @@ export function DocsShell({
                 {section.title}
               </p>
               <ul className="space-y-px">
-                {section.items.map((doc) => (
-                  <li key={doc.slug}>
-                    <Link
-                      href={localizePath(locale, `/docs/${version.id}/${doc.slug}`)}
-                      className="sidebar-link"
-                      data-active={isActive(pathname, doc.slug)}
-                      aria-current={isActive(pathname, doc.slug) ? "page" : undefined}
-                    >
-                      <span className="truncate">{doc.title}</span>
-                    </Link>
-                  </li>
-                ))}
+                {section.items.map((doc) => {
+                  const isNew = isNewInVersion(doc.since, version);
+                  return (
+                    <li key={doc.slug}>
+                      <Link
+                        href={localizePath(locale, `/docs/${version.id}/${doc.slug}`)}
+                        className="sidebar-link gap-2"
+                        data-active={isActive(pathname, doc.slug)}
+                        aria-current={isActive(pathname, doc.slug) ? "page" : undefined}
+                      >
+                        <span className="min-w-0 flex-1 truncate">{doc.title}</span>
+                        {isNew && (
+                          <span className="badge-new">{messages.docs.new}</span>
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           );

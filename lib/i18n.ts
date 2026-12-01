@@ -171,14 +171,27 @@ const fr = {
     navigate: "naviguer",
     open: "ouvrir",
   },
+  releaseNotes: {
+    kicker: "Notes de version",
+    aria: "Notes de version de Raiton {version}",
+    closeAria: "Fermer les notes de version",
+    channelLabel: "canal de version",
+    channel: "version actuelle",
+    released: "Publiée le {date}",
+    highlights: "Au programme",
+    readAll: "Lire les notes complètes",
+    dismiss: "Fermer",
+    once: "Affichée une fois par version",
+  },
   docs: {
     indexDescription:
-      "Documentation officielle de Raiton : démarrage, concepts, contrats, MCP, scheduler, CLI et référence API.",
+      "Documentation officielle de Raiton : démarrage, concepts, contrats, MCP, événements, authentification, GraphQL, files de jobs, CQRS, scheduler, CLI et référence API.",
     breadcrumbAria: "Fil d'Ariane",
     since: "Depuis {version}",
     readingTime: "{minutes} min de lecture",
     archivedNotice:
       "Documentation archivée de Raiton {version}. Certaines fonctionnalités récentes peuvent être absentes.",
+    new: "Nouveauté",
     currentVersion: "Voir la version actuelle →",
     onThisPage: "Sur cette page",
     edit: "Modifier cette page sur GitHub",
@@ -229,12 +242,12 @@ const fr = {
   home: {
     metaTitle: "Raiton · Le framework backend TypeScript",
     metaDescription:
-      "Raiton est un framework backend TypeScript modulaire : injection de dépendances, contrôleurs, contrats schema-first, MCP, événements typés, scheduler et observabilité. Optimisé pour Bun, compatible Node.js et Deno.",
+      "Raiton est un framework backend TypeScript modulaire : injection de dépendances, contrôleurs, contrats schema-first, MCP, événements typés, authentification Passport, GraphQL, files BullMQ, CQRS, scheduler et observabilité. Optimisé pour Bun, compatible Node.js et Deno.",
     hero: {
       beta: "beta",
       titleFirst: "Le backend TypeScript,",
       titleSecond: "sans cérémonie.",
-      lede: "Contrôleurs, injection de dépendances, contrats, MCP, événements typés et scheduler. Un seul framework, trois runtimes, zéro magie inutile.",
+      lede: "Contrôleurs, injection de dépendances, contrats, MCP, événements typés, authentification, GraphQL, files de jobs et CQRS. Un seul framework, trois runtimes, zéro magie inutile.",
       start: "Commencer",
       github: "Voir sur GitHub",
       installNote: "Fonctionne aussi avec npm, pnpm et Deno. TypeScript 5+.",
@@ -328,6 +341,38 @@ const fr = {
           "Générez le câblage Prisma, Drizzle, TypeORM, Kysely ou Sequelize : provider DI, dépôt générique et service transactionnel.",
         tag: "Données",
         pills: ["Prisma", "Drizzle", "TypeORM"],
+      },
+      {
+        key: "authentication",
+        title: "Authentification Passport",
+        description:
+          "Stratégies JWT, OIDC, API key et sessions, rôles/scopes et guards explicites. Opt-in : aucune route n’est protégée implicitement.",
+        tag: "Sécurité",
+        pills: ["JWT", "OIDC", "sessions"],
+      },
+      {
+        key: "graphql",
+        title: "GraphQL typé",
+        description:
+          "Schémas TypeBox, resolvers décorés, limites de profondeur et de complexité, erreurs stables et abonnements SSE.",
+        tag: "API",
+        pills: ["TypeBox", "SSE", "limits"],
+      },
+      {
+        key: "queues",
+        title: "Files Bull/BullMQ",
+        description:
+          "Workers, processors décorés, retries, jobs bloqués, tableau de bord protégé et backend mémoire pour les tests.",
+        tag: "Jobs",
+        pills: ["BullMQ", "Redis", "workers"],
+      },
+      {
+        key: "cqrs",
+        title: "CQRS",
+        description:
+          "Commandes et requêtes à handler unique, pipeline de middlewares, idempotence, transactions et accusés asynchrones.",
+        tag: "Architecture",
+        pills: ["commands", "queries", "outbox"],
       },
     ],
     codeSection: {
@@ -504,14 +549,27 @@ const en: Messages = {
     navigate: "navigate",
     open: "open",
   },
+  releaseNotes: {
+    kicker: "Release notes",
+    aria: "Raiton {version} release notes",
+    closeAria: "Close release notes",
+    channelLabel: "release channel",
+    channel: "current version",
+    released: "Released {date}",
+    highlights: "In this release",
+    readAll: "Read the full notes",
+    dismiss: "Close",
+    once: "Shown once per version",
+  },
   docs: {
     indexDescription:
-      "Official Raiton documentation: getting started, concepts, contracts, MCP, scheduler, CLI and API reference.",
+      "Official Raiton documentation: getting started, concepts, contracts, MCP, events, authentication, GraphQL, job queues, CQRS, scheduler, CLI and API reference.",
     breadcrumbAria: "Breadcrumb",
     since: "Since {version}",
     readingTime: "{minutes} min read",
     archivedNotice:
       "Archived documentation for Raiton {version}. Some recent features may be missing.",
+    new: "New",
     currentVersion: "View the current version →",
     onThisPage: "On this page",
     edit: "Edit this page on GitHub",
@@ -562,12 +620,12 @@ const en: Messages = {
   home: {
     metaTitle: "Raiton · The TypeScript backend framework",
     metaDescription:
-      "Raiton is a modular TypeScript backend framework: dependency injection, controllers, schema-first contracts, MCP, typed events, scheduler and observability. Optimized for Bun, compatible with Node.js and Deno.",
+      "Raiton is a modular TypeScript backend framework: dependency injection, controllers, schema-first contracts, MCP, typed events, Passport authentication, GraphQL, BullMQ queues, CQRS, scheduler and observability. Optimized for Bun, compatible with Node.js and Deno.",
     hero: {
       beta: "beta",
       titleFirst: "The TypeScript backend,",
       titleSecond: "without the ceremony.",
-      lede: "Controllers, dependency injection, contracts, MCP, typed events and a scheduler. One framework, three runtimes, zero unnecessary magic.",
+      lede: "Controllers, dependency injection, contracts, MCP, typed events, authentication, GraphQL, job queues and CQRS. One framework, three runtimes, zero unnecessary magic.",
       start: "Get started",
       github: "View on GitHub",
       installNote: "Also works with npm, pnpm and Deno. TypeScript 5+.",
@@ -661,6 +719,38 @@ const en: Messages = {
           "Generate the Prisma, Drizzle, TypeORM, Kysely or Sequelize wiring: DI provider, generic repository and transactional service.",
         tag: "Data",
         pills: ["Prisma", "Drizzle", "TypeORM"],
+      },
+      {
+        key: "authentication",
+        title: "Passport authentication",
+        description:
+          "JWT, OIDC, API key and session strategies, roles/scopes and explicit guards. Opt-in: no route is protected implicitly.",
+        tag: "Security",
+        pills: ["JWT", "OIDC", "sessions"],
+      },
+      {
+        key: "graphql",
+        title: "Typed GraphQL",
+        description:
+          "TypeBox schemas, decorated resolvers, depth and complexity limits, stable errors and SSE subscriptions.",
+        tag: "API",
+        pills: ["TypeBox", "SSE", "limits"],
+      },
+      {
+        key: "queues",
+        title: "Bull/BullMQ queues",
+        description:
+          "Workers, decorated processors, retries, stalled jobs, a protected dashboard and an in-memory backend for tests.",
+        tag: "Jobs",
+        pills: ["BullMQ", "Redis", "workers"],
+      },
+      {
+        key: "cqrs",
+        title: "CQRS",
+        description:
+          "Commands and queries with a single handler, a middleware pipeline, idempotency, transactions and async receipts.",
+        tag: "Architecture",
+        pills: ["commands", "queries", "outbox"],
       },
     ],
     codeSection: {

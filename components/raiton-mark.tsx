@@ -5,7 +5,14 @@
  * The colours come from CSS variables (`--splash-*`) defined in globals.css,
  * so the mark follows the site palette in both light and dark mode.
  */
-export function RaitonMark({ className }: { className?: string }) {
+export function RaitonMark({
+  className,
+  gradientId = "raiton-splash-gradient",
+}: {
+  className?: string;
+  /** Unique SVG gradient id, so layered copies keep their own colours. */
+  gradientId?: string;
+}) {
   return (
     <svg
       viewBox="0 0 1090.762 994.63"
@@ -16,7 +23,7 @@ export function RaitonMark({ className }: { className?: string }) {
     >
       <defs>
         <linearGradient
-          id="raiton-splash-gradient"
+          id={gradientId}
           x1="571.051"
           y1="-447.157"
           x2="1306.849"

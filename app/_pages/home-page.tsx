@@ -14,6 +14,10 @@ import {
   Wand2,
   Waypoints,
   Zap,
+  KeyRound,
+  Network,
+  Layers,
+  GitBranch,
 } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -29,7 +33,7 @@ import {
 } from "@/lib/i18n";
 import { renderMarkdown } from "@/lib/markdown";
 import { BASE_PATH, SITE } from "@/lib/site";
-import { getLatestVersion } from "@/lib/versions";
+import { getLatestVersion, isNewInVersion } from "@/lib/versions";
 
 const FEATURE_ICONS = {
   runtimes: Zap,
@@ -40,6 +44,10 @@ const FEATURE_ICONS = {
   events: Waypoints,
   observability: ShieldCheck,
   orm: Database,
+  authentication: KeyRound,
+  graphql: Network,
+  queues: Layers,
+  cqrs: GitBranch,
 } as const;
 
 const LIFECYCLE_ICONS = {
@@ -337,6 +345,9 @@ export default async function main(thread: ThreadInterface) {
           {home.features.map((feature, index) => {
             const Icon = FEATURE_ICONS[feature.key as keyof typeof FEATURE_ICONS] ?? Zap;
             const href = localizePath(locale, `/docs/${v}/${feature.key}`);
+            const isNew = docs.some(
+              (doc) => doc.slug === feature.key && isNewInVersion(doc.since, latest),
+            );
             return (
               <Link
                 key={feature.title}
@@ -352,8 +363,11 @@ export default async function main(thread: ThreadInterface) {
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--accent-soft)] text-[var(--accent-strong)]">
                     <Icon className="h-[18px] w-[18px]" />
                   </span>
-                  <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[var(--faint)]">
-                    {feature.tag}
+                  <span className="inline-flex items-center gap-2">
+                    {isNew && <span className="badge-new">{messages.docs.new}</span>}
+                    <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[var(--faint)]">
+                      {feature.tag}
+                    </span>
                   </span>
                 </div>
                 <h3 className="mt-4 text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--fg)]">

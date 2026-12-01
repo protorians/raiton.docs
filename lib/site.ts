@@ -21,12 +21,12 @@ const SITE_COPY: Record<Locale, SiteCopy> = {
   fr: {
     tagline: "Le framework backend TypeScript, sans cérémonie.",
     description:
-      "Raiton est un framework backend TypeScript modulaire : injection de dépendances, contrôleurs, contrats schema-first, MCP, événements typés, scheduler et observabilité. Optimisé pour Bun, compatible Node.js et Deno.",
+      "Raiton est un framework backend TypeScript modulaire : injection de dépendances, contrôleurs, contrats schema-first, MCP, événements typés, authentification, GraphQL, files BullMQ, CQRS, scheduler et observabilité. Optimisé pour Bun, compatible Node.js et Deno.",
   },
   en: {
     tagline: "The TypeScript backend framework, without the ceremony.",
     description:
-      "Raiton is a modular TypeScript backend framework: dependency injection, controllers, schema-first contracts, MCP, typed events, scheduler and observability. Optimized for Bun, compatible with Node.js and Deno.",
+      "Raiton is a modular TypeScript backend framework: dependency injection, controllers, schema-first contracts, MCP, typed events, authentication, GraphQL, BullMQ queues, CQRS, scheduler and observability. Optimized for Bun, compatible with Node.js and Deno.",
   },
 };
 
