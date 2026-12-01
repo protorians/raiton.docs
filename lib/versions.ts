@@ -28,7 +28,11 @@ interface VersionCopy {
 }
 
 const VERSIONS_BASE: VersionBase[] = [
-  { id: "6.14", label: "v6.14", tag: "v6.14.0-beta.33", status: "latest" },
+  { id: "6.18", label: "v6.18", tag: "v6.18.1-beta.38", status: "latest" },
+  { id: "6.17", label: "v6.17", tag: "v6.17.0-beta.36", status: "archived" },
+  { id: "6.16", label: "v6.16", tag: "v6.16.0-beta.35", status: "archived" },
+  { id: "6.15", label: "v6.15", tag: "v6.15.0-beta.34", status: "archived" },
+  { id: "6.14", label: "v6.14", tag: "v6.14.0-beta.33", status: "archived" },
   { id: "6.13", label: "v6.13", tag: "v6.13.0-beta.32", status: "archived" },
   { id: "6.12", label: "v6.12", tag: "v6.12.0-beta.31", status: "archived" },
   { id: "6.11", label: "v6.11", tag: "v6.11.1-beta.30", status: "archived" },
@@ -41,17 +45,68 @@ const VERSIONS_BASE: VersionBase[] = [
 
 const VERSION_COPY: Record<Locale, Record<string, VersionCopy>> = {
   fr: {
+    "6.18": {
+      released: "1 décembre 2026",
+      headline: "Mise à jour intégrée et canaux de release",
+      summary:
+        "Raiton 6.18 ajoute raiton update : vérification et installation depuis les releases GitHub, canaux alpha, beta et stable, audit de compatibilité post-installation et rappel passif mis en cache. Le CLI se maintient désormais lui-même à jour.",
+      highlights: [
+        "raiton update check|apply|audit et alias upgrade",
+        "Canaux alpha, beta et stable déduits de la version installée",
+        "Audit : version installée, peerDependencies, engines et doctor",
+        "Rappel passif en cache 6 h, désactivable par RAITON_NO_UPDATE_CHECK",
+        "--release, --channel, --manager, --dry-run, --yes et --json",
+      ],
+    },
+    "6.17": {
+      released: "1 décembre 2026",
+      headline: "Authentification, GraphQL, files et CQRS",
+      summary:
+        "Raiton 6.17 livre quatre surfaces opt-in — authentification Passport, API GraphQL, files Bull/BullMQ et bus CQRS — avec leurs décorateurs, leur configuration, leur section de manifeste et leurs commandes CLI.",
+      highlights: [
+        "Stratégies JWT, OIDC, API key, session et rôles/scopes",
+        "GraphQL TypeBox : resolvers, limites, erreurs et abonnements SSE",
+        "Files Bull/BullMQ : workers, retries, stalled jobs, board et CLI",
+        "CQRS : commandes, requêtes, pipeline, idempotence et receipts",
+        "Commandes raiton auth, graphql, queue et cqrs",
+        "Harnais de test dédiés pour les quatre surfaces",
+      ],
+    },
+    "6.16": {
+      released: "1 décembre 2026",
+      headline: "Plugins décorés, debug d'écosystème et ORM",
+      summary:
+        "Raiton 6.16 consolide l'écosystème : plugins décorés @Plugin et artifact .plugin.ts, inventaire packages/modules/plugins dans le debug, déclaration ORM dans la configuration et renommage main.cli.ts → main.console.ts.",
+      highlights: [
+        "Plugins décorés @Plugin et artifact .plugin.ts",
+        "Debug : packages, modules, plugins et filtres de propriété",
+        "Endpoints /__raiton/ecosystem, packages, plugins et modules",
+        "ORM déclaré via orm dans raiton.config.ts",
+        "Renommage main.cli.ts → main.console.ts",
+      ],
+    },
+    "6.15": {
+      released: "30 novembre 2026",
+      headline: "Commandes CLI de projet",
+      summary:
+        "Raiton 6.15 charge les commandes versionnées dans .raiton/cli/commands et durcit les extensions CLI fournies par les packages.",
+      highlights: [
+        "Commandes .raiton/cli/commands/*.command.ts",
+        "Générateur raiton generate command",
+        "doctor --fix pour .gitignore",
+        "Extensions de packages déclarées dans defineCli()",
+      ],
+    },
     "6.14": {
       released: "30 novembre 2026",
-      headline: "Kits ORM et CLI extensible",
+      headline: "Kits d'intégration ORM",
       summary:
-        "Raiton 6.14 génère des kits d'intégration Prisma, Drizzle, TypeORM, Kysely et Sequelize, et ouvre le CLI au projet : commandes versionnées dans .raiton/cli et extensions de packages déclarées dans main.cli.ts.",
+        "Raiton 6.14 génère des kits d'intégration Prisma, Drizzle, TypeORM, Kysely et Sequelize : provider DI, dépôt générique et service transactionnel prêts à adapter.",
       highlights: [
         "Générateurs orm:prisma, orm:drizzle, orm:typeorm, orm:kysely, orm:sequelize",
         "Provider DI, dépôt générique et service transactionnel",
-        "Commandes de projet dans .raiton/cli/commands",
-        "Packages CLI via main.cli.ts et defineCli()",
-        "Générateur command et doctor --fix pour .gitignore",
+        "Cible relative au projet, --dry-run, --force et --json",
+        "Aucune dépendance installée automatiquement",
       ],
     },
     "6.13": {
@@ -155,17 +210,68 @@ const VERSION_COPY: Record<Locale, Record<string, VersionCopy>> = {
     },
   },
   en: {
+    "6.18": {
+      released: "December 1, 2026",
+      headline: "Built-in updates and release channels",
+      summary:
+        "Raiton 6.18 adds raiton update: check and install from GitHub releases, alpha, beta and stable channels, a post-install compatibility audit and a cached passive reminder. The CLI now keeps itself up to date.",
+      highlights: [
+        "raiton update check|apply|audit and the upgrade alias",
+        "Alpha, beta and stable channels inferred from the installed version",
+        "Audit: installed version, peerDependencies, engines and doctor",
+        "Passive reminder cached for 6 h, disabled by RAITON_NO_UPDATE_CHECK",
+        "--release, --channel, --manager, --dry-run, --yes and --json",
+      ],
+    },
+    "6.17": {
+      released: "December 1, 2026",
+      headline: "Authentication, GraphQL, queues and CQRS",
+      summary:
+        "Raiton 6.17 ships four opt-in surfaces — Passport authentication, a GraphQL API, Bull/BullMQ job queues and a CQRS bus — with their decorators, configuration, manifest section and CLI commands.",
+      highlights: [
+        "JWT, OIDC, API key, session strategies and roles/scopes",
+        "TypeBox GraphQL: resolvers, limits, errors and SSE subscriptions",
+        "Bull/BullMQ queues: workers, retries, stalled jobs, board and CLI",
+        "CQRS: commands, queries, pipeline, idempotency and receipts",
+        "raiton auth, graphql, queue and cqrs commands",
+        "Dedicated test harnesses for all four surfaces",
+      ],
+    },
+    "6.16": {
+      released: "December 1, 2026",
+      headline: "Decorated plugins, ecosystem debug and ORM",
+      summary:
+        "Raiton 6.16 consolidates the ecosystem: decorated @Plugin classes and the .plugin.ts artifact, a packages/modules/plugins inventory in debug, ORM declaration in configuration and the main.cli.ts → main.console.ts rename.",
+      highlights: [
+        "Decorated @Plugin classes and the .plugin.ts artifact",
+        "Debug: packages, modules, plugins and ownership filters",
+        "Endpoints /__raiton/ecosystem, packages, plugins and modules",
+        "ORM declared through orm in raiton.config.ts",
+        "main.cli.ts renamed to main.console.ts",
+      ],
+    },
+    "6.15": {
+      released: "November 30, 2026",
+      headline: "Project CLI commands",
+      summary:
+        "Raiton 6.15 loads versioned commands from .raiton/cli/commands and hardens CLI extensions provided by packages.",
+      highlights: [
+        "Commands in .raiton/cli/commands/*.command.ts",
+        "raiton generate command generator",
+        "doctor --fix for .gitignore",
+        "Package extensions declared through defineCli()",
+      ],
+    },
     "6.14": {
       released: "November 30, 2026",
-      headline: "ORM kits and an extensible CLI",
+      headline: "ORM integration kits",
       summary:
-        "Raiton 6.14 generates Prisma, Drizzle, TypeORM, Kysely and Sequelize integration kits, and opens the CLI to the project: versioned commands in .raiton/cli and package extensions declared in main.cli.ts.",
+        "Raiton 6.14 generates Prisma, Drizzle, TypeORM, Kysely and Sequelize integration kits: a DI provider, a generic repository and a transactional service ready to adapt.",
       highlights: [
         "orm:prisma, orm:drizzle, orm:typeorm, orm:kysely, orm:sequelize generators",
         "DI provider, generic repository and transactional service",
-        "Project commands in .raiton/cli/commands",
-        "CLI packages via main.cli.ts and defineCli()",
-        "command generator and doctor --fix for .gitignore",
+        "Project-relative target, --dry-run, --force and --json",
+        "No dependency installed automatically",
       ],
     },
     "6.13": {
@@ -409,4 +515,18 @@ export function isSince(since: string | undefined, version: string): boolean {
 
 export function isLatest(version: string): boolean {
   return version === VERSIONS_BASE[0].id;
+}
+
+/**
+ * True when a page was introduced in the current (latest) version.
+ *
+ * New pages are flagged automatically as soon as they declare
+ * `since: "<latest version id>"`. When a new version becomes latest,
+ * pages introduced in that version are picked up without code changes.
+ */
+export function isNewInVersion(
+  since: string | undefined,
+  version: DocVersion,
+): boolean {
+  return version.status === "latest" && since === version.id;
 }

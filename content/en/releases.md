@@ -1,17 +1,265 @@
 ---
 title: "Release notes"
-description: "What's new, fixes, and migration notes for Raiton 6.14."
+description: "What's new, fixes, and migration notes for Raiton 6.18."
 section: versions
 order: 70
 since: "6.0"
 ---
 
+## 6.18.1-beta.38
+
+**December 1, 2026** · `v6.18.1-beta.38` · [Compare on GitHub](https://github.com/protorians/raiton/compare/v6.18.0-beta.37...v6.18.1-beta.38)
+
+Release and test fix around the `update` command.
+
+- The release workflow now ignores a push that does not bump the package
+  version.
+- `update` tests derive the current version from `package.json` instead of
+  hardcoding it.
+
+No API changes.
+
+## 6.18.0-beta.37
+
+**December 1, 2026** · `v6.18.0-beta.37` · [Compare on GitHub](https://github.com/protorians/raiton/compare/v6.17.0-beta.36...v6.18.0-beta.37)
+
+Version 6.18 makes the CLI self-updating. `raiton update` reads GitHub releases,
+selects the right channel, installs the target version and audits project
+compatibility.
+
+### Release channels
+
+- Three channels: `alpha`, `beta` and `stable` (`main` alias).
+- The current channel is inferred from the installed version: an `-alpha.N`
+  suffix targets `alpha`, `-beta.N` or `-rc.N` targets `beta`, and a bare
+  version targets `stable`.
+- `--channel` forces a channel; `RAITON_CHANNEL`, `RAITON_UPDATE_CHANNEL` and
+  `RAITON_RELEASE_CHANNEL` do the same from the environment.
+- A pre-release is never offered to a stable project, even when its tag has no
+  suffix.
+
+### `update` command
+
+- `raiton update check` checks the current channel without installing.
+- `raiton update` installs the latest release on the channel, then audits.
+- `raiton update audit` audits the installed version without updating.
+- `upgrade` alias; `apply`, `check` and `audit` actions.
+
+| Option | Effect |
+|---|---|
+| `--channel <channel>` | Force `alpha`, `beta` or `main`/`stable` |
+| `--release <version>` | Target a specific release, pre-releases accepted |
+| `--manager <manager>` | Force `bun`, `npm`, `pnpm`, `yarn` or `deno` |
+| `--dry-run` | Print the release and command without running them |
+| `--force` | Reinstall even when the version is current |
+| `--yes` | Accept a potentially breaking update without prompting |
+| `--no-exact` | Let the package manager keep its dependency range |
+| `--no-audit` | Skip the compatibility audit after installation |
+| `--cached` / `--refresh` | Use the cache or force a GitHub lookup |
+| `--timeout <ms>` | Bound the GitHub call and the `doctor` run |
+| `--json` / `--quiet` | Machine output or silence for the notifier |
+
+- The package manager is detected from `packageManager`, lock files, then the
+  runtime; `--manager` and `RAITON_PACKAGE_MANAGER` win.
+- A major bump, a `0.x` minor bump or a *Breaking Changes* section in the
+  GitHub notes triggers a confirmation (`--yes` in non-interactive mode).
+- `--json` emits a single document; compatibility errors use exit code `4`.
+
+### Compatibility audit
+
+- Checks the version actually installed in `node_modules`, non-optional
+  `peerDependencies` and the current runtime `engines`.
+- Runs the freshly installed CLI `doctor --json` and aggregates errors,
+  warnings and information.
+- Stable audit codes: `PACKAGE_MISSING`, `RAITON_NOT_DECLARED`,
+  `RAITON_NOT_INSTALLED`, `RAITON_VERSION_MISMATCH`, `RUNTIME_UNSUPPORTED`,
+  `PEER_DEPENDENCY_MISSING`.
+- An install failure returns `UPDATE_INSTALL_FAILED`; a missing manager returns
+  `PACKAGE_MANAGER_MISSING`.
+
+### Passive reminder
+
+- After an interactive command, the CLI reads a local cache and prints one line
+  to `stderr` when a newer release exists.
+- The cache lives for 6 hours by default and a detached refresh avoids blocking
+  the current command.
+- The reminder is disabled for `--json`, `--help`, `--version`, `update`,
+  `version`, in CI and when `stderr` is not a TTY.
+- `RAITON_NO_UPDATE_CHECK=1` or `NO_UPDATE_NOTIFIER=1` disable it;
+  `RAITON_UPDATE_REFRESH=1` prevents the background process recursion.
+
+```bash
+RAITON_NO_UPDATE_CHECK=1 bun raiton dev
+```
+
+### Cache and environment
+
+| Variable | Role |
+|---|---|
+| `RAITON_NO_UPDATE_CHECK` | Disable the passive reminder |
+| `NO_UPDATE_NOTIFIER` | Disable alias |
+| `RAITON_UPDATE_REFRESH` | Prevent recursive refresh |
+| `RAITON_UPDATE_CACHE_FILE` | Relocate `update-check.json` |
+| `RAITON_UPDATE_CHECK_TTL_MS` | Cache lifetime (6 h by default) |
+| `RAITON_CACHE_DIR` / `XDG_CACHE_HOME` | Cache root |
+| `RAITON_UPDATE_API_URL` | GitHub API mirror or proxy |
+| `RAITON_REPO` | Alternative GitHub repository |
+| `GITHUB_TOKEN` / `GH_TOKEN` | Raise the GitHub API limit |
+| `RAITON_PACKAGE_MANAGER` | Force the package manager |
+
+By default, the cache lives in `~/.cache/raiton/update-check.json` (or
+`$XDG_CACHE_HOME/raiton/update-check.json`).
+
+### Migration from 6.17
+
+No breaking changes. `raiton update` is an additive command.
+
+1. Run `raiton update check --json` to inspect the current channel and release.
+2. Use `--dry-run` before the first `raiton update`.
+3. In CI, keep `RAITON_NO_UPDATE_CHECK=1` to avoid the passive reminder.
+4. If your project is stable, do not force `--channel alpha` or `beta`.
+
+## 6.17.0-beta.36
+
+**December 1, 2026** · `v6.17.0-beta.36` · [Compare on GitHub](https://github.com/protorians/raiton/compare/v6.16.0-beta.35...v6.17.0-beta.36)
+
+Version 6.17 adds four opt-in surfaces — Passport authentication, a GraphQL
+API, Bull/BullMQ job queues and CQRS — with their decorators, configuration,
+manifest section and CLI commands.
+
+### Passport authentication
+
+- `jwt`, `bearer`, `local`, `api-key`, `oauth2` and `oidc` strategies, plus
+  custom `@AuthStrategy` strategies.
+- Server sessions, signed cookie, rotation, CSRF and memory or Redis store.
+- `@Authenticate`, `@AuthGuard`, `@Public`, `@Roles`, `@Scopes` and
+  `@CurrentUser` decorators.
+- Roles/scopes, `WWW-Authenticate` challenges, OpenAPI schemes and the manifest
+  `auth` section.
+- `raiton auth strategies|routes|check` CLI and the `createAuthHarness()` test
+  harness.
+
+### GraphQL API
+
+- Isolated endpoint with `graphql.enabled`, GraphiQL and development-only
+  introspection.
+- TypeBox schemas (`defineType`), `@Resolver`, `@Query`, `@Mutation`,
+  `@Subscription` and `@Arg` resolvers.
+- Depth, complexity, alias, size, timeout and rate limits; mutations rejected
+  over `GET`.
+- Stable GraphQL errors, SSE subscriptions and the manifest `graphql` section.
+- `raiton graphql schema|operations|check` CLI and the `createGraphQLHarness()`
+  test harness.
+
+### Bull/BullMQ job queues
+
+- Opt-in queues with the memory or BullMQ/Redis backend.
+- `@Processor`, `@Process`, `@OnWorkerEvent` and `@InjectQueue` processors.
+- Retries, backoff, priority, repeatable jobs, deduplication, flows, stalled
+  jobs and shutdown drain.
+- Health, protected dashboard and the manifest `queues` section.
+- `raiton queue list|inspect|counts|retry|remove|pause|resume|drain|work` CLI
+  and the `createQueueHarness()` test harness.
+
+### CQRS
+
+- `defineCommand()` and `defineQuery()` contracts with TypeBox validation.
+- Single `@CommandHandler` / `@QueryHandler` handlers, versions and
+  authorization.
+- `CommandBus` / `QueryBus` with logging, metrics, authorization, idempotency
+  and transaction middleware.
+- Asynchronous execution with `executeCqrsAsync()` and receipts, domain events
+  and outbox.
+- `raiton cqrs list|graph|check` CLI and the `createCqrsHarness()` test harness.
+
+### Migration from 6.16
+
+No breaking changes. The four surfaces are opt-in: without `auth.enabled`,
+`graphql.enabled`, `bull.enabled` or `cqrs.enabled`, no middleware, worker,
+connection or route is installed.
+
+1. Enable only the surfaces you need.
+2. For authentication, explicitly protect routes with `@Authenticate`,
+   `@Roles` or `@Scopes`; `@Public()` exposes the rest.
+3. For BullMQ, install the optional dependency and declare `REDIS_URL`;
+   without a connection, the memory backend is used.
+4. For CQRS, keep `EventBus` for domain events and reserve commands for
+   single-handler operations.
+
+## 6.16.0-beta.35
+
+**December 1, 2026** · `v6.16.0-beta.35` · [Compare on GitHub](https://github.com/protorians/raiton/compare/v6.15.0-beta.34...v6.16.0-beta.35)
+
+Version 6.16 consolidates the ecosystem: decorated plugins, debug inventory,
+ORM declaration and CLI extensions.
+
+### Decorated plugins
+
+- `@Plugin({ name })` decorator to declare an injectable class with
+  `setup(scope)`.
+- Dedicated `*.plugin.ts` artifact, discovered by the scan, bridge, packages and
+  HMR (`hmr:plugin`).
+- Bridge descriptors now accept a plugin object, a decorated class or a
+  `{ plugin }` descriptor.
+
+### Ecosystem debug
+
+- New `packages`, `modules`, `plugins` and `artifacts` inventory with their
+  `scan`, `bridge` or `package` origin.
+- `GET /__raiton/ecosystem`, `/packages`, `/plugins`, `/modules` and
+  `/artifacts` endpoints.
+- `ecosystem.get`, `packages.list`, `plugins.list`, `modules.list` and
+  `artifacts.list` MCP tools.
+- `--package`, `--module` and `--origin` filters on `requests`, `explain` and
+  `verify`; `explain` shows a route's owner.
+
+### ORM and CLI
+
+- `orm` declaration in `raiton.config.ts` (`orm: "prisma"` or a full object) and
+  `RaitonConfig.getOrm()`.
+- The manifest, the CLI and tooling share the same ORM configuration.
+- `main.cli.ts` is renamed to `main.console.ts` for CLI extensions.
+
+### Migration from 6.15
+
+No breaking changes.
+
+1. Rename `main.cli.ts` to `main.console.ts` if you extend the CLI.
+2. Declare `orm` if you want the CLI and manifest to share the persistence
+   choice.
+3. Functional plugins (`definePlugin`) remain supported; `@Plugin` is an
+   injectable alternative.
+
+## 6.15.0-beta.34
+
+**November 30, 2026** · `v6.15.0-beta.34` · [Compare on GitHub](https://github.com/protorians/raiton/compare/v6.14.0-beta.33...v6.15.0-beta.34)
+
+Version 6.15 opens the CLI to project commands and hardens extension loading.
+
+### Project commands
+
+- Commands in `.raiton/cli/commands/*.command.ts`, loaded after framework
+  commands.
+- `raiton generate command <name>` produces the skeleton.
+- `.gitignore` ignores `.raiton/*` but versions `.raiton/cli/`; `doctor`
+  detects the old blanket ignore and `--fix` repairs it.
+
+### Package extensions
+
+- `main.console.ts` and `defineCli({ packages })` allow `node_modules` packages
+  to provide commands, `setup` or `register`.
+- `main.cli.ts` is renamed to `main.console.ts`.
+
+### Migration from 6.14
+
+No breaking changes. Rename `main.cli.ts` to `main.console.ts` if you use
+package extensions.
+
 ## 6.14.0-beta.33
 
 **November 30, 2026** · `v6.14.0-beta.33` · [Compare on GitHub](https://github.com/protorians/raiton/compare/v6.13.0-beta.32...v6.14.0-beta.33)
 
-Version 6.14 adds ORM integration kits and makes the CLI extensible by the
-project and by packages.
+Version 6.14 adds ORM integration kits.
 
 ### ORM kits
 
@@ -22,20 +270,9 @@ project and by packages.
   `--json` are supported.
 - No dependency is installed and nothing is overwritten without `--force`.
 
-### Extensible CLI
-
-- Project commands in `.raiton/cli/commands/*.command.ts`, loaded after
-  framework commands.
-- `raiton generate command <name>` produces the skeleton.
-- `main.cli.ts` and `defineCli({ packages })` allow `node_modules` packages to
-  provide commands, `setup` or `register`.
-- `.gitignore` ignores `.raiton/*` but versions `.raiton/cli/`; `doctor` detects
-  the old blanket ignore and `--fix` repairs it.
-
 ### Migration from 6.13
 
-No breaking changes. Existing commands are unchanged. Add `main.cli.ts` and the
-`.raiton/cli/` directory only if you extend the CLI.
+No breaking changes. Existing commands are unchanged.
 
 ## 6.13.0-beta.32
 
@@ -235,7 +472,11 @@ bun raiton client --out ./sdk
 
 | Version | Key point |
 |---|---|
-| 6.14 | ORM kits and an extensible CLI |
+| 6.18 | Built-in updates, release channels and compatibility audit |
+| 6.17 | Passport authentication, GraphQL, BullMQ queues and CQRS |
+| 6.16 | Decorated plugins, ecosystem debug and ORM declaration |
+| 6.15 | Project CLI commands |
+| 6.14 | ORM kits |
 | 6.13 | Event runtime, MCP HTTP and NDJSON CLI |
 | 6.12 | Artifact bridge |
 | 6.11 | AI-assisted runtime debug |
