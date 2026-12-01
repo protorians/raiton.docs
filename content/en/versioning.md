@@ -12,7 +12,7 @@ Raiton follows `MAJOR.MINOR.PATCH` versioning with a pre-release suffix
 during beta:
 
 ```text
-6.18.1-beta.38
+6.19.0-beta.39
 │ │ │  │   └─ beta build number
 │ │ │  └───── pre-release
 │ │ └──────── patch
@@ -31,7 +31,8 @@ codes and published contracts remain stable.
 
 | Version | Status | Documentation |
 |---|---|---|
-| 6.18 | **latest** | [Read](/docs/6.18) |
+| 6.19 | **latest** | [Read](/docs/6.19) |
+| 6.18 | archived | [Read](/docs/6.18) |
 | 6.17 | archived | [Read](/docs/6.17) |
 | 6.16 | archived | [Read](/docs/6.16) |
 | 6.15 | archived | [Read](/docs/6.15) |
@@ -72,6 +73,27 @@ that channel. A pre-release is never offered to a stable project. See
 [`raiton update`](/docs/cli-update).
 
 ## Migration
+
+### 6.18 → 6.19
+
+No breaking changes. The CLI becomes interactive by default in a terminal, but
+existing scripts stay valid:
+
+1. Omitted arguments (`new`, `generate`, `why`, `mcp`, `queue`, etc.) are now
+   prompted for instead of failing immediately. Always pass them on the command
+   line for deterministic behavior.
+2. `--json`, `--yes`, `CI=true` and `RAITON_NO_INTERACTIVE=1` disable prompts;
+   keep using them in CI.
+3. Destructive actions (`queue remove`, `queue drain`, `events dlq purge`,
+   `mcp test` of a destructive tool) ask for confirmation. In non-interactive
+   mode, `--yes` is still required for queues and the DLQ; `mcp test` remains
+   subject to the server exposure policy.
+4. File overwrites (`inspect --out`, `openapi export --out`, `contract
+   snapshot`, `graphql schema --out`, generators, client, AsyncAPI) ask for
+   confirmation. `--force` keeps the direct overwrite; `--dry-run` prints the
+   plan.
+5. `RAITON_NO_SPINNER=1` disables animations; `RAITON_NO_TTY=1` forces the
+   no-prompt mode when your wrapper does not want a TTY.
 
 ### 6.17 → 6.18
 

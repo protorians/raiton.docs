@@ -28,7 +28,8 @@ interface VersionCopy {
 }
 
 const VERSIONS_BASE: VersionBase[] = [
-  { id: "6.18", label: "v6.18", tag: "v6.18.1-beta.38", status: "latest" },
+  { id: "6.19", label: "v6.19", tag: "v6.19.0-beta.39", status: "latest" },
+  { id: "6.18", label: "v6.18", tag: "v6.18.1-beta.38", status: "archived" },
   { id: "6.17", label: "v6.17", tag: "v6.17.0-beta.36", status: "archived" },
   { id: "6.16", label: "v6.16", tag: "v6.16.0-beta.35", status: "archived" },
   { id: "6.15", label: "v6.15", tag: "v6.15.0-beta.34", status: "archived" },
@@ -45,6 +46,20 @@ const VERSIONS_BASE: VersionBase[] = [
 
 const VERSION_COPY: Record<Locale, Record<string, VersionCopy>> = {
   fr: {
+    "6.19": {
+      released: "1 décembre 2026",
+      headline: "CLI interactif et animations",
+      summary:
+        "Raiton 6.19 rend le CLI guidé : il propose les arguments manquants, sélectionne routes, files, événements et serveurs MCP, demande confirmation avant les actions destructives et les écrasements, et anime les traitements longs avec des spinners et une barre de progression. L'automatisation reste déterministe via --json, --yes, CI ou RAITON_NO_INTERACTIVE.",
+      highlights: [
+        "Invites pour new, generate, call, why, explain, queue, events et MCP",
+        "Sélection des routes, files, contrats et serveurs disponibles",
+        "Confirmations avant actions destructives et écrasements de fichiers",
+        "Spinners sur stderr et barre de progression pour verify",
+        "Désactivation par --json, --yes, CI=true ou RAITON_NO_INTERACTIVE=1",
+        "RAITON_NO_SPINNER=1 et RAITON_NO_TTY=1 pour les environnements sans TTY",
+      ],
+    },
     "6.18": {
       released: "1 décembre 2026",
       headline: "Mise à jour intégrée et canaux de release",
@@ -210,6 +225,20 @@ const VERSION_COPY: Record<Locale, Record<string, VersionCopy>> = {
     },
   },
   en: {
+    "6.19": {
+      released: "December 1, 2026",
+      headline: "Interactive CLI and animations",
+      summary:
+        "Raiton 6.19 makes the CLI guided: it prompts for missing arguments, selects routes, queues, events and MCP servers, asks for confirmation before destructive actions and overwrites, and animates long tasks with spinners and a progress bar. Automation stays deterministic through --json, --yes, CI or RAITON_NO_INTERACTIVE.",
+      highlights: [
+        "Prompts for new, generate, call, why, explain, queue, events and MCP",
+        "Selection of available routes, queues, contracts and servers",
+        "Confirmations before destructive actions and file overwrites",
+        "stderr spinners and a progress bar for verify",
+        "Disabled by --json, --yes, CI=true or RAITON_NO_INTERACTIVE=1",
+        "RAITON_NO_SPINNER=1 and RAITON_NO_TTY=1 for TTY-less environments",
+      ],
+    },
     "6.18": {
       released: "December 1, 2026",
       headline: "Built-in updates and release channels",

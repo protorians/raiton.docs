@@ -12,7 +12,7 @@ Raiton suit un versionnement `MAJOR.MINOR.PATCH` avec un suffixe de pré-release
 pendant la beta :
 
 ```text
-6.18.1-beta.38
+6.19.0-beta.39
 │ │ │  │   └─ numéro de build beta
 │ │ │  └───── pré-release
 │ │ └──────── patch
@@ -31,7 +31,8 @@ d'erreur et les contrats publiés restent stables.
 
 | Version | Statut | Documentation |
 |---|---|---|
-| 6.18 | **latest** | [Lire](/docs/6.18) |
+| 6.19 | **latest** | [Lire](/docs/6.19) |
+| 6.18 | archivée | [Lire](/docs/6.18) |
 | 6.17 | archivée | [Lire](/docs/6.17) |
 | 6.16 | archivée | [Lire](/docs/6.16) |
 | 6.15 | archivée | [Lire](/docs/6.15) |
@@ -72,6 +73,27 @@ canal. Une pré-release n'est jamais proposée à un projet stable. Voir
 [`raiton update`](/docs/cli-update).
 
 ## Migration
+
+### 6.18 → 6.19
+
+Aucun changement cassant. Le CLI devient interactif par défaut dans un
+terminal, mais les scripts existants restent valides :
+
+1. Les arguments omis (`new`, `generate`, `why`, `mcp`, `queue`, etc.) sont
+   désormais demandés au lieu d'échouer immédiatement. Fournissez-les toujours
+   sur la ligne de commande pour un comportement déterministe.
+2. `--json`, `--yes`, `CI=true` et `RAITON_NO_INTERACTIVE=1` désactivent les
+   questions ; utilisez-les sans changement en CI.
+3. Les actions destructives (`queue remove`, `queue drain`, `events dlq purge`,
+   `mcp test` d'un outil destructif) demandent confirmation. En non interactif,
+   `--yes` reste obligatoire pour les files et la DLQ ; `mcp test` reste soumis
+   à la politique d'exposition du serveur.
+4. Les écrasements de fichiers (`inspect --out`, `openapi export --out`,
+   `contract snapshot`, `graphql schema --out`, générateurs, client, AsyncAPI)
+   demandent confirmation. `--force` conserve l'écrasement direct ;
+   `--dry-run` affiche le plan.
+5. `RAITON_NO_SPINNER=1` désactive les animations ; `RAITON_NO_TTY=1` force le
+   mode sans questions si votre wrapper ne veut pas de TTY.
 
 ### 6.17 → 6.18
 

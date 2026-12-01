@@ -10,7 +10,7 @@ All decorators are exported by `raiton/framework`, except `@Input`, `@Output`
 and `@Example` which come from `raiton/contracts`.
 
 :::note
-This reference covers version 6.18. Some decorators are newer
+This reference covers version 6.19. Some decorators are newer
 than others: `@HealthCheck` (6.6), `@Cache` (6.7), `@Scheduler`, `@Cron`,
 `@Every`, `@Timeout`, `@Task` (6.8), `@Input`, `@Output` and `@Example` (6.9+),
 `@EventSubscriber` and `@OnEvent` (6.13), `@Plugin` (6.16), then

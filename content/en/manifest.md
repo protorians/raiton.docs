@@ -20,7 +20,7 @@ bun raiton inspect --json
 {
   "schemaVersion": "1.0.0",
   "generatedAt": "2026-11-27T10:00:00.000Z",
-  "framework": { "name": "raiton", "version": "6.18.1-beta.38" },
+  "framework": { "name": "raiton", "version": "6.19.0-beta.39" },
   "runtime": "bun",
   "project": {
     "rootDir": "./source",

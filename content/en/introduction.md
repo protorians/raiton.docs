@@ -17,7 +17,7 @@ of direct TypeScript execution, HMR and artifacts. The same applications run on
 **Node.js** and **Deno** through dedicated adapters.
 
 :::note
-Raiton is currently published as a **beta** (`6.18.1-beta.38`). The public API is
+Raiton is currently published as a **beta** (`6.19.0-beta.39`). The public API is
 stable, but details may still change between minor versions. Check the
 [versioning policy](/docs/versioning) before going to production.
 :::
