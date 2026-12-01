@@ -86,7 +86,7 @@ export default {
 | `"./legacy/handlers.ts"` | Local file outside the convention |
 | `{ middleware, name?, order? }` | Global middleware, after built-in middleware |
 | `{ hook, handler, name? }` | Global hook (`onRequest`, `preParsing`, `preHandler`, `onSend`, `onResponse`) |
-| `{ plugin }` | Delegates to `application.register(plugin)` |
+| `{ plugin }` | Delegates to `application.register(plugin)`; also accepts a `@Plugin()` class |
 
 A function without metadata and without a descriptor is ambiguous: it is
 rejected with `BRIDGE_ARTIFACT_AMBIGUOUS`.
@@ -131,11 +131,17 @@ Transitive dependencies are not discovered. There is no recursive
 ## CLI
 
 ```bash
-bun raiton artifact --dump --json   # scan/bridge origin, type, package, file
+bun raiton artifact --dump --json   # scan/bridge origin, type, package, module, file
 bun raiton inspect --json           # `bridge` section of the manifest
-bun raiton why GET /users           # route origin
+bun raiton why GET /users           # route origin, package and module
 bun raiton doctor                   # bridge diagnostics
 ```
+
+At runtime, debug surfaces expose the same inventory:
+`/__raiton/ecosystem`, `/__raiton/packages`, `/__raiton/plugins`,
+`/__raiton/modules` and `/__raiton/artifacts` (MCP tools `ecosystem.get`,
+`packages.list`, `plugins.list`, `modules.list`, `artifacts.list`). See
+[Runtime debug](/docs/debug#packages-plugins-and-modules).
 
 `build`, `dev` and `start` load the bridge automatically. On Node.js, the bridge
 is compiled to `.raiton/server/artifacts.bridge.mjs`; `raiton build` must run

@@ -1,6 +1,6 @@
 ---
 title: "raiton generate"
-description: "Generate controllers, services, repositories, DTOs, MCP tools, events, subscribers, commands, tests, resources and ORM kits."
+description: "Generate controllers, services, repositories, DTOs, MCP tools, events, subscribers, plugins, commands, tests, resources and ORM kits."
 section: cli
 order: 42
 since: "6.9"
@@ -21,6 +21,7 @@ bun raiton generate <type> <name>
 | `mcp-tool` | `*.mcp.ts` |
 | `event` | `*.event.ts` |
 | `subscriber` | `*.subscriber.ts` |
+| `plugin` | `*.plugin.ts` |
 | `command` | `.raiton/cli/commands/*.command.ts` |
 | `test` | `*.test.ts` |
 | `resource` | Controller + service + repository + DTO + test |
@@ -49,6 +50,7 @@ bun raiton generate service billing
 bun raiton generate mcp-tool payments
 bun raiton generate event user.created
 bun raiton generate subscriber user-events
+bun raiton generate plugin audit
 bun raiton generate command seed
 bun raiton generate resource invoices
 bun raiton generate orm:prisma source/database

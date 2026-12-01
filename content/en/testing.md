@@ -171,6 +171,74 @@ describe("UserEventsSubscriber", () => {
 The harness validates contracts, applies retries and DLQ, and exposes handled
 envelopes. See [Event runtime](/docs/events).
 
+Available harnesses:
+
+| Harness | Import |
+|---|---|
+| Events | `raiton/events/testing` |
+| Authentication | `raiton/auth` (`createAuthHarness`) |
+| GraphQL | `raiton/graphql` (`createGraphQLHarness`) |
+| Job queues | `raiton/queues` (`createQueueHarness`) |
+| CQRS | `raiton/core` (`createCqrsHarness`) |
+
+## Testing authentication
+
+```ts
+import { createAuthHarness } from "raiton/auth"
+
+const harness = await createAuthHarness({ strategies: [ApiKeyStrategy] })
+const result = await harness.authenticate(
+  { strategies: ["api-key"] },
+  { "x-api-key": "secret" },
+)
+
+expect(result.decision).toBe("authenticated")
+await harness.reset()
+```
+
+## Testing GraphQL
+
+```ts
+import { createGraphQLHarness } from "raiton/graphql"
+
+const harness = createGraphQLHarness({ resolvers: [UsersResolver] })
+const result = await harness.execute(`{ user(id: "u1") { id } }`)
+
+expect(result.errors).toBeUndefined()
+harness.reset()
+```
+
+## Testing job queues
+
+```ts
+import { createQueueHarness } from "raiton/queues"
+
+const harness = createQueueHarness()
+await harness.process("emails", async job => {
+  await mailer.send(job.data)
+})
+await harness.add("emails", "send-welcome", { userId: "u1" })
+await harness.run("emails")
+
+expect((await harness.counts("emails")).completed).toBe(1)
+await harness.reset()
+```
+
+## Testing CQRS
+
+```ts
+import { createCqrsHarness } from "raiton/core"
+
+const harness = createCqrsHarness({ handlers: [CreateUserHandler] })
+const user = await harness.command(CreateUser, { email: "a@b.co", name: "Ada" })
+
+expect(user.id).toBeString()
+harness.reset()
+```
+
+These harnesses exercise the real runtime (manager, registry, bus, memory
+backend) without an HTTP server, Redis or an external broker.
+
 ## Testing sockets and MCP
 
 - **Sockets**: open a connection to a test server and verify the

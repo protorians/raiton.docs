@@ -2,7 +2,7 @@
 title: "Error codes"
 description: "Stable catalog of error codes, payload format, production behavior and client-side handling."
 section: reference
-order: 54
+order: 58
 since: "6.9"
 ---
 
@@ -57,6 +57,33 @@ In production, no stack trace or internal location is returned.
 | `OUTPUT_VALIDATION_ERROR` | 500 | Response does not match its contract |
 | `SERVICE_UNAVAILABLE` | 503 | Service unavailable |
 | `CONFIGURATION_ERROR` | 500 | Invalid application configuration |
+| `UNAUTHENTICATED` | 401 | Authentication required |
+| `SESSION_EXPIRED` | 401 | Session expired |
+| `AUTH_STORE_UNAVAILABLE` | 401 | Authentication store unavailable |
+| `OAUTH_STATE_INVALID` | 401 | Invalid OAuth state |
+| `STRATEGY_INVALID` | 500 | Invalid authentication strategy |
+| `GRAPHQL_PARSE_ERROR` | 400 | Invalid GraphQL document |
+| `GRAPHQL_VALIDATION_ERROR` | 400 | Invalid GraphQL operation |
+| `GRAPHQL_OPERATION_NOT_FOUND` | 400 | GraphQL operation not found |
+| `GRAPHQL_MUTATION_VIA_GET` | 405 | Mutation over GET |
+| `GRAPHQL_LIMIT_EXCEEDED` | 400 | GraphQL limit exceeded |
+| `GRAPHQL_TIMEOUT` | 504 | GraphQL operation timed out |
+| `GRAPHQL_RATE_LIMITED` | 429 | Too many GraphQL operations |
+| `GRAPHQL_INTROSPECTION_DISABLED` | 400 | GraphQL introspection disabled |
+| `QUEUE_UNAVAILABLE` | 503 | Job queue unavailable |
+| `JOB_PAYLOAD_INVALID` | 400 | Invalid job payload |
+| `PROCESSOR_CONFLICT` | 500 | Duplicate queue processor |
+| `JOB_NOT_FOUND` | 404 | Job not found |
+| `COMMAND_HANDLER_NOT_FOUND` | 500 | Command handler not found |
+| `DUPLICATE_COMMAND_HANDLER` | 500 | Duplicate command handler |
+| `COMMAND_VALIDATION_ERROR` | 400 | Invalid command payload |
+| `QUERY_HANDLER_NOT_FOUND` | 500 | Query handler not found |
+| `DUPLICATE_QUERY_HANDLER` | 500 | Duplicate query handler |
+| `QUERY_VALIDATION_ERROR` | 400 | Invalid query payload |
+| `CQRS_DEPTH_EXCEEDED` | 500 | CQRS dispatch depth exceeded |
+| `CQRS_TIMEOUT` | 504 | CQRS operation timed out |
+| `CQRS_DISPATCH_FORBIDDEN` | 500 | Command dispatch forbidden from query |
+| `CQRS_IDEMPOTENCY_CONFLICT` | 409 | Operation already processed |
 
 ## Validation errors
 
@@ -113,6 +140,21 @@ See [Runtime debug](/docs/debug).
 
 `OUTPUT_VALIDATION_ERROR` only appears in development (`validation.responses`
 set to `auto` or `true`). It indicates a response that does not match `@Output`.
+
+## Authentication errors
+
+`UNAUTHENTICATED`, `SESSION_EXPIRED`, `AUTH_STORE_UNAVAILABLE` and
+`OAUTH_STATE_INVALID` never reveal whether a principal exists.
+`STRATEGY_INVALID` is a configuration error: run `raiton auth check` to get the
+faulty strategy and field. See [Authentication](/docs/authentication).
+
+## GraphQL, queue and CQRS errors
+
+`GRAPHQL_*` codes are returned in `errors[].extensions.code` with a `path` when
+the error is partial. `QUEUE_*` and `JOB_*` codes come from workers and queue
+commands. `COMMAND_*`, `QUERY_*` and `CQRS_*` codes come from the buses and
+pipeline. See [GraphQL](/docs/graphql), [Job queues](/docs/queues) and
+[CQRS](/docs/cqrs).
 
 ## MCP errors
 

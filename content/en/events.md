@@ -9,7 +9,9 @@ since: "6.13"
 Raiton ships an **opt-in** event runtime to decouple modules, distribute events
 across processes and make processing reliable. It is separate from the
 [scheduler](/docs/scheduler): the scheduler handles time (cron, delays, jobs),
-the event runtime handles **business events**.
+the event runtime handles **business events**. It is also distinct from
+[CQRS](/docs/cqrs): an event is broadcast to zero or more subscribers, while a
+CQRS command or query has exactly one handler.
 
 - **No broker required**: the memory transport is enough for development,
   tests and a modular monolith.

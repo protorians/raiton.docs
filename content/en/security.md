@@ -10,6 +10,15 @@ Raiton provides security building blocks that can be enabled at startup. They ar
 deliberately simple and composable; none is enabled by default except
 the basic security headers.
 
+## Authentication
+
+Passport authentication is **opt-in**: `auth.enabled` installs strategies,
+guards, sessions and OpenAPI schemes. Without it, no route is protected
+implicitly. A route is protected only when it (or its controller) carries
+`@Authenticate`, `@Roles` or `@Scopes`. `@Public()` is the only way to expose a
+route inside a protected controller. See
+[Passport authentication](/docs/authentication).
+
 ## Security headers
 
 `Application` automatically registers `Security.headers` at startup:

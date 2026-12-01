@@ -20,7 +20,7 @@ bun raiton inspect --json
 {
   "schemaVersion": "1.0.0",
   "generatedAt": "2026-11-27T10:00:00.000Z",
-  "framework": { "name": "raiton", "version": "6.14.0-beta.33" },
+  "framework": { "name": "raiton", "version": "6.18.1-beta.38" },
   "runtime": "bun",
   "project": {
     "rootDir": "./source",
@@ -96,6 +96,44 @@ bun raiton inspect --json
       }
     ],
     "transports": []
+  },
+  "auth": {
+    "enabled": true,
+    "defaultStrategy": "jwt",
+    "strategies": [{ "name": "jwt", "type": "jwt", "enabled": true }],
+    "routes": [
+      { "method": "GET", "path": "/api/users/me", "strategies": ["jwt"] }
+    ],
+    "schemes": { "bearerAuth": { "type": "http", "scheme": "bearer" } },
+    "env": ["AUTH_JWKS_URL"]
+  },
+  "graphql": {
+    "enabled": true,
+    "path": "/graphql",
+    "sdl": "type Query { ... }",
+    "hash": "…",
+    "operations": [
+      { "name": "user", "type": "query", "resolver": "UsersResolver", "args": ["id"] }
+    ],
+    "resolvers": ["UsersResolver"],
+    "capabilities": { "sse": true, "websocket": false }
+  },
+  "queues": {
+    "enabled": true,
+    "backend": "bullmq",
+    "queues": { "emails": { "concurrency": 5 } },
+    "processors": [
+      { "name": "EmailProcessor", "queue": "emails", "jobs": ["send-welcome"] }
+    ],
+    "env": ["REDIS_URL"]
+  },
+  "cqrs": {
+    "enabled": true,
+    "commands": [
+      { "kind": "command", "name": "user.create", "version": 1, "handler": "CreateUserHandler" }
+    ],
+    "queries": [],
+    "versions": { "user.create@1": [1] }
   }
 }
 ```
@@ -108,8 +146,9 @@ Chaque route porte :
 
 | Champ | Rôle |
 |---|---|
-| `origin` | `scan` ou `bridge` |
-| `package` | Package fournisseur quand l'origine est `bridge` |
+| `origin` | `scan`, `bridge` ou `package` |
+| `package` | Package fournisseur quand l'origine est `bridge` ou `package` |
+| `module` | Module ou chemin local qui a exposé l'artefact |
 | `inputSchema`, `outputSchema` | Schémas publiés de la route |
 | `querySchema`, `paramsSchema`, `headersSchema` | Schémas par emplacement |
 | `examples` | Exemples nommés, utilisés par `call` et `verify` |
@@ -132,6 +171,23 @@ Le manifeste publie le catalogue du [runtime événementiel](/docs/events) :
 détecter les ruptures de schéma. `raiton events asyncapi` produit un document
 AsyncAPI 3 à partir des mêmes contrats.
 
+## Authentification, GraphQL, files et CQRS
+
+Le manifeste publie aussi les surfaces opt-in, sans secret :
+
+| Section | Contenu |
+|---|---|
+| `auth` | Stratégies, routes protégées, rôles, scopes, schemes OpenAPI et variables d'environnement |
+| `graphql` | SDL, hash, opérations, resolvers, abonnements et capacités runtime |
+| `queues` | Files, processors, jobs, backend (`memory` ou `bullmq`) et variables |
+| `cqrs` | Commandes, requêtes, handlers, versions, rôles et scopes |
+
+Chaque section publie aussi les **capacités runtime** de la surface
+(`capabilities`), sans secret. Ces sections sont consommées par `raiton auth`,
+`raiton graphql`, `raiton queue` et `raiton cqrs`. Voir
+[Authentification](/docs/authentication), [GraphQL](/docs/graphql),
+[Files de jobs](/docs/queues) et [CQRS](/docs/cqrs).
+
 ## Explorer les routes
 
 ```bash
@@ -146,8 +202,8 @@ bun raiton why GET /api/users/:id
 ```
 
 Affiche le fichier, la ligne, le contrôleur, le handler, le décorateur,
-l'artefact associé et son origine (`scan` ou `bridge`, avec le package
-fournisseur le cas échéant).
+l'artefact associé et son origine (`scan`, `bridge` ou `package`, avec le package
+et le module fournisseurs le cas échéant).
 
 ## Diagnostic
 
@@ -218,3 +274,7 @@ aide est calculée à partir du manifeste et n'est jamais active en production.
 - [Client typé](/docs/client)
 - [Artifact bridge](/docs/artifact-bridge)
 - [Runtime événementiel](/docs/events)
+- [Authentification](/docs/authentication)
+- [GraphQL](/docs/graphql)
+- [Files de jobs](/docs/queues)
+- [CQRS](/docs/cqrs)

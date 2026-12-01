@@ -58,7 +58,8 @@ Answers "why does this route exist?":
 - route decorator;
 - input/output contract;
 - associated artifact;
-- route origin: `scan` or `bridge`, and the providing package.
+- route origin: `scan`, `bridge` or `package`, with the providing package and
+  module when relevant.
 
 This is the command to use when a route appears in OpenAPI but not in your
 tests, or vice versa.
@@ -90,9 +91,9 @@ bun raiton artifact --dump --json
 ```
 
 Lists the artifacts detected by the scanner (controllers, services, sockets,
-MCP, schedulers). With `--json`, each entry carries its origin (`scan` or
-`bridge`), type, package and file. Useful for checking that a file is properly
-recognized, or that an artifact comes from the
+MCP, schedulers). With `--json`, each entry carries its origin (`scan`,
+`bridge` or `package`), type, package, module and file. Useful for checking that
+a file is properly recognized, or that an artifact comes from the
 [bridge](/docs/artifact-bridge).
 
 ## Exit codes

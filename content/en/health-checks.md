@@ -105,6 +105,10 @@ export default {
 }
 ```
 
+When `bull.health.enabled` is true, readiness also includes Bull/BullMQ queue
+and worker state. The event runtime registers a check the same way when it is
+active. See [Job queues](/docs/queues) and [Event runtime](/docs/events).
+
 ## Best practices
 
 - Keep `/health` lightweight: no heavy network call on every probe.

@@ -9,7 +9,9 @@ since: "6.13"
 Raiton fournit un runtime événementiel **opt-in** pour découpler les modules,
 distribuer des événements entre processus et fiabiliser les traitements. Il est
 distinct du [scheduler](/docs/scheduler) : le scheduler gère le temps (cron,
-délais, jobs), le runtime événementiel gère les **événements métier**.
+délais, jobs), le runtime événementiel gère les **événements métier**. Il est
+aussi distinct de [CQRS](/docs/cqrs) : un événement est diffusé à zéro ou
+plusieurs abonnés, une commande ou une requête CQRS a exactement un handler.
 
 - **Sans broker** : le transport mémoire suffit en développement, en test et
   dans un monolithe modulaire.

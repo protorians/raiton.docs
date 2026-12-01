@@ -12,7 +12,7 @@ Raiton suit un versionnement `MAJOR.MINOR.PATCH` avec un suffixe de pré-release
 pendant la beta :
 
 ```text
-6.14.0-beta.33
+6.18.1-beta.38
 │ │ │  │   └─ numéro de build beta
 │ │ │  └───── pré-release
 │ │ └──────── patch
@@ -31,7 +31,11 @@ d'erreur et les contrats publiés restent stables.
 
 | Version | Statut | Documentation |
 |---|---|---|
-| 6.14 | **latest** | [Lire](/docs/6.14) |
+| 6.18 | **latest** | [Lire](/docs/6.18) |
+| 6.17 | archivée | [Lire](/docs/6.17) |
+| 6.16 | archivée | [Lire](/docs/6.16) |
+| 6.15 | archivée | [Lire](/docs/6.15) |
+| 6.14 | archivée | [Lire](/docs/6.14) |
 | 6.13 | archivée | [Lire](/docs/6.13) |
 | 6.12 | archivée | [Lire](/docs/6.12) |
 | 6.11 | archivée | [Lire](/docs/6.11) |
@@ -52,18 +56,74 @@ antérieures.
   correctifs.
 - Les codes d'erreur publics ne sont jamais réutilisés.
 
+## Canaux de release
+
+Raiton publie une release GitHub par canal :
+
+| Canal | Versions | Public |
+|---|---|---|
+| `stable` (`main`) | `X.Y.Z` | Projets de production |
+| `beta` | `X.Y.Z-beta.N`, `-rc.N` | Prévisualisation des mineures |
+| `alpha` | `X.Y.Z-alpha.N` | Développement avancé |
+
+Le canal courant est déduit de la version installée. `raiton update check`
+affiche le canal et la release disponibles ; `raiton update` installe sur ce
+canal. Une pré-release n'est jamais proposée à un projet stable. Voir
+[`raiton update`](/docs/cli-update).
+
 ## Migration
+
+### 6.17 → 6.18
+
+Aucun changement cassant. `raiton update` est une commande additive.
+
+1. Inspectez le canal et la release : `bun raiton update check --json`.
+2. Testez le plan sans modifier le projet : `bun raiton update --dry-run`.
+3. Installez puis laissez l'audit vérifier version, peers, `engines` et
+   `doctor` : `bun raiton update`.
+4. En CI, désactivez le rappel passif avec `RAITON_NO_UPDATE_CHECK=1`.
+
+### 6.16 → 6.17
+
+Aucun changement cassant. Quatre surfaces opt-in sont ajoutées :
+
+1. [Authentification](/docs/authentication) : activez `auth.enabled`, déclarez
+   vos stratégies, puis protégez explicitement les routes avec
+   `@Authenticate`, `@Roles` ou `@Scopes`.
+2. [GraphQL](/docs/graphql) : activez `graphql.enabled` et déclarez vos
+   resolvers avec `@Resolver`.
+3. [Files Bull/BullMQ](/docs/queues) : activez `bull.enabled`, installez la
+   dépendance optionnelle et configurez Redis ; sans connexion, le backend
+   mémoire est utilisé.
+4. [CQRS](/docs/cqrs) : activez `cqrs.enabled` et déclarez vos contrats avec
+   `defineCommand()` / `defineQuery()`.
+
+### 6.15 → 6.16
+
+Aucun changement cassant.
+
+1. Renommez `main.cli.ts` en `main.console.ts` si vous étendez le CLI.
+2. Déclarez `orm` dans `raiton.config.ts` pour partager le choix de persistance
+   avec le CLI et le manifeste.
+3. Adoptez `@Plugin()` pour les plugins injectables ; `definePlugin` reste
+   supporté.
+
+Le debug d'écosystème (`/__raiton/ecosystem`) et les filtres `--package`,
+`--module` et `--origin` complètent la version.
+
+### 6.14 → 6.15
+
+Aucun changement cassant. Les commandes personnalisées sont chargées depuis
+`.raiton/cli/commands`, et `main.cli.ts` est renommé `main.console.ts`. Vérifiez
+que `.raiton/cli/` est versionné avec `raiton doctor --fix`.
 
 ### 6.13 → 6.14
 
-Aucun changement cassant. Deux ajouts opt-in :
+Aucun changement cassant. Un ajout opt-in :
 
 1. Générez un [kit ORM](/docs/orm) avec
    `raiton generate orm:<orm> source/database` si vous voulez le câblage
    provider / dépôt / service.
-2. Étendez le CLI avec `.raiton/cli/commands/*.command.ts` et `main.cli.ts` si
-   besoin. Vérifiez que `.raiton/cli/` est versionné :
-   `raiton doctor --fix`.
 
 ### 6.12 → 6.13
 
@@ -144,9 +204,12 @@ Une API dépréciée :
 ```bash
 bun raiton --version
 bun raiton doctor --json
+bun raiton update check --json
 ```
 
 `doctor` compare la version du CLI, celle du package et celle du manifeste.
+`update check` compare la version installée à la dernière release du canal
+courant. Voir [`raiton update`](/docs/cli-update).
 
 ## Voir aussi
 

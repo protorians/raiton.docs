@@ -39,7 +39,12 @@ bun raiton --version
 | [`mcp`](/docs/cli-mcp) | Outils MCP |
 | [`mcp debug`](/docs/cli-mcp) | Servir le MCP de debug |
 | [`events`](/docs/cli-events) | Inspecter, publier et opérer les événements |
+| [`auth`](/docs/authentication#cli) | Inspecter les stratégies et routes protégées |
+| [`graphql`](/docs/graphql#sdl-manifeste-et-cli) | SDL, opérations et compatibilité GraphQL |
+| [`queue`](/docs/queues#cli) | Inspecter et opérer les files Bull/BullMQ |
+| [`cqrs`](/docs/cqrs#manifeste-et-cli) | Inspecter commandes, requêtes et handlers |
 | [`docs agents`](/docs/cli-mcp) | Générer `llms.txt`, `AGENTS.md`, … |
+| [`update`](/docs/cli-update) | Vérifier, installer et auditer une mise à jour |
 | [commandes de projet](/docs/cli-commands) | Étendre le CLI dans `.raiton/cli` |
 
 :::note
@@ -47,10 +52,53 @@ Les commandes `new`, `generate`, `inspect`, `why`, `doctor`, `openapi`, `client`
 `contract`, `mcp` et `docs agents` ont été généralisées en **6.9**. Les commandes
 `call`, `requests`, `explain`, `verify` et `mcp debug` arrivent en **6.11**.
 `events` et les transports MCP HTTP autonomes arrivent en **6.13**. Les
-générateurs `orm:<orm>` et les commandes personnalisées arrivent en **6.14**.
-Dans les versions antérieures, le CLI se concentre sur `dev`, `build`, `start` et
-`artifact`.
+générateurs `orm:<orm>` arrivent en **6.14**, les commandes personnalisées en
+**6.15**, `auth`, `graphql`, `queue` et `cqrs` en **6.17**, puis `update` en
+**6.18**. Dans les versions antérieures, le CLI se concentre sur `dev`, `build`,
+`start` et `artifact`.
 :::
+
+## Authentification, GraphQL, files et CQRS
+
+Ces quatre familles de commandes inspectent et opèrent les surfaces opt-in. Elles
+acceptent `--json`, renvoient des codes de sortie stables et n'impriment jamais
+de secret.
+
+```bash
+bun raiton auth strategies --json
+bun raiton auth routes --json
+bun raiton auth check --json
+
+bun raiton graphql schema --out schema.graphql --json
+bun raiton graphql operations --json
+bun raiton graphql check --baseline .raiton/manifest.json --json
+
+bun raiton queue list --json
+bun raiton queue counts emails --json
+bun raiton queue work --json
+
+bun raiton cqrs list --json
+bun raiton cqrs graph --json
+bun raiton cqrs check --json
+```
+
+Les commandes destructives de file (`remove`, `drain`) exigent `--yes`. Voir
+[Authentification](/docs/authentication), [GraphQL](/docs/graphql),
+[Files de jobs](/docs/queues) et [CQRS](/docs/cqrs).
+
+## Mettre à jour Raiton
+
+Depuis la 6.18, le CLI se met à jour depuis les releases GitHub :
+
+```bash
+bun raiton update check --json   # release disponible sur le canal courant
+bun raiton update --dry-run      # plan et commande d'installation
+bun raiton update                # installer puis auditer la compatibilité
+bun raiton update audit --json   # audit seul
+```
+
+Voir [`raiton update`](/docs/cli-update) pour les canaux, l'audit, le cache et
+les variables d'environnement.
 
 ## Conventions
 
@@ -140,7 +188,7 @@ export default class SeedCommand extends RaitonCommand {
 ```
 
 `raiton generate command seed` produit ce squelette. Les packages npm peuvent
-aussi fournir des commandes via `main.cli.ts`. Voir
+aussi fournir des commandes via `main.console.ts`. Voir
 [Commandes personnalisées](/docs/cli-commands).
 
 ## Déboguer la CLI
@@ -158,4 +206,9 @@ DEBUG=raiton:* bun raiton dev
 - [Inspecter](/docs/cli-inspect)
 - [Déboguer une requête](/docs/cli-debug)
 - [Commander les événements](/docs/cli-events)
+- [Authentification](/docs/authentication)
+- [GraphQL](/docs/graphql)
+- [Files de jobs](/docs/queues)
+- [CQRS](/docs/cqrs)
+- [Mettre à jour Raiton](/docs/cli-update)
 - [Commandes personnalisées](/docs/cli-commands)

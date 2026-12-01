@@ -3,12 +3,18 @@ title: "Custom commands"
 description: "Extend the project CLI with versioned commands in .raiton/cli and extensions provided by npm packages."
 section: cli
 order: 48
-since: "6.14"
+since: "6.15"
 ---
 
 The Raiton CLI can be extended without leaving the project. Custom commands live
 in `.raiton/cli/commands` and load after framework commands. npm packages can
 also provide commands, provided they are declared explicitly.
+
+:::note
+Since 6.16, the CLI package manifest is **`main.console.ts`** (formerly
+`main.cli.ts`). The two names are not loaded together: rename the file and
+update your references.
+:::
 
 ## Project command
 
@@ -52,7 +58,21 @@ bun raiton generate command seed
 ```
 
 The generator accepts kebab-case names and creates
-`.raiton/cli/commands/<name>.command.ts`.
+`.raiton/cli/commands/<name>.command.ts`. `raiton g command seed` also works.
+
+The historical object format is still accepted for commands without class
+logic:
+
+```ts
+// .raiton/cli/commands/seed.command.ts
+export default {
+  name: "seed",
+  description: "Seed the database",
+  async run() {
+    console.log("Seeding...")
+  },
+}
+```
 
 ## Version the commands
 
@@ -77,10 +97,10 @@ two lines. `raiton doctor` reports this case as `CLI_NOT_VERSIONED` and
 
 A project can load commands and customizations exposed by packages installed in
 `node_modules`. The list is **explicit**: only packages declared in
-`main.cli.ts` are loaded.
+`main.console.ts` are loaded.
 
 ```ts
-// main.cli.ts
+// main.console.ts
 import { defineCli } from "raiton/core"
 
 export default defineCli({
@@ -99,17 +119,24 @@ export default defineCli({
 })
 ```
 
+A `{ name, entry }` array is also accepted. Discovery stays limited to the
+listed packages.
+
 Each package must expose a CLI entry. Raiton resolves, in this order:
 
-1. the explicit entry provided in `main.cli.ts`;
+1. the explicit entry provided in `main.console.ts`;
 2. `package.json#raiton.cli`;
 3. the `"./cli"` export of the `package.json`;
-4. `main.cli.ts` at the package root.
+4. `main.console.ts` (or `.mts`, `.js`, etc.) at the package root.
+
+The entry may export an array of commands, a
+`defineCli({ commands, setup, register })` object, a `RaitonCommand` class or a
+`(cli, context) => void` function.
 
 The package entry exports its commands and may customize the CLI:
 
 ```ts
-// node_modules/@acme/admin-cli/main.cli.ts
+// node_modules/@acme/admin-cli/main.console.ts
 import { defineCli, RaitonCommand } from "raiton/core"
 
 export default defineCli({
@@ -125,7 +152,8 @@ export default defineCli({
 `commands` accepts `RaitonCommand` classes or `{ name, description, run }`
 definitions. `setup(context)` and `register(cli, context)` add global options,
 commands or hooks. The context contains `cli`, `workdir`, `appdir` and the
-package name.
+package name. On Node.js, TypeScript entries are compiled on the fly with
+esbuild, like `.raiton/cli/commands`.
 
 ## Resolution and conflicts
 

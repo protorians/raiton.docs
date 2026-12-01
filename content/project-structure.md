@@ -27,7 +27,7 @@ Le reste doit rester lisible par votre équipe.
 ```text
 my-api/
 ├── raiton.config.ts
-├── main.cli.ts
+├── main.console.ts
 ├── package.json
 ├── tsconfig.json
 ├── .raiton/
@@ -38,6 +38,15 @@ my-api/
     ├── artifacts.bridge.ts
     ├── controllers/
     │   └── tasks.controller.ts
+    ├── resolvers/
+    │   └── tasks.resolver.ts
+    ├── processors/
+    │   └── email.processor.ts
+    ├── handlers/
+    │   ├── task-create.command-handler.ts
+    │   └── task-get.query-handler.ts
+    ├── auth/
+    │   └── partner.auth-strategy.ts
     ├── services/
     │   └── tasks.service.ts
     ├── repositories/
@@ -84,6 +93,11 @@ principaux :
 | `*.scheduler.ts`, `*.task.ts`, `*.cron.ts`, `*.job.ts` | Jobs planifiés | Oui |
 | `*.event.ts`, `*.event-contract.ts` | Contrat d'événement | Via DI / import |
 | `*.subscriber.ts`, `*.consumer.ts`, `*.event-handler.ts`, `*.projector.ts` | Abonné d'événements | Oui |
+| `*.resolver.ts` | Resolver GraphQL | Via DI |
+| `*.processor.ts` | Processor de file Bull/BullMQ | Via DI |
+| `*.command-handler.ts`, `*.query-handler.ts`, `*.cqrs-handler.ts` | Handler CQRS | Via DI |
+| `*.auth-strategy.ts` | Stratégie d'authentification Passport | Via DI |
+| `*.plugin.ts` | Plugin décoré `@Plugin()` | Oui |
 | `*.service.ts` | Service injectable | Via DI |
 | `*.repository.ts` | Dépôt | Via DI |
 | `*.use-case.ts` | Cas d'usage métier | Via DI |
@@ -213,14 +227,15 @@ et les diagnostics `BRIDGE_*` sont détaillés dans
 Deux emplacements étendent le CLI sans sortir du dépôt :
 
 ```text
-main.cli.ts                     # packages npm autorisés à étendre le CLI
+main.console.ts                 # packages npm autorisés à étendre le CLI
 .raiton/cli/commands/           # commandes du projet, versionnées
 └── seed.command.ts
 ```
 
 - `.raiton/cli/commands/*.command.ts` contient les commandes du projet.
-- `main.cli.ts` déclare, via `defineCli({ packages: [...] })`, les packages de
-  `node_modules` autorisés à fournir des commandes ou des hooks.
+- `main.console.ts` déclare, via `defineCli({ packages: [...] })`, les packages
+  de `node_modules` autorisés à fournir des commandes ou des hooks. Il remplace
+  `main.cli.ts` a été renommé en `main.console.ts` en 6.16.
 
 Le `.gitignore` doit ignorer `.raiton/*` tout en réintégrant `.raiton/cli/` :
 

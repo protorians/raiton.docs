@@ -46,6 +46,8 @@ statut, le corps, la durée et les identifiants de corrélation et de trace.
 bun raiton requests
 bun raiton requests --since 5m --status 4xx --limit 20
 bun raiton requests --route /api/items --json
+bun raiton requests --package @acme/users --module users.controller --json
+bun raiton requests --origin bridge --json
 ```
 
 | Option | Rôle |
@@ -92,6 +94,8 @@ bun raiton verify --route /api/items
 bun raiton verify --from openapi
 bun raiton verify --fail-on 4xx,5xx
 bun raiton verify --allow-unsafe
+bun raiton verify --package @acme/users --origin package
+bun raiton verify --module users.controller
 ```
 
 Chaque route est appelée avec son exemple (déclaré avec `@Example()` ou généré

@@ -105,6 +105,11 @@ export default {
 }
 ```
 
+Quand `bull.health.enabled` est vrai, la readiness intègre aussi l'état des
+files et des workers Bull/BullMQ. Le runtime événementiel enregistre de la même
+façon un check quand il est actif. Voir [Files de jobs](/docs/queues) et
+[Runtime événementiel](/docs/events).
+
 ## Bonnes pratiques
 
 - Gardez `/health` léger : pas d'appel réseau lourd à chaque sonde.

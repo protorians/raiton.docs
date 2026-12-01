@@ -10,6 +10,13 @@ Le scheduler de Raiton exécute des jobs planifiés et consomme des files
 d'attente. Il est déclaratif, typé et démarré automatiquement avec
 l'application.
 
+:::note
+Pour des **jobs asynchrones distribués** avec Bull/BullMQ (workers, retries,
+jobs bloqués, tableau de bord), utilisez les
+[files de jobs](/docs/queues). Le scheduler reste le mécanisme des tâches cron,
+intervalles et jobs planifiés en mémoire.
+:::
+
 ## Déclarer un scheduler
 
 Créez un fichier `*.scheduler.ts` (ou `*.task.ts`, `*.cron.ts`, `*.job.ts`) :

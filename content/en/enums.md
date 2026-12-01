@@ -2,7 +2,7 @@
 title: "Enums"
 description: "Reference for Raiton enums: HTTP statuses, methods, parameters, runtimes, encryption, CSRF, scheduler, timestamps and IPC messages."
 section: reference
-order: 54
+order: 57
 since: "6.0"
 ---
 

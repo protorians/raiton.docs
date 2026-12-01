@@ -2,7 +2,7 @@
 title: "Codes d'erreur"
 description: "Catalogue stable des codes d'erreur, format du payload, comportement en production et gestion côté client."
 section: reference
-order: 54
+order: 58
 since: "6.9"
 ---
 
@@ -57,6 +57,33 @@ En production, aucune pile d'appels ni emplacement interne n'est renvoyé.
 | `OUTPUT_VALIDATION_ERROR` | 500 | Response does not match its contract |
 | `SERVICE_UNAVAILABLE` | 503 | Service unavailable |
 | `CONFIGURATION_ERROR` | 500 | Invalid application configuration |
+| `UNAUTHENTICATED` | 401 | Authentication required |
+| `SESSION_EXPIRED` | 401 | Session expired |
+| `AUTH_STORE_UNAVAILABLE` | 401 | Authentication store unavailable |
+| `OAUTH_STATE_INVALID` | 401 | Invalid OAuth state |
+| `STRATEGY_INVALID` | 500 | Invalid authentication strategy |
+| `GRAPHQL_PARSE_ERROR` | 400 | Invalid GraphQL document |
+| `GRAPHQL_VALIDATION_ERROR` | 400 | Invalid GraphQL operation |
+| `GRAPHQL_OPERATION_NOT_FOUND` | 400 | GraphQL operation not found |
+| `GRAPHQL_MUTATION_VIA_GET` | 405 | Mutation over GET |
+| `GRAPHQL_LIMIT_EXCEEDED` | 400 | GraphQL limit exceeded |
+| `GRAPHQL_TIMEOUT` | 504 | GraphQL operation timed out |
+| `GRAPHQL_RATE_LIMITED` | 429 | Too many GraphQL operations |
+| `GRAPHQL_INTROSPECTION_DISABLED` | 400 | GraphQL introspection disabled |
+| `QUEUE_UNAVAILABLE` | 503 | Job queue unavailable |
+| `JOB_PAYLOAD_INVALID` | 400 | Invalid job payload |
+| `PROCESSOR_CONFLICT` | 500 | Duplicate queue processor |
+| `JOB_NOT_FOUND` | 404 | Job not found |
+| `COMMAND_HANDLER_NOT_FOUND` | 500 | Command handler not found |
+| `DUPLICATE_COMMAND_HANDLER` | 500 | Duplicate command handler |
+| `COMMAND_VALIDATION_ERROR` | 400 | Invalid command payload |
+| `QUERY_HANDLER_NOT_FOUND` | 500 | Query handler not found |
+| `DUPLICATE_QUERY_HANDLER` | 500 | Duplicate query handler |
+| `QUERY_VALIDATION_ERROR` | 400 | Invalid query payload |
+| `CQRS_DEPTH_EXCEEDED` | 500 | CQRS dispatch depth exceeded |
+| `CQRS_TIMEOUT` | 504 | CQRS operation timed out |
+| `CQRS_DISPATCH_FORBIDDEN` | 500 | Command dispatch forbidden from query |
+| `CQRS_IDEMPOTENCY_CONFLICT` | 409 | Operation already processed |
 
 ## Erreurs de validation
 
@@ -113,6 +140,22 @@ ces informations. Voir [Debug runtime](/docs/debug).
 
 `OUTPUT_VALIDATION_ERROR` n'apparaît qu'en développement (`validation.responses`
 à `auto` ou `true`). Il indique une réponse qui ne correspond pas à `@Output`.
+
+## Erreurs d'authentification
+
+`UNAUTHENTICATED`, `SESSION_EXPIRED`, `AUTH_STORE_UNAVAILABLE` et
+`OAUTH_STATE_INVALID` ne révèlent jamais si un principal existe.
+`STRATEGY_INVALID` est une erreur de configuration : exécutez
+`raiton auth check` pour obtenir la stratégie et le champ fautifs. Voir
+[Authentification](/docs/authentication).
+
+## Erreurs GraphQL, files et CQRS
+
+Les codes `GRAPHQL_*` sont renvoyés dans `errors[].extensions.code` avec un
+`path` quand l'erreur est partielle. Les codes `QUEUE_*` et `JOB_*` proviennent
+des workers et des commandes de file. Les codes `COMMAND_*`, `QUERY_*` et
+`CQRS_*` proviennent des bus et du pipeline. Voir [GraphQL](/docs/graphql),
+[Files de jobs](/docs/queues) et [CQRS](/docs/cqrs).
 
 ## Erreurs MCP
 

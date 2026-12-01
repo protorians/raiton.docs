@@ -1,6 +1,6 @@
 ---
 title: "Configuration"
-description: "Référence de raiton.config.ts : chargement, validation, options globales, observabilité, debug, events, artefacts, validation, shutdown, MCP et page de développement."
+description: "Référence de raiton.config.ts : chargement, validation, options globales, ORM, observabilité, debug, events, authentification, GraphQL, files BullMQ, CQRS, artefacts, validation, shutdown, MCP et page de développement."
 section: reference
 order: 52
 since: "6.0"
@@ -39,6 +39,13 @@ export default {
     types: ["controller", "socket", "service", "scheduler"],
     bridge: "./artifacts.bridge.ts",
     packages: true,
+  },
+
+  orm: {
+    type: "prisma",
+    directory: "source/database",
+    token: "prisma",
+    connectionStringEnv: "DATABASE_URL",
   },
 
   debug: {
@@ -103,6 +110,64 @@ export default {
     serviceName: "users-api",
   },
 
+  auth: {
+    enabled: true,
+    defaultStrategy: "jwt",
+    strategies: {
+      jwt: {
+        type: "jwt",
+        jwksUrlEnv: "AUTH_JWKS_URL",
+        issuer: "https://issuer.example.com",
+        audience: "api",
+        algorithms: ["RS256"],
+      },
+    },
+    session: {
+      enabled: true,
+      store: "memory", // "redis" en production
+      cookie: {name: "raiton.sid", secretEnv: "AUTH_SESSION_SECRET", sameSite: "lax"},
+      rotate: true,
+      csrf: true,
+    },
+    roles: {source: "roles", match: "exact"},
+    scopes: {source: "scopes", separator: " ", match: "exact"},
+  },
+
+  graphql: {
+    enabled: true,
+    path: "/graphql",
+    graphiql: "auto",
+    introspection: "auto",
+    limits: {depth: 10, complexity: 1_000, aliases: 50, timeoutMs: 5_000},
+    subscriptions: {enabled: false, transports: ["sse"]},
+  },
+
+  bull: {
+    enabled: true,
+    connection: {urlEnv: "REDIS_URL"},
+    prefix: "raiton:jobs",
+    defaultJobOptions: {
+      attempts: 3,
+      backoff: {type: "exponential", delay: 1_000},
+    },
+    queues: {
+      emails: {concurrency: 5, rateLimit: {max: 100, duration: 60_000}},
+      reports: {concurrency: 1, timeoutMs: 30_000},
+    },
+    health: {enabled: true},
+    board: {enabled: false, path: "/queues", strategy: "jwt", roles: ["admin"]},
+  },
+
+  cqrs: {
+    enabled: true,
+    maxDepth: 8,
+    timeoutMs: 5_000,
+    allowCommandDispatchFromQuery: false,
+    idempotency: {enabled: true, ttlMs: 60_000},
+    events: {enabled: true, outbox: false},
+    async: {enabled: false, transport: "inline"},
+  },
+
   validation: {
     responses: "auto",
   },
@@ -145,6 +210,7 @@ export default {
 | `artifacts.bridge` | `string \| false` | `artifacts.bridge.ts` | Bridge d'artefacts, `false` le désactive |
 | `artifacts.packages` | `boolean` | `true` | Découvre les packages auto-descriptifs |
 | `artifacts.packageAllowlist` | `string[]` | — | Restreint la découverte à ces packages |
+| `orm` | `string \| objet` | — | ORM du projet (`prisma`, `drizzle`, `typeorm`, `kysely`, `sequelize`) |
 | `debug` | objet | `{ enabled: false }` | Debug runtime assisté par IA |
 | `events.enabled` | `boolean` | `true` | Active le runtime événementiel |
 | `events.defaultTransport` | `string` | `memory` | Transport par défaut |
@@ -154,6 +220,14 @@ export default {
 | `events.outbox` | objet | `{ enabled: false }` | Relais outbox |
 | `events.transports` | objet | — | Transports mémoire, queue, Redis, RabbitMQ |
 | `events.shutdown.drainTimeoutMs` | `number` | `15_000` | Drain des handlers en vol |
+| `auth` | objet | `{ enabled: false }` | Stratégies Passport, sessions, rôles et scopes |
+| `auth.strategies` | objet | `{}` | Stratégies nommées (`jwt`, `bearer`, `api-key`, `local`, `oauth2`, `oidc`) |
+| `auth.session` | objet | `{ enabled: false }` | Sessions serveur, cookie signé et CSRF |
+| `graphql` | objet | `{ enabled: false }` | Endpoint GraphQL, limites et abonnements |
+| `bull` | objet | `{ enabled: false }` | Files Bull/BullMQ, workers, santé et board |
+| `cqrs` | objet | `{ enabled: false }` | Bus de commandes et de requêtes |
+| `cqrs.idempotency` | objet | `{ enabled: false }` | Store d'idempotence des commandes |
+| `cqrs.async` | objet | `{ enabled: false }` | Accusés de réception asynchrones |
 | `https` | objet | — | Configuration TLS |
 | `observability` | objet | `{ mode: "off" }` | Observabilité |
 | `validation` | objet | `{ responses: "auto" }` | Validation de sortie |
@@ -161,6 +235,138 @@ export default {
 | `devPage` | objet | `{ enabled: true, path: "/__dev" }` | Page de dev |
 | `mcp` | objet | `{ exposeDestructive: false }` | Sécurité MCP |
 | `docs` | objet | — | Génération de documentation |
+
+## ORM
+
+`orm` déclare le choix de persistance pour que le CLI, le manifeste et les
+outils du projet partagent la même valeur :
+
+```ts
+export default {
+  rootDir: "./source",
+  orm: "prisma",
+  // ou
+  // orm: {
+  //   type: "prisma",
+  //   directory: "source/database",
+  //   token: "prisma",
+  //   connectionStringEnv: "DATABASE_URL",
+  // },
+}
+```
+
+`RaitonConfig.getOrm()` renvoie `{ type, directory, token, connectionStringEnv }`
+avec les valeurs par défaut (`source/database`, `type`, `DATABASE_URL`). Un ORM
+inconnu, un objet sans `type` ou un répertoire absolu/hors projet bloque le
+démarrage. Voir [ORM et persistance](/docs/orm).
+
+## Authentification
+
+L'authentification est opt-in. Sans `auth.enabled`, aucune stratégie n'est
+chargée, aucune session n'est créée et aucune route n'est protégée
+implicitement.
+
+```ts
+export default {
+  auth: {
+    enabled: true,
+    defaultStrategy: "jwt",
+    strategies: {
+      jwt: {
+        type: "jwt",
+        jwksUrlEnv: "AUTH_JWKS_URL",
+        issuer: "https://issuer.example.com",
+        audience: "api",
+        algorithms: ["RS256"],
+      },
+      "api-key": {type: "api-key", header: "x-api-key", verify: "ApiKeyVerifier"},
+    },
+    session: {
+      enabled: true,
+      store: "memory", // "redis" en production
+      cookie: {name: "raiton.sid", secretEnv: "AUTH_SESSION_SECRET", sameSite: "lax"},
+      rotate: true,
+      csrf: true,
+    },
+    roles: {source: "roles", match: "exact"},
+    scopes: {source: "scopes", separator: " ", match: "exact"},
+  },
+}
+```
+
+Les secrets sont lus depuis l'environnement (`secretEnv`, `jwksUrlEnv`,
+`clientIdEnv`, `clientSecretEnv`). Une stratégie inconnue, non installée ou sans
+vérificateur fait échouer le démarrage avec `STRATEGY_INVALID`. Voir
+[Authentification Passport](/docs/authentication).
+
+## GraphQL
+
+GraphQL est un plugin isolé : il ne modifie ni le routeur REST ni les contrats.
+
+```ts
+export default {
+  graphql: {
+    enabled: true,
+    path: "/graphql",
+    graphiql: "auto",       // développement uniquement
+    introspection: "auto",  // désactivée en production par défaut
+    limits: {depth: 10, complexity: 1_000, aliases: 50, timeoutMs: 5_000},
+    subscriptions: {enabled: false, transports: ["sse"]},
+  },
+}
+```
+
+Les schémas viennent de TypeBox (`defineType`, `@Arg`). Le manifeste expose le
+SDL, le hash, les opérations et les capacités runtime. Voir
+[API GraphQL](/docs/graphql).
+
+## Files de jobs Bull/BullMQ
+
+Les files sont opt-in. Sans `bull.enabled`, aucun client Redis, worker ou
+connexion ne sont créés. Sans `connection`, le backend mémoire sert au
+développement et aux tests.
+
+```ts
+export default {
+  bull: {
+    enabled: true,
+    connection: {urlEnv: "REDIS_URL"},
+    prefix: "raiton:jobs",
+    defaultJobOptions: {attempts: 3, backoff: {type: "exponential", delay: 1_000}},
+    queues: {
+      emails: {concurrency: 5, rateLimit: {max: 100, duration: 60_000}},
+      reports: {concurrency: 1, timeoutMs: 30_000},
+    },
+    health: {enabled: true},
+    board: {enabled: false, path: "/queues", strategy: "jwt", roles: ["admin"]},
+    shutdownTimeoutMs: 10_000,
+  },
+}
+```
+
+BullMQ et Redis restent des dépendances optionnelles. Voir
+[Files de jobs Bull/BullMQ](/docs/queues).
+
+## CQRS
+
+CQRS est opt-in et ne remplace pas `EventBus` : une commande a exactement un
+handler, un événement est diffusé à zéro ou plusieurs abonnés.
+
+```ts
+export default {
+  cqrs: {
+    enabled: true,
+    maxDepth: 8,
+    timeoutMs: 5_000,
+    allowCommandDispatchFromQuery: false,
+    idempotency: {enabled: true, ttlMs: 60_000},
+    events: {enabled: true, outbox: false},
+    async: {enabled: false, transport: "inline"},
+  },
+}
+```
+
+Voir [CQRS](/docs/cqrs).
 
 ## Validation
 
@@ -204,9 +410,13 @@ Certaines options sont surchargées par l'environnement :
 | `RAITON_EVENTS_CONCURRENCY` | `events.defaultConcurrency` |
 | `RAITON_EVENTS_PAYLOAD_LIMIT` | `events.payloadLimitBytes` |
 | `RAITON_EVENTS_DLQ` | `events.dlq.enabled` |
+| `REDIS_URL` | `bull.connection.urlEnv` par défaut |
+| `AUTH_JWT_SECRET` | Secret JWT si `secretEnv` est omis |
+| `AUTH_SESSION_SECRET` | Secret de signature du cookie de session |
 
-Voir [Variables d'environnement](/docs/environment) et
-[Debug runtime](/docs/debug).
+Voir [Variables d'environnement](/docs/environment),
+[Debug runtime](/docs/debug), [Authentification](/docs/authentication),
+[GraphQL](/docs/graphql), [Files de jobs](/docs/queues) et [CQRS](/docs/cqrs).
 
 ## defineConfigSync
 
@@ -240,3 +450,8 @@ export default defineConfigSync({
 - [Debug runtime](/docs/debug)
 - [Artifact bridge](/docs/artifact-bridge)
 - [Runtime événementiel](/docs/events)
+- [Authentification](/docs/authentication)
+- [API GraphQL](/docs/graphql)
+- [Files de jobs](/docs/queues)
+- [CQRS](/docs/cqrs)
+- [ORM et persistance](/docs/orm)

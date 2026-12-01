@@ -10,6 +10,38 @@ Raiton does not ship an embedded ORM: the framework stays agnostic and delegates
 persistence to the tool chosen by the application. To avoid rewriting the same
 wiring, the CLI generates an integration kit ready to adapt.
 
+## Declare the project ORM
+
+`raiton.config.ts` can carry the persistence choice so the CLI, manifest and
+project tools share the same value:
+
+```typescript
+export default {
+  rootDir: "./source",
+  orm: "prisma",
+}
+```
+
+The detailed form also documents the directory and connection driver:
+
+```typescript
+export default {
+  rootDir: "./source",
+  orm: {
+    type: "prisma",
+    directory: "source/database",
+    token: "prisma",
+    connectionStringEnv: "DATABASE_URL",
+  },
+}
+```
+
+`RaitonConfig.getOrm()` returns the resolved configuration (`type`,
+`directory`, `token`, `connectionStringEnv`) with defaults. An unknown ORM, an
+object without `type` or an absolute/out-of-project directory blocks startup.
+The framework does not load the ORM for you: generation stays explicit with
+`raiton generate orm:<orm> <directory>`.
+
 ## Generate a kit
 
 ```bash

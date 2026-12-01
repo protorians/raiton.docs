@@ -142,6 +142,11 @@ Pour un déploiement multi-instances :
 - définissez `singleton` pour éviter les doublons ;
 - ou exécutez le scheduler dans un processus dédié.
 
+Pour des jobs distribués avec Bull/BullMQ, activez `bull.enabled`, déclarez
+`REDIS_URL` et lancez les workers (`raiton queue work` ou le démarrage normal de
+l'application). Le drain est borné par `bull.shutdownTimeoutMs`. Voir
+[Files de jobs Bull/BullMQ](/docs/queues).
+
 ## Workers d'événements
 
 Pour séparer le traitement des événements du trafic HTTP, lancez un processus

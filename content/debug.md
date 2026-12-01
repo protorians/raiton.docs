@@ -102,6 +102,38 @@ commandes CLI courtes, Raiton conserve un journal de session borné dans
 `.raiton/debug-session.json` ; `requests` et `explain` ciblent d'abord une
 application en cours d'exécution (`--url`), puis ce journal.
 
+## Packages, plugins et modules
+
+Les surfaces de debug descendent jusqu'aux artefacts fournis par les packages
+compatibles Raiton, l'artifact bridge et les plugins. Un même rapport relie :
+
+- **packages** : version installée, plage `peerDependencies.raiton`, nombre
+  d'artefacts/modules et compatibilité ABI (copie imbriquée, mauvais peer) ;
+- **modules** : spécificateur de module (ou chemin local) qui a exposé chaque
+  contrôleur, service, middleware, hook ou plugin ;
+- **plugins** : plugins du bridge/package fusionnés avec les plugins réellement
+  installés sur l'application (`registered`) ;
+- **artefacts** : origine `scan`, `bridge` ou `package`, fichier, package et
+  module ;
+- **diagnostics** : codes bridge stables avec action corrective.
+
+```bash
+curl http://localhost:5711/__raiton/ecosystem
+curl http://localhost:5711/__raiton/packages
+curl http://localhost:5711/__raiton/plugins
+curl http://localhost:5711/__raiton/modules
+curl http://localhost:5711/__raiton/artifacts
+bun raiton artifact --dump --json
+bun raiton why GET /users
+```
+
+`requests`, `explain` et `verify` acceptent les filtres `--package`, `--module`
+et `--origin` (`scan`, `bridge`, `package`). `explain` affiche une ligne
+`owner:` quand la route vient d'un package ou d'un module. `verify` ajoute
+`origin`, `package` et `module` à chaque résultat. `doctor` et l'outil MCP
+`doctor.run` échouent sur un diagnostic bridge de sévérité `error` ou sur une
+entrée non résolue.
+
 ## Surface HTTP
 
 Lorsque `debug.http.enabled` est vrai, les endpoints suivants sont montés sous
@@ -120,6 +152,11 @@ Lorsque `debug.http.enabled` est vrai, les endpoints suivants sont montés sous
 | `GET /__raiton/doctor` | Diagnostic du projet |
 | `POST /__raiton/verify` | Vérification des contrats |
 | `GET /__raiton/logs` | Dernières lignes expurgées |
+| `GET /__raiton/ecosystem` | Packages, modules, plugins, artefacts et diagnostics |
+| `GET /__raiton/packages` | Packages compatibles, versions et ABI |
+| `GET /__raiton/plugins` | Plugins bridge/package et plugins installés |
+| `GET /__raiton/modules` | Modules et artefacts qu'ils exposent |
+| `GET /__raiton/artifacts` | Artefacts et propriétaire (module/package) |
 
 Ces routes sont marquées internes : elles n'apparaissent ni dans le manifeste
 public ni dans OpenAPI.
@@ -145,6 +182,11 @@ En mode application, le transport HTTP est monté sur `/__raiton/mcp` lorsque
 | `requests.replay` | destructif, masqué par défaut | Rejeu explicite |
 | `doctor.run` | lecture seule | Diagnostic du projet |
 | `manifest.get` | lecture seule | Manifeste versionné |
+| `ecosystem.get` | lecture seule | Packages, modules, plugins, artefacts et diagnostics |
+| `artifacts.list` | lecture seule | Artefacts et propriétaire (module/package) |
+| `packages.list` | lecture seule | Packages compatibles, versions et ABI |
+| `plugins.list` | lecture seule | Plugins bridge/package et plugins installés |
+| `modules.list` | lecture seule | Modules et artefacts qu'ils exposent |
 | `logs.tail` | lecture seule | Dernières lignes expurgées |
 
 Le serveur passe la suite de conformité MCP existante
@@ -158,6 +200,8 @@ MCP.
 bun raiton verify --json
 bun raiton verify --route /api/items --fail-on 4xx,5xx
 bun raiton verify --from openapi --json
+bun raiton verify --package @acme/users --origin package --json
+bun raiton verify --module users.controller --json
 ```
 
 Chaque route est appelée avec son exemple (déclaré avec `@Example()` ou généré

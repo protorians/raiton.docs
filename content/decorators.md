@@ -10,10 +10,11 @@ Tous les décorateurs sont exportés par `raiton/framework`, sauf `@Input` et
 `@Output` qui viennent de `raiton/contracts`.
 
 :::note
-Cette référence couvre la version 6.14. Certains décorateurs sont plus récents
+Cette référence couvre la version 6.18. Certains décorateurs sont plus récents
 que d'autres : `@HealthCheck` (6.6), `@Cache` (6.7), `@Scheduler`, `@Cron`,
 `@Every`, `@Timeout`, `@Task` (6.8), `@Input`, `@Output` et `@Example` (6.9+),
-`@EventSubscriber` et `@OnEvent` (6.13).
+`@EventSubscriber` et `@OnEvent` (6.13), `@Plugin` (6.16), puis
+`@Authenticate`, `@Resolver`, `@Processor` et `@CommandHandler` (6.17).
 :::
 
 ```ts
@@ -92,6 +93,45 @@ export class UsersService {}
 | `@CsrfToken()` | Expose le token CSRF |
 | `@CsrfGuard(options?)` | Vérifie le token CSRF |
 
+## Authentification
+
+Importez ces décorateurs depuis `raiton/auth` (ou `raiton/framework`, qui les
+réexporte) :
+
+| Décorateur | Cible | Rôle |
+|---|---|---|
+| `@Authenticate(strategy \| options)` | Classe ou méthode | Exige une ou plusieurs stratégies Passport |
+| `@AuthGuard(...)` | Classe ou méthode | Alias de `@Authenticate` |
+| `@Public()` | Classe ou méthode | Rend une route publique dans un contrôleur protégé |
+| `@Roles(...roles)` | Classe ou méthode | Exige des rôles |
+| `@Scopes(...scopes)` | Classe ou méthode | Exige des scopes |
+| `@CurrentUser()` | Paramètre | Injecte le principal ou `null` |
+| `@AuthStrategy(name, type?, options?)` | Classe | Déclare une stratégie personnalisée |
+
+```ts
+import { Controllable, Get } from "raiton/framework"
+import { Authenticate, CurrentUser, Public, Roles } from "raiton/auth"
+
+@Controllable("/users")
+@Authenticate("jwt")
+export class UsersController {
+  @Get("/me")
+  me(@CurrentUser() user: { id: string }) {
+    return user
+  }
+
+  @Get("/public")
+  @Public()
+  publicRoute() {}
+
+  @Get("/admin")
+  @Roles("admin")
+  admin() {}
+}
+```
+
+Voir [Authentification Passport](/docs/authentication).
+
 ## Cache
 
 | Décorateur | Rôle |
@@ -123,6 +163,34 @@ featured() {}
 })
 create(@Body() body: { name: string }) {}
 ```
+
+## GraphQL
+
+Importés depuis `raiton/graphql` :
+
+| Décorateur | Cible | Rôle |
+|---|---|---|
+| `@Resolver(typeName?)` | Classe | Déclare un resolver singleton |
+| `@Query(name, options?)` | Méthode | Opération de lecture |
+| `@Mutation(name, options?)` | Méthode | Opération d'écriture |
+| `@Subscription(name, options?)` | Méthode | Abonnement `AsyncIterable` |
+| `@Arg(name, schema, options?)` | Paramètre ou méthode | Déclare et lie un argument TypeBox |
+| `@GqlContext()` | Paramètre | Injecte le contexte GraphQL |
+| `@GqlCurrentUser()` | Paramètre | Injecte le principal authentifié |
+
+```ts
+import { Arg, Query, Resolver } from "raiton/graphql"
+import { t } from "raiton/contracts"
+
+@Resolver("User")
+export class UsersResolver {
+  @Query("user", { result: User })
+  @Arg("id", t.string())
+  user(@Arg("id") id: string) {}
+}
+```
+
+Voir [API GraphQL](/docs/graphql).
 
 ## Événements
 
@@ -182,6 +250,15 @@ la classe. Voir [Runtime événementiel](/docs/events) et
 | `@McpResourceTemplate(options)` | Expose un template de ressource |
 | `@McpArg(name, description?, metatype?)` | Décrit un argument (alias `@McpArgument`) |
 
+## Plugins
+
+| Décorateur | Cible | Rôle |
+|---|---|---|
+| `@Plugin(options?)` | Classe | Déclare une classe plugin injectable (`setup(scope)`) |
+
+Le suffixe `.plugin.ts` est découvert par le scan ; le nom du décorateur sert
+d'identité unique. Voir [Plugins](/docs/plugins).
+
 ## Scheduler
 
 | Décorateur | Rôle |
@@ -191,6 +268,31 @@ la classe. Voir [Runtime événementiel](/docs/events) et
 | `@Every(interval, options?)` | Job périodique (alias `@Interval`) |
 | `@Timeout(delay, options?)` | Job unique différé |
 | `@Task(name, options?)` | Tâche nommée |
+
+## Files de jobs
+
+Importés depuis `raiton/queues` :
+
+| Décorateur | Cible | Rôle |
+|---|---|---|
+| `@Processor(queue?, options?)` | Classe | Déclare un processor de file |
+| `@Queue(queue?, options?)` | Classe | Alias de `@Processor` |
+| `@Process(name, options?)` | Méthode | Lie une méthode à un nom de job |
+| `@OnWorkerEvent(event)` | Méthode | Écoute le cycle de vie du worker |
+| `@InjectQueue(name)` | Paramètre ou propriété | Injecte un `QueueService` |
+
+Voir [Files de jobs Bull/BullMQ](/docs/queues).
+
+## CQRS
+
+Importés depuis `raiton/cqrs` :
+
+| Décorateur | Cible | Rôle |
+|---|---|---|
+| `@CommandHandler(contract, options?)` | Classe | Handler unique d'une commande |
+| `@QueryHandler(contract, options?)` | Classe | Handler unique d'une requête |
+
+Voir [CQRS](/docs/cqrs).
 
 ## Health checks
 
@@ -236,3 +338,7 @@ read() {}
 - [API core](/docs/core-api)
 - [Contrats](/docs/contracts)
 - [MCP](/docs/mcp)
+- [Authentification](/docs/authentication)
+- [GraphQL](/docs/graphql)
+- [Files de jobs](/docs/queues)
+- [CQRS](/docs/cqrs)

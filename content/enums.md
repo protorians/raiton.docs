@@ -2,7 +2,7 @@
 title: "Énumérations"
 description: "Référence des énumérations Raiton : statuts HTTP, méthodes, paramètres, runtimes, chiffrement, CSRF, scheduler, timestamps et messages IPC."
 section: reference
-order: 54
+order: 57
 since: "6.0"
 ---
 

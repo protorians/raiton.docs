@@ -68,6 +68,22 @@ events_duplicate_total
 events_outbox_total{status}
 ```
 
+The opt-in surfaces add their own counters:
+
+```text
+auth_attempts_total
+auth_duration_seconds
+queue_job_events_total{queue,event}
+cqrs_executions_total{kind,name,version,result}
+cqrs_duration_seconds
+cqrs_pipeline_total{kind,name,result}
+cqrs_pipeline_duration_seconds
+```
+
+They are only recorded when `observability.mode` is not `off`. See
+[Authentication](/docs/authentication), [Job queues](/docs/queues) and
+[CQRS](/docs/cqrs).
+
 ## Traces
 
 - Incoming spans use `traceparent` when it is provided.

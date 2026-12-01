@@ -27,7 +27,7 @@ The rest must remain readable by your team.
 ```text
 my-api/
 ├── raiton.config.ts
-├── main.cli.ts
+├── main.console.ts
 ├── package.json
 ├── tsconfig.json
 ├── .raiton/
@@ -38,6 +38,15 @@ my-api/
     ├── artifacts.bridge.ts
     ├── controllers/
     │   └── tasks.controller.ts
+    ├── resolvers/
+    │   └── tasks.resolver.ts
+    ├── processors/
+    │   └── email.processor.ts
+    ├── handlers/
+    │   ├── task-create.command-handler.ts
+    │   └── task-get.query-handler.ts
+    ├── auth/
+    │   └── partner.auth-strategy.ts
     ├── services/
     │   └── tasks.service.ts
     ├── repositories/
@@ -83,6 +92,11 @@ Raiton's scanner recognizes files by their type. The main suffixes:
 | `*.scheduler.ts`, `*.task.ts`, `*.cron.ts`, `*.job.ts` | Scheduled jobs | Yes |
 | `*.event.ts`, `*.event-contract.ts` | Event contract | Through DI / import |
 | `*.subscriber.ts`, `*.consumer.ts`, `*.event-handler.ts`, `*.projector.ts` | Event subscriber | Yes |
+| `*.resolver.ts` | GraphQL resolver | Via DI |
+| `*.processor.ts` | Bull/BullMQ queue processor | Via DI |
+| `*.command-handler.ts`, `*.query-handler.ts`, `*.cqrs-handler.ts` | CQRS handler | Via DI |
+| `*.auth-strategy.ts` | Passport authentication strategy | Via DI |
+| `*.plugin.ts` | Decorated `@Plugin()` plugin | Yes |
 | `*.service.ts` | Injectable service | Via DI |
 | `*.repository.ts` | Repository | Via DI |
 | `*.use-case.ts` | Business use case | Via DI |
@@ -201,20 +215,22 @@ entries form an explicit allowlist, with no recursive `node_modules` scan.
 :::tip
 Supported entries, self-describing packages, hot reload and `BRIDGE_*`
 diagnostics are detailed in [Artifact bridge](/docs/artifact-bridge).
+:::
 
 ## The project CLI
 
 Two locations extend the CLI without leaving the repository:
 
 ```text
-main.cli.ts                     # npm packages allowed to extend the CLI
+main.console.ts                 # npm packages allowed to extend the CLI
 .raiton/cli/commands/           # project commands, versioned
 └── seed.command.ts
 ```
 
 - `.raiton/cli/commands/*.command.ts` contains the project commands.
-- `main.cli.ts` declares, through `defineCli({ packages: [...] })`, the
-  `node_modules` packages allowed to provide commands or hooks.
+- `main.console.ts` declares, through `defineCli({ packages: [...] })`, the
+  `node_modules` packages allowed to provide commands or hooks. It replaces
+  `main.cli.ts` was renamed to `main.console.ts` in 6.16.
 
 The `.gitignore` must ignore `.raiton/*` while re-including `.raiton/cli/`:
 
@@ -228,7 +244,6 @@ build
 
 `raiton doctor --fix` repairs an old blanket `.raiton` ignore. See
 [Custom commands](/docs/cli-commands).
-:::
 
 ## The bootstrapper stays thin
 

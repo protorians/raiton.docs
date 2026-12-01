@@ -9,6 +9,12 @@ since: "6.8"
 Raiton's scheduler runs scheduled jobs and consumes queues. It is declarative,
 typed, and started automatically with the application.
 
+:::note
+For **distributed asynchronous jobs** with Bull/BullMQ (workers, retries,
+stalled jobs, dashboard), use [job queues](/docs/queues). The scheduler remains
+the mechanism for cron tasks, intervals and in-memory scheduled jobs.
+:::
+
 ## Declaring a scheduler
 
 Create a `*.scheduler.ts` file (or `*.task.ts`, `*.cron.ts`, `*.job.ts`):

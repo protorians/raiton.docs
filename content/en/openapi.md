@@ -76,6 +76,24 @@ Examples declared with `@Example()` and contract errors are published in the
 document (documented `examples` and error responses). `raiton call` and
 `raiton verify` consume the same metadata. See [Runtime debug](/docs/debug).
 
+## Security and authentication
+
+When [authentication](/docs/authentication) is enabled, Raiton derives schemes
+from the configured strategies:
+
+| Strategy | OpenAPI scheme |
+|---|---|
+| `jwt`, `bearer` | `bearerAuth` (`http`, `bearer`) |
+| `api-key` | `apiKey` (`header` or `query`) |
+| `local` | `basicAuth` |
+| `oauth2` | `oauth2` with the `authorizationCode` flow |
+| `oidc` | `openIdConnect` |
+| session | `cookieAuth` |
+
+Routes carrying `@Authenticate`, `@Roles` or `@Scopes` receive a per-operation
+security requirement; a `@Public()` route receives none. No secret is
+published: only public metadata is emitted.
+
 ## Documentation decorators
 
 ```ts

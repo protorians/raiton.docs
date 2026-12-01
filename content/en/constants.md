@@ -2,7 +2,7 @@
 title: "Constants"
 description: "Reference for Raiton constants: METADATA_KEYS for reflect-metadata, stable symbols and microservice identifiers."
 section: reference
-order: 55
+order: 59
 since: "6.0"
 ---
 
@@ -76,6 +76,7 @@ reads across packages.
 | `MCP` | `raiton:mcp:meta` | `@McpServer` |
 | `MCP_ELEMENTS` | `raiton:mcp:elements` | MCP elements (advanced use) |
 | `MCP_ARGUMENTS` | `raiton:mcp:arguments` | `@McpTool` arguments |
+| `PLUGIN` | `raiton:plugin:meta` | `@Plugin` |
 | `SCHEDULER` | `raiton:scheduler:meta` | `@Scheduler`, `@Cron`, `@Every`, `@Timeout`, `@Task` |
 | `CONTRACT_INPUT` | `raiton:contract:input` | `@Input`, `@Output` and `@Example` (route contracts) |
 | `CONTRACT_OUTPUT` | `raiton:contract:output` | Reserved for contract output |

@@ -10,6 +10,15 @@ Raiton fournit des briques de sécurité activables au démarrage. Elles sont
 volontairement simples et composables ; aucune n'est activée par défaut à part
 les en-têtes de sécurité de base.
 
+## Authentification
+
+L'authentification Passport est **opt-in** : `auth.enabled` installe les
+stratégies, les guards, les sessions et les schémas OpenAPI. Sans ce réglage,
+aucune route n'est protégée implicitement. Une route n'est protégée que si elle
+(dont le contrôleur) porte `@Authenticate`, `@Roles` ou `@Scopes`.
+`@Public()` est le seul moyen d'exposer une route dans un contrôleur protégé.
+Voir [Authentification Passport](/docs/authentication).
+
 ## En-têtes de sécurité
 
 `Application` enregistre automatiquement `Security.headers` au démarrage :

@@ -77,6 +77,24 @@ dans le document (`examples` et réponses d'erreur documentées). `raiton call`
 et `raiton verify` consomment les mêmes métadonnées. Voir
 [Debug runtime](/docs/debug).
 
+## Sécurité et authentification
+
+Quand [l'authentification](/docs/authentication) est active, Raiton dérive les
+schemes depuis les stratégies configurées :
+
+| Stratégie | Scheme OpenAPI |
+|---|---|
+| `jwt`, `bearer` | `bearerAuth` (`http`, `bearer`) |
+| `api-key` | `apiKey` (`header` ou `query`) |
+| `local` | `basicAuth` |
+| `oauth2` | `oauth2` avec flux `authorizationCode` |
+| `oidc` | `openIdConnect` |
+| session | `cookieAuth` |
+
+Les routes portant `@Authenticate`, `@Roles` ou `@Scopes` reçoivent une exigence
+de sécurité par opération ; une route `@Public()` n'en reçoit aucune. Aucun
+secret n'est publié : seules les métadonnées publiques sont émises.
+
 ## Décorateurs de documentation
 
 ```ts

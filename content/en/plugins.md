@@ -136,6 +136,63 @@ scope.addHook("onSend", async (ctx) => {
 Hooks run in the order they were added. `onResponse` runs after the response is
 sent and can no longer modify it.
 
+## Class-based plugins
+
+A class decorated with `@Plugin()` is an injectable plugin. It is registered as
+a singleton, receives dependencies like any service and exposes its mounting
+logic in `setup(scope)`:
+
+```ts
+// source/plugins/audit.plugin.ts
+import { Inject, Plugin } from "raiton/framework"
+import type { PluginScope } from "raiton/core"
+import { AuditService } from "../services/audit.service.ts"
+
+@Plugin({ name: "audit" })
+export class AuditPlugin {
+  constructor(@Inject(AuditService) private readonly audit: AuditService) {}
+
+  setup(scope: PluginScope) {
+    scope.addHook("onRequest", (context) => this.audit.record(context))
+    scope.use(async ({ context, next }) => {
+      context.state.audited = true
+      await next()
+    })
+  }
+}
+```
+
+The **`.plugin.ts`** suffix is a dedicated artifact: the scan discovers it and
+mounts the plugin automatically, without a `main.ts` entry. The same plugin can
+be consumed explicitly:
+
+```ts
+import { AuditPlugin } from "./plugins/audit.plugin.ts"
+
+app.register(AuditPlugin)
+```
+
+It can also be declared in `artifacts.bridge.ts`, or exported by a
+self-describing package:
+
+```ts
+export default defineArtifactBridge({
+  artifacts: [
+    AuditPlugin,                       // decorated class
+    "./plugins/audit.plugin.ts",       // conventional module
+    { plugin: AuditPlugin },           // explicit descriptor
+  ],
+})
+```
+
+The name passed to `@Plugin({ name })` is its unique identity. An already
+mounted plugin is not installed twice; the manifest, `raiton artifact` and debug
+surfaces expose its origin (`scan`, `bridge` or `package`). HMR updates the DI
+container then mounts new plugins through the `hmr:plugin` channel.
+
+`pluginFromConstruct()` and `resolvePlugin()` (exported by `raiton/core`) adapt
+a decorated class to the historical `{ name, setup }` interface.
+
 ## Built-in plugins
 
 | Plugin | Registration |

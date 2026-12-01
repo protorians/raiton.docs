@@ -136,6 +136,63 @@ scope.addHook("onSend", async (ctx) => {
 Les hooks sont exécutés dans l'ordre d'ajout. `onResponse` s'exécute après
 l'envoi et ne peut plus modifier la réponse.
 
+## Plugins par décorateur
+
+Une classe décorée avec `@Plugin()` est un plugin injectable. Elle est
+enregistrée comme singleton, reçoit ses dépendances comme un service et expose
+sa logique de montage dans `setup(scope)` :
+
+```ts
+// source/plugins/audit.plugin.ts
+import { Inject, Plugin } from "raiton/framework"
+import type { PluginScope } from "raiton/core"
+import { AuditService } from "../services/audit.service.ts"
+
+@Plugin({ name: "audit" })
+export class AuditPlugin {
+  constructor(@Inject(AuditService) private readonly audit: AuditService) {}
+
+  setup(scope: PluginScope) {
+    scope.addHook("onRequest", (context) => this.audit.record(context))
+    scope.use(async ({ context, next }) => {
+      context.state.audited = true
+      await next()
+    })
+  }
+}
+```
+
+Le suffixe **`.plugin.ts`** est un artifact dédié : le scan le découvre et monte
+le plugin automatiquement, sans entrée dans `main.ts`. Le même plugin peut être
+consommé explicitement :
+
+```ts
+import { AuditPlugin } from "./plugins/audit.plugin.ts"
+
+app.register(AuditPlugin)
+```
+
+Il peut aussi être déclaré dans `artifacts.bridge.ts`, ou exporté par un package
+auto-descriptif :
+
+```ts
+export default defineArtifactBridge({
+  artifacts: [
+    AuditPlugin,                       // classe décorée
+    "./plugins/audit.plugin.ts",       // module conventionnel
+    { plugin: AuditPlugin },           // descripteur explicite
+  ],
+})
+```
+
+Le nom passé à `@Plugin({ name })` sert d'identité unique. Un plugin déjà monté
+n'est pas réinstallé ; le manifeste, `raiton artifact` et les surfaces de debug
+exposent son origine (`scan`, `bridge` ou `package`). Le HMR met à jour le
+conteneur DI puis monte les nouveaux plugins via le canal `hmr:plugin`.
+
+`pluginFromConstruct()` et `resolvePlugin()` (exportés par `raiton/core`)
+adaptent une classe décorée à l'interface historique `{ name, setup }`.
+
 ## Plugins intégrés
 
 | Plugin | Enregistrement |

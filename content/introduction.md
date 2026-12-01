@@ -9,15 +9,16 @@ since: "6.0"
 Raiton est un framework backend TypeScript conçu pour construire des API et des
 microservices sans assembler une dizaine de bibliothèques. Il fournit un serveur
 HTTP, un routeur, un conteneur d'injection de dépendances, des décorateurs, des
-plugins, des contrats schema-first, un scheduler, un serveur MCP, un debug
-runtime assisté par IA et une CLI.
+plugins, des contrats schema-first, un scheduler, des files Bull/BullMQ, un
+serveur MCP, l'authentification Passport, GraphQL, CQRS, un debug runtime
+assisté par IA et une CLI.
 
 Le framework est **Bun-first** : il utilise `Bun.serve` nativement et tire parti
 de l'exécution TypeScript directe, du HMR et des artifacts. Les mêmes
 applications tournent sur **Node.js** et **Deno** via des adaptateurs dédiés.
 
 :::note
-Raiton est actuellement publié en **beta** (`6.14.0-beta.33`). L'API publique est
+Raiton est actuellement publié en **beta** (`6.18.1-beta.38`). L'API publique est
 stable, mais des détails peuvent encore évoluer entre deux versions mineures.
 Consultez la [politique de versions](/docs/versioning) avant une mise en production.
 :::
@@ -62,7 +63,7 @@ avec [`raiton new`](/docs/cli-new) ; voir le [démarrage rapide](/docs/quickstar
 | Persistance | Kits générés Prisma, Drizzle, TypeORM, Kysely et Sequelize |
 | Asynchrone | Scheduler cron, files mémoire, Redis et RabbitMQ |
 | Production | Sécurité HTTP, HTTPS, health checks, métriques, traces |
-| Outillage | `new`, `generate`, `events`, `inspect`, `doctor`, commandes de projet |
+| Outillage | `new`, `generate`, `events`, `inspect`, `doctor`, `update`, commandes de projet |
 
 ## Comment une requête traverse Raiton
 

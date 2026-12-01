@@ -171,6 +171,74 @@ describe("UserEventsSubscriber", () => {
 Le harnais valide les contrats, applique les retries et la DLQ, et expose les
 enveloppes traitées. Voir [Runtime événementiel](/docs/events).
 
+Harnais disponibles :
+
+| Harnais | Import |
+|---|---|
+| Événements | `raiton/events/testing` |
+| Authentification | `raiton/auth` (`createAuthHarness`) |
+| GraphQL | `raiton/graphql` (`createGraphQLHarness`) |
+| Files de jobs | `raiton/queues` (`createQueueHarness`) |
+| CQRS | `raiton/core` (`createCqrsHarness`) |
+
+## Tester l'authentification
+
+```ts
+import { createAuthHarness } from "raiton/auth"
+
+const harness = await createAuthHarness({ strategies: [ApiKeyStrategy] })
+const result = await harness.authenticate(
+  { strategies: ["api-key"] },
+  { "x-api-key": "secret" },
+)
+
+expect(result.decision).toBe("authenticated")
+await harness.reset()
+```
+
+## Tester GraphQL
+
+```ts
+import { createGraphQLHarness } from "raiton/graphql"
+
+const harness = createGraphQLHarness({ resolvers: [UsersResolver] })
+const result = await harness.execute(`{ user(id: "u1") { id } }`)
+
+expect(result.errors).toBeUndefined()
+harness.reset()
+```
+
+## Tester les files de jobs
+
+```ts
+import { createQueueHarness } from "raiton/queues"
+
+const harness = createQueueHarness()
+await harness.process("emails", async job => {
+  await mailer.send(job.data)
+})
+await harness.add("emails", "send-welcome", { userId: "u1" })
+await harness.run("emails")
+
+expect((await harness.counts("emails")).completed).toBe(1)
+await harness.reset()
+```
+
+## Tester le CQRS
+
+```ts
+import { createCqrsHarness } from "raiton/core"
+
+const harness = createCqrsHarness({ handlers: [CreateUserHandler] })
+const user = await harness.command(CreateUser, { email: "a@b.co", name: "Ada" })
+
+expect(user.id).toBeString()
+harness.reset()
+```
+
+Ces harnais exercent le vrai runtime (manager, registre, bus, backend mémoire)
+sans serveur HTTP, Redis ni broker externe.
+
 ## Tester les sockets et MCP
 
 - **Sockets** : ouvrez une connexion vers un serveur de test et vérifiez les

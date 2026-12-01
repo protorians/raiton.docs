@@ -11,8 +11,9 @@ indirectly, but they remain accessible for advanced cases.
 
 :::note
 `CacheManager` appeared in 6.7, `SchedulerManager` in 6.8, `EventBus` and
-`EventBusManager` in 6.13. `HealthCheckManager`, `SchedulerManager` and
-`EventBusManager` share the same `configure()` API.
+`EventBusManager` in 6.13. `AuthManager`, `GraphQLRegistry`,
+`GraphQLExecutor`, `QueueManager` and the CQRS buses arrive in 6.17. Managers
+share the same `configure()` API where applicable.
 :::
 
 ## Application
@@ -37,6 +38,21 @@ const app = new Application({ port: 5711, prefix: "/api" })
 | `handle(req, reply)` | Internal entry point |
 
 `Application.container` points to `Injection`.
+
+## RaitonConfig
+
+```ts
+import { RaitonConfig } from "raiton/core"
+
+const port = RaitonConfig.get("port")
+const orm = RaitonConfig.getOrm()
+// {type: "prisma", directory: "source/database", token: "prisma", connectionStringEnv: "DATABASE_URL"}
+```
+
+`getOrm()` resolves the `orm` configuration (name or detailed object) with
+defaults. An unknown ORM, an object without `type` or an absolute/out-of-project
+directory blocks loading. See [Configuration](/docs/configuration) and
+[ORM and persistence](/docs/orm).
 
 ## RaitonThread
 
@@ -154,6 +170,80 @@ await EventBusManager.current.stop()
 `EventBus` is the injectable facade; `EventBusManager` owns transports,
 subscribers, DLQ, idempotency and outbox. See [Event runtime](/docs/events).
 
+## AuthManager and AuthRegistry
+
+```ts
+import { AuthManager, AuthRegistry } from "raiton/core"
+
+await AuthManager.current.configureFromProject()
+AuthManager.current.register(strategy)
+AuthRegistry.list()
+AuthRegistry.disable("api-key")
+```
+
+`AuthManager` owns configuration, decisions (`ensure`, `authorize`), sessions
+and metrics. `AuthRegistry` lists, enables, disables and replaces strategies.
+See [Passport authentication](/docs/authentication).
+
+## GraphQLRegistry
+
+```ts
+import { GraphQLRegistry } from "raiton/core"
+
+GraphQLRegistry.operations()
+GraphQLRegistry.resolvers()
+GraphQLRegistry.sdl()
+GraphQLRegistry.hash()
+GraphQLRegistry.snapshot()
+```
+
+The registry produces the SDL, hash and inventory consumed by the manifest and
+`raiton graphql`. See [GraphQL API](/docs/graphql).
+
+## QueueManager and QueueRegistry
+
+```ts
+import { QueueManager, QueueRegistry } from "raiton/core"
+
+const manager = QueueManager.current
+await manager.configureFromProject()
+manager.service("emails")
+await manager.start()
+await manager.stop()
+await manager.health()
+
+QueueRegistry.queues()
+QueueRegistry.processors()
+```
+
+`QueueManager` creates the backend, starts workers, drains on shutdown and
+exposes metrics. `QueueRegistry` registers queues and processors. See
+[Bull/BullMQ job queues](/docs/queues).
+
+## CQRS
+
+```ts
+import {
+  CommandBus,
+  QueryBus,
+  CqrsRegistry,
+  commandBus,
+  queryBus,
+  executeCqrsAsync,
+  getCqrsAsyncResult,
+  publishDomainEvent,
+  createCqrsHarness,
+} from "raiton/core"
+
+await commandBus.execute(CreateUser, input)
+await queryBus.execute(GetUser, { id })
+CqrsRegistry.handlers("command")
+```
+
+`CommandBus` and `QueryBus` execute validated contracts, `CqrsRegistry` holds
+contracts and handlers, and the helpers cover async execution, domain events
+and tests. See [CQRS](/docs/cqrs).
+
 ## CacheManager
 
 ```ts
@@ -185,8 +275,9 @@ Artifacts.reload(module, filename)
 
 Default types: `service`, `provider`, `type`, `interface`, `repository`,
 `database`, `util`, `source`, `controller`, `socket`, `middleware`, `hook`,
-`event`, `listener`, `validator`, `strategy`, `use-case`, `dto`, `entity`,
-`model`, `schema`, `mcp`, `scheduler`.
+`plugin`, `event`, `listener`, `validator`, `strategy`, `resolver`, `processor`,
+`command-handler`, `query-handler`, `cqrs-handler`, `auth-strategy`, `use-case`,
+`dto`, `entity`, `model`, `schema`, `mcp`, `scheduler`.
 
 ## Runtime
 

@@ -58,7 +58,8 @@ Répond à « pourquoi cette route existe-t-elle ? » :
 - décorateur de route ;
 - contrat d'entrée/sortie ;
 - artefact associé ;
-- origine de la route : `scan` ou `bridge`, et package fournisseur.
+- origine de la route : `scan`, `bridge` ou `package`, avec package et module
+  fournisseurs le cas échéant.
 
 C'est la commande à utiliser quand une route apparaît dans OpenAPI mais pas
 dans vos tests, ou l'inverse.
@@ -92,9 +93,9 @@ bun raiton artifact --dump --json
 ```
 
 Liste les artefacts détectés par le scanner (contrôleurs, services, sockets,
-MCP, schedulers). Avec `--json`, chaque entrée porte son origine (`scan` ou
-`bridge`), son type, son package et son fichier. Utile pour vérifier qu'un
-fichier est bien reconnu, ou qu'un artefact vient du
+MCP, schedulers). Avec `--json`, chaque entrée porte son origine (`scan`,
+`bridge` ou `package`), son type, son package, son module et son fichier. Utile
+pour vérifier qu'un fichier est bien reconnu, ou qu'un artefact vient du
 [bridge](/docs/artifact-bridge).
 
 ## Codes de sortie

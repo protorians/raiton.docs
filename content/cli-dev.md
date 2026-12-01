@@ -19,7 +19,8 @@ bun raiton dev
 - démarre le serveur ;
 - active le HMR ;
 - observe le dossier source de façon récursive ;
-- recharge les contrôleurs, services, middlewares, hooks, sockets, MCP et jobs ;
+- recharge les contrôleurs, services, middlewares, hooks, sockets, MCP, jobs,
+  plugins, resolvers, processors et handlers CQRS ;
 - affiche les URL locale et LAN.
 
 ```text
@@ -135,7 +136,11 @@ fichier modifié. Le framework :
 4. conserve les autres instances.
 
 Les middlewares et hooks sont remplacés proprement ; les contrôleurs modifiés
-sont recompilés sans redémarrer le processus.
+sont recompilés sans redémarrer le processus. Les fichiers `*.plugin.ts` passent
+par le canal `hmr:plugin` : le conteneur est mis à jour puis les nouveaux
+plugins sont montés. Les processors de file redémarrent leur worker et les
+handlers CQRS sont réenregistrés atomiquement ; un second handler pour le même
+contrat est refusé.
 
 ## Dépannage
 
