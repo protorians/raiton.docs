@@ -10,6 +10,8 @@ since: "6.9"
 
 ```bash
 bun raiton generate <type> <name>
+# or, guided in a terminal
+bun raiton generate
 ```
 
 | Type | Generated file |
@@ -81,7 +83,7 @@ For `event`, the TypeBox contract is created in `source/events/`; for
 | Option | Role |
 |---|---|
 | `--dry-run` | Print the plan without writing |
-| `--force` | Overwrite an existing file |
+| `--force` | Overwrite an existing file without confirmation |
 | `--json` | Machine output |
 
 ```bash
@@ -93,6 +95,23 @@ bun raiton generate orm:drizzle source/database --dry-run --json
 The generator follows the configured `rootDir`: a path starting with `source/`
 is moved under the effective root. An ORM generator rejects an absolute path or
 one that leaves the project.
+
+## Interactive mode
+
+Since 6.19, `raiton generate` without a type offers the artifacts and
+`orm:<orm>` generators, then prompts for:
+
+- the artifact name;
+- or the target directory for an ORM generator (defaults to
+  `source/database`).
+
+If files already exist, the CLI asks for confirmation before overwriting them;
+`--force` writes directly and `--dry-run` prints the plan. When declined, no
+file is written.
+
+Prompts are disabled with `--json`, `--yes`, `CI=true`,
+`RAITON_NO_INTERACTIVE=1` or `RAITON_NO_TTY=1`. See
+[Interactive mode and animations](/docs/cli-interactive).
 
 ## What a generated controller contains
 

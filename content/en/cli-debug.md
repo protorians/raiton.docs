@@ -14,6 +14,7 @@ manifest. Without a running application, they use the local session journal
 
 ```bash
 bun raiton call GET /api/items/:id --param id=42 --json
+bun raiton call   # guided route and parameter selection
 bun raiton call POST /api/items --data '{"name":"Raiton"}' --json
 bun raiton call POST /api/items --data @payload.json
 bun raiton call POST /api/items --example create --dry-run
@@ -39,6 +40,10 @@ bun raiton call --replay <requestId> --force
 
 Input is validated before sending. The output contains the resolved request,
 status, body, duration and the correlation and trace identifiers.
+
+Since 6.19, `raiton call` without a method or path offers mounted routes and
+prompts for missing path parameters. A non-idempotent replay asks for
+confirmation (or `--force` in non-interactive mode).
 
 ## `requests`
 
@@ -66,6 +71,7 @@ bun raiton requests --origin bridge --json
 bun raiton explain <requestId>
 bun raiton explain --last
 bun raiton explain --last --json
+bun raiton explain   # guided selection from captured requests
 ```
 
 | Option | Role |
@@ -100,6 +106,9 @@ bun raiton verify --module users.controller
 
 Each route is called with its example (declared with `@Example()` or generated
 from the schema), then the status and output contract are validated.
+
+In a terminal, `verify` displays a route-by-route progress bar when several
+routes are verified; `--json` disables it.
 
 | Option | Role |
 |---|---|

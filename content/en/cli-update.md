@@ -92,7 +92,7 @@ bun raiton update audit --json
 | `--manager <manager>` | Force `bun`, `npm`, `pnpm`, `yarn` or `deno` |
 | `--dry-run` | Print the release and command without running them |
 | `--force` | Reinstall even when the current version is up to date |
-| `--yes` | Accept a potentially breaking update |
+| `--yes` | Accept the update without confirmation |
 | `--no-exact` | Let the manager keep its dependency range |
 | `--no-audit` | Skip the post-install audit |
 | `--cached` | Use the cached result |
@@ -123,9 +123,13 @@ An update is flagged as potentially breaking when:
 - the project is on `0.x` and the **minor** number increases;
 - or the GitHub release notes contain a *Breaking Changes* section.
 
-In an interactive terminal, the CLI asks for confirmation. In non-interactive
-mode or with `--json`, you must pass `--yes`; otherwise the command fails with
-`BREAKING_UPDATE_CONFIRMATION_REQUIRED`.
+Since 6.19, the CLI asks for confirmation for **every** update in a terminal,
+with a stronger warning and a default "no" answer when the update is breaking.
+Declining returns the `cancelled` status without installing anything.
+
+In non-interactive mode or with `--json`, a breaking update requires `--yes`;
+otherwise the command fails with `BREAKING_UPDATE_CONFIRMATION_REQUIRED`. A
+non-breaking update is applied directly.
 
 ## Compatibility audit
 
@@ -159,7 +163,7 @@ missing manager uses `PACKAGE_MANAGER_MISSING`.
 After an interactive command, the CLI may print to `stderr`:
 
 ```text
-[raiton] Update available on beta: 6.19.0-beta.1 (current 6.18.1-beta.38)
+[raiton] Update available on beta: 6.19.0-beta.39 (current 6.18.1-beta.38)
 [raiton] Run `raiton update` to install it, or `raiton update check` for details.
 ```
 
@@ -195,6 +199,7 @@ background process from restarting in a loop.
 | `RAITON_REPO` | Alternative GitHub repository |
 | `GITHUB_TOKEN` / `GH_TOKEN` | Raise the GitHub API limit |
 | `RAITON_PACKAGE_MANAGER` | Force the package manager |
+| `RAITON_NO_INTERACTIVE` | Disable the interactive confirmation |
 | `RAITON_CHANNEL` | Force the channel |
 | `RAITON_UPDATE_CHANNEL` | Channel alias |
 | `RAITON_RELEASE_CHANNEL` | Channel alias |
@@ -214,20 +219,20 @@ the reminder is then simply disabled.
   "status": "update-available",
   "channel": "beta",
   "currentVersion": "6.18.1-beta.38",
-  "targetVersion": "6.19.0-beta.1",
+  "targetVersion": "6.19.0-beta.39",
   "installedVersion": "6.18.1-beta.38",
   "updateAvailable": true,
   "breaking": false,
   "fromCache": false,
   "release": {
-    "version": "6.19.0-beta.1",
-    "tagName": "v6.19.0-beta.1",
+    "version": "6.19.0-beta.39",
+    "tagName": "v6.19.0-beta.39",
     "url": "https://github.com/protorians/raiton/releases/…",
     "prerelease": true,
     "breaking": false
   },
   "install": null,
-  "message": "Update available: 6.18.1-beta.38 -> 6.19.0-beta.1"
+  "message": "Update available: 6.18.1-beta.38 -> 6.19.0-beta.39"
 }
 ```
 

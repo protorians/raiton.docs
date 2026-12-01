@@ -35,7 +35,8 @@ bun raiton openapi export \
 | `--json` | Document on stdout |
 
 The document is built from the routes actually mounted and the
-`@Input` / `@Output` contracts.
+`@Input` / `@Output` contracts. If `--out` targets an existing file, the CLI
+asks for confirmation before overwriting it (unless `--force` is set).
 
 ## `client`
 
@@ -52,23 +53,32 @@ bun raiton client --out ./sdk --base-url http://localhost:5711/api
 | `--dry-run` | `false` | Plan |
 | `--json` | `false` | Machine output |
 
-See [Typed client](/docs/client) for the generated usage.
+See [Typed client](/docs/client) for the generated usage. An existing client
+asks for confirmation before being overwritten (unless `--force` is set).
 
 ## `contract snapshot`
 
 ```bash
 bun raiton contract snapshot --out contracts.baseline.json
+bun raiton contract snapshot   # prompts for the output file
 ```
 
-Writes the current state as a reference. Use `--force` to replace an
-existing baseline.
+Writes the current state as a reference. Since 6.19, `--out` is optional in a
+terminal: the CLI asks for the file (default `.raiton/manifest.json`) and
+confirms before replacing an existing baseline. Use `--force` to overwrite
+directly.
 
 ## `contract check`
 
 ```bash
 bun raiton contract check --baseline contracts.baseline.json
 bun raiton contract check --baseline contracts.baseline.json --json
+bun raiton contract check   # prompts for the baseline
 ```
+
+Since 6.19, `--baseline` is optional in a terminal: the CLI offers the default
+baseline. In non-interactive mode, the option is still required
+(`MISSING_OPTION`).
 
 Detects:
 

@@ -11,6 +11,8 @@ contrôleur d'exemple, scripts, test et dépendances.
 
 ```bash
 bunx raiton new my-api --template api --runtime bun --yes
+# ou, guidé dans un terminal
+bunx raiton new
 cd my-api
 bun raiton dev
 ```
@@ -28,7 +30,7 @@ Depuis un répertoire vide, utilisez `bunx raiton …` (ou `npx raiton …`).
 | `--yes` | `false` | Mode non interactif |
 | `--offline` | `false` | Ne pas accéder au réseau |
 | `--no-install` | `false` | Ne pas installer les dépendances |
-| `--force` | `false` | Écraser des fichiers existants |
+| `--force` | `false` | Écraser des fichiers existants sans confirmation |
 | `--dry-run` | `false` | Afficher le plan sans écrire |
 | `--json` | `false` | Sortie machine |
 
@@ -85,11 +87,29 @@ bun raiton new demo --dry-run --json
 1. Résout le répertoire cible et vérifie les conflits.
 2. Écrit les fichiers du template.
 3. Adapte `raiton.config.ts` et les scripts au runtime.
-4. Installe les dépendances (`bun`, `npm`, `pnpm` ou `deno` selon le runtime).
+4. Installe les dépendances avec `bun` ou `npm` selon le runtime. Avec Deno,
+   les imports sont résolus à l'exécution et aucune installation n'est lancée.
 5. Affiche les commandes suivantes.
 
 Avec `--no-install`, l'étape 4 est ignorée. Avec `--offline`, aucune requête
 réseau n'est effectuée.
+
+## Mode interactif
+
+Depuis la 6.19, `raiton new` sans nom demande successivement :
+
+1. le nom du projet (par défaut `my-app`) ;
+2. le template (`api`, `minimal` ou `mcp-agent`) ;
+3. le runtime (`bun`, `node` ou `deno`, détecté par défaut) ;
+4. si les dépendances doivent être installées avec `bun` ou `npm` (Deno
+   résout les imports à l'exécution).
+
+Si le répertoire cible contient déjà des fichiers, le CLI demande confirmation
+avant de les écraser. En cas de refus, aucun fichier n'est écrit.
+
+Les questions sont désactivées avec `--yes`, `--json`, `CI=true`,
+`RAITON_NO_INTERACTIVE=1` ou `RAITON_NO_TTY=1`. Voir
+[Mode interactif et animations](/docs/cli-interactive).
 
 ## En CI
 

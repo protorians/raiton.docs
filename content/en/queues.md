@@ -177,6 +177,7 @@ The dashboard shows per-queue counters (`waiting`, `active`, `completed`,
 
 ```bash
 bun raiton queue list --json
+bun raiton queue inspect --status failed   # guided queue selection
 bun raiton queue inspect emails --status failed --json
 bun raiton queue counts emails --json
 bun raiton queue retry emails <id> --json
@@ -187,7 +188,10 @@ bun raiton queue drain emails --yes --json
 bun raiton queue work --once --timeout 5000 --json
 ```
 
-Destructive commands (`remove`, `drain`) require `--yes`. Exit codes remain
+Since 6.19, the queue name and job id are optional in a terminal: the CLI offers
+declared queues and prompts for the job on `retry` and `remove`. Destructive
+commands (`remove`, `drain`) ask for confirmation; in non-interactive mode they
+require `--yes` and return `CONFIRMATION_REQUIRED` without it. Exit codes remain
 stable (`0` success, `1` usage, `2` prerequisite, `4` diagnostic).
 
 ## Testing

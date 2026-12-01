@@ -10,6 +10,8 @@ since: "6.9"
 
 ```bash
 bun raiton generate <type> <name>
+# ou, guidé dans un terminal
+bun raiton generate
 ```
 
 | Type | Fichier généré |
@@ -81,7 +83,7 @@ Pour `event`, le contrat TypeBox est créé dans `source/events/` ; pour
 | Option | Rôle |
 |---|---|
 | `--dry-run` | Afficher le plan sans écrire |
-| `--force` | Écraser un fichier existant |
+| `--force` | Écraser un fichier existant sans confirmation |
 | `--json` | Sortie machine |
 
 ```bash
@@ -93,6 +95,23 @@ bun raiton generate orm:drizzle source/database --dry-run --json
 Le générateur suit le `rootDir` configuré : un chemin commençant par `source/`
 est déplacé sous la racine effective. Un générateur ORM refuse un chemin absolu
 ou qui sort du projet.
+
+## Mode interactif
+
+Depuis la 6.19, `raiton generate` sans type propose la liste des artefacts et
+des générateurs `orm:<orm>`, puis demande :
+
+- le nom de l'artefact ;
+- ou le répertoire cible pour un générateur ORM (par défaut
+  `source/database`).
+
+Si des fichiers existent déjà, le CLI demande confirmation avant de les
+écraser ; `--force` écrit directement et `--dry-run` affiche le plan. En cas de
+refus, aucun fichier n'est écrit.
+
+Les questions sont désactivées avec `--json`, `--yes`, `CI=true`,
+`RAITON_NO_INTERACTIVE=1` ou `RAITON_NO_TTY=1`. Voir
+[Mode interactif et animations](/docs/cli-interactive).
 
 ## Ce que contient un contrôleur généré
 

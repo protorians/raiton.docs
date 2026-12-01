@@ -56,6 +56,9 @@ raiton events dlq retry <id>
 raiton events dlq purge --subscriber user-events --yes
 ```
 
+Since 6.19, `dlq purge` asks for confirmation in a terminal; `--yes` is still
+required in non-interactive mode.
+
 A replay republishes with a **new event id**: the consumer must remain
 idempotent if the side effect already happened.
 

@@ -179,6 +179,7 @@ défaut (`developmentOnly: true`).
 
 ```bash
 bun raiton queue list --json
+bun raiton queue inspect --status failed   # sélection guidée de la file
 bun raiton queue inspect emails --status failed --json
 bun raiton queue counts emails --json
 bun raiton queue retry emails <id> --json
@@ -189,8 +190,12 @@ bun raiton queue drain emails --yes --json
 bun raiton queue work --once --timeout 5000 --json
 ```
 
-Les commandes destructives (`remove`, `drain`) exigent `--yes`. Les codes de
-sortie restent stables (`0` succès, `1` usage, `2` prérequis, `4` diagnostic).
+Depuis la 6.19, le nom de la file et l'identifiant du job sont optionnels dans
+un terminal : le CLI propose les files déclarées et demande le job pour `retry`
+et `remove`. Les commandes destructives (`remove`, `drain`) demandent une
+confirmation ; en mode non interactif, elles exigent `--yes` et renvoient
+`CONFIRMATION_REQUIRED` sans lui. Les codes de sortie restent stables (`0`
+succès, `1` usage, `2` prérequis, `4` diagnostic).
 
 ## Tester
 

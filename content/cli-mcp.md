@@ -8,6 +8,12 @@ since: "6.9"
 
 Le CLI expose les serveurs MCP pour le développement et les agents locaux.
 
+Depuis la 6.19, les commandes `inspect`, `test`, `serve` et `conformance`
+acceptent un serveur optionnel : dans un terminal, le CLI propose les serveurs
+déclarés et sélectionne automatiquement l'unique serveur disponible. `mcp test`
+propose aussi l'outil, les arguments JSON requis et confirme les outils
+destructifs.
+
 ## `mcp list`
 
 ```bash
@@ -22,6 +28,7 @@ Liste les serveurs, leurs outils, prompts et ressources.
 ```bash
 bun raiton mcp inspect math
 bun raiton mcp inspect math --json
+bun raiton mcp inspect           # sélection guidée du serveur
 ```
 
 Affiche les schémas d'entrée/sortie, les annotations de sûreté, les scopes et
@@ -32,6 +39,7 @@ l'état d'exposition (un outil destructif est masqué par défaut).
 ```bash
 bun raiton mcp test math.add --args '{"a":2,"b":3}'
 bun raiton mcp test add --args '{"a":2,"b":3}' --scopes payments:write
+bun raiton mcp test             # sélection guidée du serveur et de l'outil
 ```
 
 | Option | Rôle |
@@ -40,7 +48,11 @@ bun raiton mcp test add --args '{"a":2,"b":3}' --scopes payments:write
 | `--scopes <scopes>` | Scopes séparés par des virgules |
 | `--json` | Sortie machine |
 
-La cible accepte `<server>.<tool>` ou `<tool>` quand le nom est unique.
+La cible accepte `<server>.<tool>` ou `<tool>` quand le nom est unique. Sans
+`--args`, si l'outil a des arguments requis, le CLI demande un objet JSON
+valide. Un outil marqué destructif (`destructiveHint`) demande confirmation
+avant l'appel ; en non interactif, aucune question n'est posée et l'appel est
+soumis à la politique d'exposition du serveur.
 
 ## `mcp serve`
 
@@ -57,6 +69,10 @@ sous-processus ou sur un port dédié :
 - `--http` — transport **Streamable HTTP** autonome, avec `--port` et
   éventuellement `--token` ;
 - sans option, le transport **stdio** est utilisé.
+
+Dans un terminal, `mcp serve` sans `--stdio` ni `--http` demande le transport.
+Le nom du serveur est optionnel et proposé s'il y en a plusieurs. `--json` est
+refusé pour cette commande longue : elle ne peut pas émettre un document unique.
 
 Le transport HTTP reste aussi disponible sur le chemin déclaré (`/mcp`) dans
 l'application. Depuis **6.13**, `mcp serve` sert les deux transports sans
@@ -75,6 +91,7 @@ serveur séparé.
 ```bash
 bun raiton mcp conformance
 bun raiton mcp conformance math --json
+bun raiton mcp conformance       # sélection guidée du serveur
 ```
 
 Exécute la même suite sur HTTP et stdio :

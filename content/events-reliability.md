@@ -56,6 +56,9 @@ raiton events dlq retry <id>
 raiton events dlq purge --subscriber user-events --yes
 ```
 
+Depuis la 6.19, `dlq purge` demande confirmation dans un terminal ; `--yes`
+reste requis en mode non interactif.
+
 Un rejeu republie avec un **nouvel identifiant d'événement** : le consommateur
 doit rester idempotent si l'effet de bord a déjà eu lieu.
 

@@ -46,6 +46,7 @@ bun raiton --version
 | [`docs agents`](/docs/cli-mcp) | Generate `llms.txt`, `AGENTS.md`, … |
 | [`update`](/docs/cli-update) | Check, install and audit an update |
 | [project commands](/docs/cli-commands) | Extend the CLI in `.raiton/cli` |
+| [interactive mode](/docs/cli-interactive) | Prompts, confirmations and animations |
 
 :::note
 The `new`, `generate`, `inspect`, `why`, `doctor`, `openapi`, `client`,
@@ -53,8 +54,9 @@ The `new`, `generate`, `inspect`, `why`, `doctor`, `openapi`, `client`,
 `call`, `requests`, `explain`, `verify` and `mcp debug` commands arrive in
 **6.11**. `events` and standalone MCP HTTP transports arrive in **6.13**. The
 `orm:<orm>` generators arrive in **6.14**, custom commands in **6.15**,
-`auth`, `graphql`, `queue` and `cqrs` in **6.17**, then `update` in **6.18**.
-In earlier versions, the CLI focuses on `dev`, `build`, `start` and `artifact`.
+`auth`, `graphql`, `queue` and `cqrs` in **6.17**, `update` in **6.18**, then
+the interactive mode and animations in **6.19**. In earlier versions, the CLI
+focuses on `dev`, `build`, `start` and `artifact`.
 :::
 
 ## Authentication, GraphQL, queues and CQRS
@@ -80,7 +82,8 @@ bun raiton cqrs graph --json
 bun raiton cqrs check --json
 ```
 
-Destructive queue commands (`remove`, `drain`) require `--yes`. See
+Destructive queue commands (`remove`, `drain`) ask for confirmation; in
+non-interactive mode they require `--yes`. See
 [Authentication](/docs/authentication), [GraphQL](/docs/graphql),
 [Job queues](/docs/queues) and [CQRS](/docs/cqrs).
 
@@ -140,10 +143,19 @@ JSON errors expose:
 }
 ```
 
-### Non-interactive mode
+### Interactive mode and automation
 
-`new` and the generators accept `--yes`, `--dry-run` and `--force`. In CI,
-always use `--yes` and check the plan with `--dry-run`.
+In a terminal, the CLI prompts for missing arguments and asks for confirmation
+before destructive actions and overwrites. Interactive mode requires `stdin`
+and `stdout` attached to a TTY.
+
+Prompts are disabled with `--json`, `--yes`, `CI=true`,
+`RAITON_NO_INTERACTIVE=1` or `RAITON_NO_TTY=1`. Spinners are disabled with
+`RAITON_NO_SPINNER=1`. In CI, use `--json` or `--yes` and check the plan with
+`--dry-run`.
+
+See [Interactive mode and animations](/docs/cli-interactive) for the list of
+guided commands, confirmations and error codes.
 
 ## Runtimes
 
@@ -208,4 +220,6 @@ DEBUG=raiton:* bun raiton dev
 - [GraphQL](/docs/graphql)
 - [Job queues](/docs/queues)
 - [CQRS](/docs/cqrs)
+- [Update Raiton](/docs/cli-update)
 - [Custom commands](/docs/cli-commands)
+- [Interactive mode and animations](/docs/cli-interactive)

@@ -92,7 +92,7 @@ bun raiton update audit --json
 | `--manager <gestionnaire>` | Force `bun`, `npm`, `pnpm`, `yarn` ou `deno` |
 | `--dry-run` | Affiche la release et la commande sans les exécuter |
 | `--force` | Réinstalle même si la version courante est à jour |
-| `--yes` | Accepte une mise à jour potentiellement cassante |
+| `--yes` | Accepte la mise à jour sans confirmation |
 | `--no-exact` | Laisse le gestionnaire conserver sa plage de dépendance |
 | `--no-audit` | Saute l'audit post-installation |
 | `--cached` | Utilise le résultat en cache |
@@ -123,9 +123,15 @@ Une mise à jour est signalée comme potentiellement cassante si :
 - le projet est en `0.x` et la **minor** augmente ;
 - ou les notes de release GitHub contiennent une section *Breaking Changes*.
 
-En terminal interactif, le CLI demande une confirmation. En mode non
-interactif ou avec `--json`, il faut passer `--yes` ; sinon la commande échoue
-avec `BREAKING_UPDATE_CONFIRMATION_REQUIRED`.
+Depuis la 6.19, le CLI demande confirmation pour **toute** mise à jour dans un
+terminal, avec un avertissement renforcé et une réponse par défaut « non »
+lorsque la mise à jour est cassante. Refuser renvoie le statut `cancelled` sans
+rien installer.
+
+En mode non interactif ou avec `--json`, une mise à jour cassante exige
+`--yes` ; sinon la commande échoue avec
+`BREAKING_UPDATE_CONFIRMATION_REQUIRED`. Une mise à jour non cassante est
+appliquée directement.
 
 ## Audit de compatibilité
 
@@ -160,7 +166,7 @@ utilisent `UPDATE_INSTALL_FAILED` ; un gestionnaire absent,
 Après une commande interactive, le CLI peut afficher sur `stderr` :
 
 ```text
-[raiton] Update available on beta: 6.19.0-beta.1 (current 6.18.1-beta.38)
+[raiton] Update available on beta: 6.19.0-beta.39 (current 6.18.1-beta.38)
 [raiton] Run `raiton update` to install it, or `raiton update check` for details.
 ```
 
@@ -196,6 +202,7 @@ processus de fond de se relancer en boucle.
 | `RAITON_REPO` | Dépôt GitHub alternatif |
 | `GITHUB_TOKEN` / `GH_TOKEN` | Relève la limite de l'API GitHub |
 | `RAITON_PACKAGE_MANAGER` | Force le gestionnaire de paquets |
+| `RAITON_NO_INTERACTIVE` | Désactive la confirmation interactive |
 | `RAITON_CHANNEL` | Force le canal |
 | `RAITON_UPDATE_CHANNEL` | Alias de canal |
 | `RAITON_RELEASE_CHANNEL` | Alias de canal |
@@ -215,20 +222,20 @@ seule : le rappel est alors simplement désactivé.
   "status": "update-available",
   "channel": "beta",
   "currentVersion": "6.18.1-beta.38",
-  "targetVersion": "6.19.0-beta.1",
+  "targetVersion": "6.19.0-beta.39",
   "installedVersion": "6.18.1-beta.38",
   "updateAvailable": true,
   "breaking": false,
   "fromCache": false,
   "release": {
-    "version": "6.19.0-beta.1",
-    "tagName": "v6.19.0-beta.1",
+    "version": "6.19.0-beta.39",
+    "tagName": "v6.19.0-beta.39",
     "url": "https://github.com/protorians/raiton/releases/…",
     "prerelease": true,
     "breaking": false
   },
   "install": null,
-  "message": "Update available: 6.18.1-beta.38 -> 6.19.0-beta.1"
+  "message": "Update available: 6.18.1-beta.38 -> 6.19.0-beta.39"
 }
 ```
 

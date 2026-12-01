@@ -212,8 +212,12 @@ bun raiton graphql schema --json
 bun raiton graphql schema --out schema.graphql --json
 bun raiton graphql operations --json
 bun raiton graphql check --baseline .raiton/manifest.json --json
+bun raiton graphql check   # prompts for the baseline in a terminal
 ```
 
+Since 6.19, `graphql check` without `--baseline` prompts for the reference file,
+and `graphql schema --out` confirms before overwriting an existing SDL.
+`graphql schema --force` writes directly without confirmation.
 `graphql check` compares the current hash with a baseline manifest or SDL and
 returns exit code `4` when the schema changed. HMR rebuilds the schema then
 swaps it atomically.

@@ -10,6 +10,11 @@ since: "6.13"
 Elles chargent le projet comme les autres commandes d'inventaire et ne
 démarrent aucun consommateur persistant.
 
+Depuis la 6.19, `events inspect` propose les contrats déclarés, `events publish`
+demande le payload s'il manque, `events check` demande la baseline et
+`events asyncapi` confirme avant d'écraser un fichier. `events dlq purge`
+demande une confirmation explicite.
+
 ```bash
 bun raiton events --help
 ```
@@ -53,11 +58,12 @@ transports sur un nom.
 }
 ```
 
-## `events inspect <event>`
+## `events inspect [event]`
 
 ```bash
 bun raiton events inspect user.created
 bun raiton events inspect user.created@1 --json
+bun raiton events inspect   # sélection guidée du contrat
 ```
 
 Décrit un contrat : schéma du payload, métadonnées, exemples, fichiers source et
@@ -82,11 +88,14 @@ bun raiton events publish user.created \
 
 bun raiton events publish user.created \
   --payload '{"userId":"u1","email":"a@b.com"}'
+
+# Sans --payload, le CLI demande un JSON validé contre le contrat
+bun raiton events publish user.created
 ```
 
 | Option | Rôle |
 |---|---|
-| `--payload <json>` | Payload validé contre le contrat (obligatoire) |
+| `--payload <json>` | Payload validé contre le contrat ; demandé s'il est omis dans un terminal |
 | `--transport <name>` | Publier sur un transport précis |
 | `--delay <ms>` | Publication différée si le transport le supporte |
 | `--dry-run` | Valider et afficher l'enveloppe sans publier |
@@ -123,17 +132,19 @@ bun raiton events dlq purge --subscriber user-events --yes
 |---|---|
 | `dlq list` | Lister les messages morts |
 | `dlq retry <id>` | Republier avec un nouvel identifiant d'événement |
-| `dlq purge` | Vider la DLQ, avec `--yes` pour confirmer |
+| `dlq purge` | Vider la DLQ, avec confirmation ou `--yes` |
 
 Un rejeu conserve l'erreur et l'historique dans l'enveloppe d'origine ; il ne
-garantit pas l'absence de doublon. Le consommateur doit être idempotent. Voir
-[Fiabilité](/docs/events-reliability).
+garantit pas l'absence de doublon. Le consommateur doit être idempotent. En mode
+non interactif, `dlq purge` exige `--yes` et renvoie `CONFIRMATION_REQUIRED`
+sans lui. Voir [Fiabilité](/docs/events-reliability).
 
 ## `events check`
 
 ```bash
 bun raiton events check --baseline raiton.manifest.json
 bun raiton events check --baseline baseline.json --json
+bun raiton events check   # demande la baseline
 ```
 
 Compare les schémas au manifeste de référence et signale les ruptures :
@@ -160,11 +171,12 @@ bun raiton events asyncapi --title "Billing events" --version 1.2.0 --json
 | `--out <file>` | Écrire le document |
 | `--title <title>` | Titre du document (`Raiton events` par défaut) |
 | `--version <version>` | Version du document (`1.0.0` par défaut) |
-| `--force` | Écraser un fichier existant |
+| `--force` | Écraser un fichier existant sans confirmation |
 | `--dry-run` | Afficher le plan sans écrire |
 | `--json` | Émettre le document sur `stdout` |
 
-Le document décrit les canaux (`name@version`), les schémas de payload et les
+Sans `--force`, un fichier existant déclenche une confirmation avant
+écrasement. Le document décrit les canaux (`name@version`), les schémas de payload et les
 opérations de publication et de consommation.
 
 ## Codes de sortie

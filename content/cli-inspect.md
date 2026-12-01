@@ -40,6 +40,10 @@ bun raiton inspect --check
 | `--check` | Valider le manifeste |
 | `--force` | Écraser la sortie |
 
+Avec `--out`, si le fichier existe déjà, le CLI demande confirmation avant de
+l'écraser (sauf avec `--force`). En non interactif, un conflit renvoie
+`FILE_CONFLICT`.
+
 Le manifeste contient les routes, le graphe d'injection, les artefacts, la
 configuration, les variables d'environnement, les serveurs MCP, les événements
 et la section `bridge`. Voir [Manifeste](/docs/manifest).
@@ -49,7 +53,12 @@ et la section `bridge`. Voir [Manifeste](/docs/manifest).
 ```bash
 bun raiton why GET /api/users/:id
 bun raiton why GET /api/users/:id --json
+bun raiton why   # sélection guidée de la route
 ```
+
+Depuis la 6.19, `raiton why` sans méthode ni chemin propose les routes montées
+et demande la méthode ou le chemin manquant. En non interactif, il renvoie
+`MISSING_ARGUMENT`.
 
 Répond à « pourquoi cette route existe-t-elle ? » :
 

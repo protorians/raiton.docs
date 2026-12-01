@@ -14,6 +14,7 @@ local `.raiton/debug-session.json`.
 
 ```bash
 bun raiton call GET /api/items/:id --param id=42 --json
+bun raiton call   # sélection guidée de la route et des paramètres
 bun raiton call POST /api/items --data '{"name":"Raiton"}' --json
 bun raiton call POST /api/items --data @payload.json
 bun raiton call POST /api/items --example create --dry-run
@@ -39,6 +40,10 @@ bun raiton call --replay <requestId> --force
 
 L'entrée est validée avant l'envoi. La sortie contient la requête résolue, le
 statut, le corps, la durée et les identifiants de corrélation et de trace.
+
+Depuis la 6.19, `raiton call` sans méthode ni chemin propose les routes montées
+et demande les paramètres de chemin manquants. Un rejeu non idempotent demande
+confirmation (ou `--force` en non interactif).
 
 ## `requests`
 
@@ -66,6 +71,7 @@ bun raiton requests --origin bridge --json
 bun raiton explain <requestId>
 bun raiton explain --last
 bun raiton explain --last --json
+bun raiton explain   # sélection guidée parmi les requêtes capturées
 ```
 
 | Option | Rôle |
@@ -100,6 +106,9 @@ bun raiton verify --module users.controller
 
 Chaque route est appelée avec son exemple (déclaré avec `@Example()` ou généré
 depuis le schéma), puis le statut et le contrat de sortie sont validés.
+
+Dans un terminal, `verify` affiche une barre de progression route par route
+lorsque plusieurs routes sont vérifiées ; `--json` la désactive.
 
 | Option | Rôle |
 |---|---|

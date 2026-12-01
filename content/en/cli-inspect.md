@@ -40,6 +40,10 @@ bun raiton inspect --check
 | `--check` | Validate the manifest |
 | `--force` | Overwrite the output |
 
+With `--out`, if the file already exists, the CLI asks for confirmation before
+overwriting it (unless `--force` is set). In non-interactive mode, a conflict
+returns `FILE_CONFLICT`.
+
 The manifest contains the routes, the injection graph, the artifacts, the
 configuration, the environment variables, the MCP servers, events and the
 `bridge` section. See [Manifest](/docs/manifest).
@@ -49,7 +53,12 @@ configuration, the environment variables, the MCP servers, events and the
 ```bash
 bun raiton why GET /api/users/:id
 bun raiton why GET /api/users/:id --json
+bun raiton why   # guided route selection
 ```
+
+Since 6.19, `raiton why` without a method or path offers mounted routes and
+prompts for the missing method or path. In non-interactive mode, it returns
+`MISSING_ARGUMENT`.
 
 Answers "why does this route exist?":
 

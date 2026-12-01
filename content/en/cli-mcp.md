@@ -8,6 +8,11 @@ since: "6.9"
 
 The CLI exposes MCP servers for development and local agents.
 
+Since 6.19, `inspect`, `test`, `serve` and `conformance` accept an optional
+server: in a terminal, the CLI offers declared servers and automatically selects
+the only available one. `mcp test` also offers the tool, required JSON arguments
+and confirms destructive tools.
+
 ## `mcp list`
 
 ```bash
@@ -22,6 +27,7 @@ Lists the servers, their tools, prompts and resources.
 ```bash
 bun raiton mcp inspect math
 bun raiton mcp inspect math --json
+bun raiton mcp inspect           # guided server selection
 ```
 
 Displays the input/output schemas, the safety annotations, the scopes and the
@@ -32,6 +38,7 @@ exposure state (a destructive tool is hidden by default).
 ```bash
 bun raiton mcp test math.add --args '{"a":2,"b":3}'
 bun raiton mcp test add --args '{"a":2,"b":3}' --scopes payments:write
+bun raiton mcp test             # guided server and tool selection
 ```
 
 | Option | Role |
@@ -41,6 +48,10 @@ bun raiton mcp test add --args '{"a":2,"b":3}' --scopes payments:write
 | `--json` | Machine output |
 
 The target accepts `<server>.<tool>` or `<tool>` when the name is unique.
+Without `--args`, if the tool has required arguments, the CLI asks for a valid
+JSON object. A tool marked destructive (`destructiveHint`) asks for confirmation
+before the call; in non-interactive mode, no question is asked and the call is
+subject to the server exposure policy.
 
 ## `mcp serve`
 
@@ -57,6 +68,10 @@ a dedicated port:
 - `--http` — standalone **Streamable HTTP** transport, with `--port` and an
   optional `--token`;
 - without an option, the **stdio** transport is used.
+
+In a terminal, `mcp serve` without `--stdio` or `--http` asks for the transport.
+The server name is optional and offered when there is more than one. `--json`
+is rejected for this long-running command: it cannot emit a single document.
 
 The HTTP transport also remains available on the declared path (`/mcp`) inside
 the application. Since **6.13**, `mcp serve` serves both transports without a
@@ -75,6 +90,7 @@ separate server.
 ```bash
 bun raiton mcp conformance
 bun raiton mcp conformance math --json
+bun raiton mcp conformance       # guided server selection
 ```
 
 Runs the same suite over HTTP and stdio:

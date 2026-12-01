@@ -9,6 +9,11 @@ since: "6.13"
 `raiton events` groups the [event runtime](/docs/events) commands. They load the
 project like other inventory commands and do not start a persistent consumer.
 
+Since 6.19, `events inspect` offers declared contracts, `events publish` prompts
+for the payload when missing, `events check` prompts for the baseline and
+`events asyncapi` confirms before overwriting a file. `events dlq purge` asks
+for explicit confirmation.
+
 ```bash
 bun raiton events --help
 ```
@@ -52,11 +57,12 @@ and transports by name.
 }
 ```
 
-## `events inspect <event>`
+## `events inspect [event]`
 
 ```bash
 bun raiton events inspect user.created
 bun raiton events inspect user.created@1 --json
+bun raiton events inspect   # guided contract selection
 ```
 
 Describes a contract: payload schema, metadata, examples, source files and
@@ -81,11 +87,14 @@ bun raiton events publish user.created \
 
 bun raiton events publish user.created \
   --payload '{"userId":"u1","email":"a@b.com"}'
+
+# Without --payload, the CLI asks for JSON validated against the contract
+bun raiton events publish user.created
 ```
 
 | Option | Role |
 |---|---|
-| `--payload <json>` | Payload validated against the contract (required) |
+| `--payload <json>` | Payload validated against the contract; prompted when omitted in a terminal |
 | `--transport <name>` | Publish on a specific transport |
 | `--delay <ms>` | Delayed publication when supported |
 | `--dry-run` | Validate and print the envelope without publishing |
@@ -122,10 +131,12 @@ bun raiton events dlq purge --subscriber user-events --yes
 |---|---|
 | `dlq list` | List dead-letter messages |
 | `dlq retry <id>` | Republish with a new event id |
-| `dlq purge` | Empty the DLQ, with `--yes` to confirm |
+| `dlq purge` | Empty the DLQ, with confirmation or `--yes` |
 
 A replay keeps the error and history on the original envelope; it does not
-guarantee the absence of duplicates. The consumer must be idempotent. See
+guarantee the absence of duplicates. The consumer must be idempotent. In
+non-interactive mode, `dlq purge` requires `--yes` and returns
+`CONFIRMATION_REQUIRED` without it. See
 [Reliability](/docs/events-reliability).
 
 ## `events check`
@@ -133,6 +144,7 @@ guarantee the absence of duplicates. The consumer must be idempotent. See
 ```bash
 bun raiton events check --baseline raiton.manifest.json
 bun raiton events check --baseline baseline.json --json
+bun raiton events check   # prompts for the baseline
 ```
 
 Compares schemas against the baseline manifest and reports:
@@ -158,10 +170,11 @@ bun raiton events asyncapi --title "Billing events" --version 1.2.0 --json
 | `--out <file>` | Write the document |
 | `--title <title>` | Document title (`Raiton events` by default) |
 | `--version <version>` | Document version (`1.0.0` by default) |
-| `--force` | Overwrite an existing file |
+| `--force` | Overwrite an existing file without confirmation |
 | `--dry-run` | Print the plan without writing |
 | `--json` | Emit the document on `stdout` |
 
+Without `--force`, an existing file triggers a confirmation before overwriting.
 The document describes channels (`name@version`), payload schemas and publish
 and consume operations.
 

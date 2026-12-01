@@ -46,6 +46,7 @@ bun raiton --version
 | [`docs agents`](/docs/cli-mcp) | Générer `llms.txt`, `AGENTS.md`, … |
 | [`update`](/docs/cli-update) | Vérifier, installer et auditer une mise à jour |
 | [commandes de projet](/docs/cli-commands) | Étendre le CLI dans `.raiton/cli` |
+| [mode interactif](/docs/cli-interactive) | Invites, confirmations et animations |
 
 :::note
 Les commandes `new`, `generate`, `inspect`, `why`, `doctor`, `openapi`, `client`,
@@ -53,9 +54,10 @@ Les commandes `new`, `generate`, `inspect`, `why`, `doctor`, `openapi`, `client`
 `call`, `requests`, `explain`, `verify` et `mcp debug` arrivent en **6.11**.
 `events` et les transports MCP HTTP autonomes arrivent en **6.13**. Les
 générateurs `orm:<orm>` arrivent en **6.14**, les commandes personnalisées en
-**6.15**, `auth`, `graphql`, `queue` et `cqrs` en **6.17**, puis `update` en
-**6.18**. Dans les versions antérieures, le CLI se concentre sur `dev`, `build`,
-`start` et `artifact`.
+**6.15**, `auth`, `graphql`, `queue` et `cqrs` en **6.17**, `update` en
+**6.18**, puis le mode interactif et les animations en **6.19**. Dans les
+versions antérieures, le CLI se concentre sur `dev`, `build`, `start` et
+`artifact`.
 :::
 
 ## Authentification, GraphQL, files et CQRS
@@ -82,7 +84,8 @@ bun raiton cqrs graph --json
 bun raiton cqrs check --json
 ```
 
-Les commandes destructives de file (`remove`, `drain`) exigent `--yes`. Voir
+Les commandes destructives de file (`remove`, `drain`) demandent une
+confirmation ; en mode non interactif, elles exigent `--yes`. Voir
 [Authentification](/docs/authentication), [GraphQL](/docs/graphql),
 [Files de jobs](/docs/queues) et [CQRS](/docs/cqrs).
 
@@ -142,10 +145,19 @@ Les erreurs JSON exposent :
 }
 ```
 
-### Mode non interactif
+### Mode interactif et automatisation
 
-`new` et les générateurs acceptent `--yes`, `--dry-run` et `--force`. En CI,
-utilisez toujours `--yes` et vérifiez le plan avec `--dry-run`.
+Dans un terminal, le CLI propose les arguments manquants et demande
+confirmation avant les actions destructives et les écrasements. Le mode
+interactif nécessite `stdin` et `stdout` attachés à un TTY.
+
+Les questions se désactivent avec `--json`, `--yes`, `CI=true`,
+`RAITON_NO_INTERACTIVE=1` ou `RAITON_NO_TTY=1`. Les spinners se désactivent
+avec `RAITON_NO_SPINNER=1`. En CI, utilisez `--json` ou `--yes` et vérifiez le
+plan avec `--dry-run`.
+
+Voir [Mode interactif et animations](/docs/cli-interactive) pour la liste des
+commandes guidées, les confirmations et les codes d'erreur.
 
 ## Runtimes
 
@@ -212,3 +224,4 @@ DEBUG=raiton:* bun raiton dev
 - [CQRS](/docs/cqrs)
 - [Mettre à jour Raiton](/docs/cli-update)
 - [Commandes personnalisées](/docs/cli-commands)
+- [Mode interactif et animations](/docs/cli-interactive)
