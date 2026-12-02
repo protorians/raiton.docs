@@ -38,7 +38,7 @@ since: "6.0"
 ```
 
 - `section` : `demarrage`, `concepts`, `fonctionnalites`, `cli`, `reference`,
-  `guides` ou `versions`.
+  `guides`, `exemples` ou `versions`.
 - `order` : position dans la section.
 - `since` : version minimale qui affiche la page. Une page `since: "6.9"` est
   masquée dans les archives 6.8 et antérieures. Une page dont `since` correspond
@@ -51,6 +51,19 @@ automatiquement la version courante et le `basePath` GitHub Pages.
 
 Les pages spécifiques à une version (notes de release) peuvent remplacer le
 contenu partagé via `content/versions/<version>/<slug>.md`.
+
+## Catalogue d'exemples
+
+La section **Exemples** reprend le dépôt
+[`protorians/raiton-examples`](https://github.com/protorians/raiton-examples) :
+une page de catalogue (`content/examples.md`) et une page par exemple
+(`content/examples-01-hello-world.md` … `content/examples-15-cqrs.md`). Les
+traductions anglaises vivent dans `content/en/`.
+
+Les pages sont épinglées sur `since: "6.19"` : elles n'apparaissent que dans la
+documentation de la version courante. Pour ajouter un exemple, créez la page
+française et anglaise, ajoutez-la au tableau du catalogue, puis vérifiez avec
+`npm run build`.
 
 ## Versions
 
