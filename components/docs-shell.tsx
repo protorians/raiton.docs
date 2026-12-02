@@ -5,6 +5,7 @@ import {
   Boxes,
   ChevronRight,
   Compass,
+  FlaskConical,
   History,
   Menu,
   Rocket,
@@ -43,6 +44,7 @@ const ICONS: Record<string, typeof Rocket> = {
   cli: Terminal,
   reference: BookMarked,
   guides: Compass,
+  exemples: FlaskConical,
   versions: History,
 };
 

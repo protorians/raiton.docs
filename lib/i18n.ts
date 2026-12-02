@@ -142,6 +142,7 @@ const fr = {
     },
     links: {
       overview: "Vue d’ensemble",
+      examples: "Exemples",
       quickstart: "Démarrage rapide",
       contracts: "Contrats",
       mcp: "MCP",
@@ -185,7 +186,7 @@ const fr = {
   },
   docs: {
     indexDescription:
-      "Documentation officielle de Raiton : démarrage, concepts, contrats, MCP, événements, authentification, GraphQL, files de jobs, CQRS, scheduler, CLI et référence API.",
+      "Documentation officielle de Raiton : démarrage, concepts, contrats, MCP, événements, authentification, GraphQL, files de jobs, CQRS, scheduler, CLI, exemples exécutables et référence API.",
     breadcrumbAria: "Fil d'Ariane",
     since: "Depuis {version}",
     readingTime: "{minutes} min de lecture",
@@ -520,6 +521,7 @@ const en: Messages = {
     },
     links: {
       overview: "Overview",
+      examples: "Examples",
       quickstart: "Quick start",
       contracts: "Contracts",
       mcp: "MCP",
@@ -563,7 +565,7 @@ const en: Messages = {
   },
   docs: {
     indexDescription:
-      "Official Raiton documentation: getting started, concepts, contracts, MCP, events, authentication, GraphQL, job queues, CQRS, scheduler, CLI and API reference.",
+      "Official Raiton documentation: getting started, concepts, contracts, MCP, events, authentication, GraphQL, job queues, CQRS, scheduler, CLI, runnable examples and API reference.",
     breadcrumbAria: "Breadcrumb",
     since: "Since {version}",
     readingTime: "{minutes} min read",

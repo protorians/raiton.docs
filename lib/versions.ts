@@ -424,6 +424,7 @@ export const SECTION_ORDER = [
   "cli",
   "reference",
   "guides",
+  "exemples",
   "versions",
 ] as const;
 
@@ -457,6 +458,10 @@ const SECTION_META: Record<Locale, Record<SectionId, SectionMeta>> = {
       title: "Guides",
       description: "Des parcours complets, du prototype à la production.",
     },
+    exemples: {
+      title: "Exemples",
+      description: "Des projets complets, exécutables et testés pour chaque fonctionnalité.",
+    },
     versions: {
       title: "Versions",
       description: "Notes de version et politique de support.",
@@ -483,6 +488,10 @@ const SECTION_META: Record<Locale, Record<SectionId, SectionMeta>> = {
     guides: {
       title: "Guides",
       description: "End-to-end journeys from prototype to production.",
+    },
+    exemples: {
+      title: "Examples",
+      description: "Complete, runnable and tested projects for every feature.",
     },
     versions: {
       title: "Versions",

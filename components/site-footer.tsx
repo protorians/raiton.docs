@@ -26,6 +26,7 @@ export function SiteFooter() {
       title: messages.footer.columns.documentation,
       links: [
         { href: "/docs", label: messages.footer.links.overview },
+        { href: `/docs/${v}/examples`, label: messages.footer.links.examples },
         {
           href: `/docs/${v}/quickstart`,
           label: messages.footer.links.quickstart,
