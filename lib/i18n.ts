@@ -272,10 +272,80 @@ const fr = {
       },
     ],
     featuresSection: {
-      eyebrow: "Pourquoi Raiton",
+      eyebrow: "02 / Surface",
       title: "Tout ce qu’une API attend. Rien de plus.",
       lede: "Raiton assemble les briques indispensables d’un backend TypeScript derrière une API cohérente, typée et documentée. Vous gardez le contrôle sur chaque couche.",
       cta: "Lire la documentation",
+      mapLabel: "Carte du framework",
+      coreLabel: "Raiton core",
+      modulesLabel: "{count} capacités",
+      glanceLabel: "En un coup d’œil",
+      flow: {
+        label: "Flux de connexion",
+        pathLabel: "Chemin de requête",
+        meta: "3 runtimes · 4 domaines",
+        branches: "Branches",
+        patchBay: "Baie de connexions · {count} surfaces",
+        stats: "{nodes} nœuds · {edges} connexions",
+        columns: {
+          ingress: "Entrée",
+          core: "Noyau",
+          execution: "Exécution",
+          output: "Sortie",
+        },
+        nodes: {
+          request: { title: "Requête", sub: "POST /users", badge: "HTTP" },
+          auth: { title: "Auth", sub: "JWT · OIDC · API key", badge: "" },
+          router: {
+            title: "Router",
+            sub: "guards · scopes · limits",
+            badge: "MATCH",
+          },
+          modules: { title: "Modules", sub: "capabilities · santé", badge: "" },
+          contract: {
+            title: "Contrat",
+            sub: "TypeBox · input / output",
+            badge: "VALID",
+          },
+          controller: {
+            title: "Contrôleur",
+            sub: "@Get · @Post · @Body",
+            badge: "",
+          },
+          service: {
+            title: "Service / DI",
+            sub: "singletons · cycles",
+            badge: "",
+          },
+          openapi: {
+            title: "OpenAPI / SDK",
+            sub: "1 source → 4 artefacts",
+            badge: "",
+          },
+          response: {
+            title: "Réponse",
+            sub: "sortie · JSON",
+            badge: "201",
+          },
+          events: {
+            title: "Événements",
+            sub: "queues · CQRS · jobs",
+            badge: "",
+          },
+        },
+      },
+      groups: {
+        runtime: "Runtime & noyau",
+        api: "API & agents",
+        async: "Asynchrone",
+        production: "Production",
+      },
+      facts: [
+        { label: "Runtimes", value: "Bun · Node · Deno" },
+        { label: "Contrats", value: "1 → 4 artefacts" },
+        { label: "Observabilité", value: "opt-in" },
+        { label: "Coût au repos", value: "0" },
+      ],
     },
     features: [
       {
@@ -383,6 +453,14 @@ const fr = {
         tag: "Écosystème",
         pills: ["capabilities", "adapters", "health"],
         wide: true,
+      },
+      {
+        key: "ports",
+        title: "Ports applicatifs",
+        description:
+          "Dépendez de contrats stables — notifier, storage, search, payments, workflow, flags — et remplacez le fournisseur sans toucher au domaine.",
+        tag: "Écosystème",
+        pills: ["PORT_TOKENS", "notifier", "storage"],
       },
       {
         key: "agents",
@@ -693,10 +771,80 @@ const en: Messages = {
       },
     ],
     featuresSection: {
-      eyebrow: "Why Raiton",
+      eyebrow: "02 / Surface",
       title: "Everything an API expects. Nothing more.",
       lede: "Raiton brings the essential building blocks of a TypeScript backend together behind one coherent, typed and documented API. You stay in control of every layer.",
       cta: "Read the documentation",
+      mapLabel: "Framework map",
+      coreLabel: "Raiton core",
+      modulesLabel: "{count} capabilities",
+      glanceLabel: "At a glance",
+      flow: {
+        label: "Connection flow",
+        pathLabel: "Request path",
+        meta: "3 runtimes · 4 domains",
+        branches: "Branches",
+        patchBay: "Connection patch bay · {count} surfaces",
+        stats: "{nodes} nodes · {edges} connections",
+        columns: {
+          ingress: "Ingress",
+          core: "Core",
+          execution: "Execution",
+          output: "Output",
+        },
+        nodes: {
+          request: { title: "Request", sub: "POST /users", badge: "HTTP" },
+          auth: { title: "Auth", sub: "JWT · OIDC · API key", badge: "" },
+          router: {
+            title: "Router",
+            sub: "guards · scopes · limits",
+            badge: "MATCH",
+          },
+          modules: { title: "Modules", sub: "capabilities · health", badge: "" },
+          contract: {
+            title: "Contract",
+            sub: "TypeBox · input / output",
+            badge: "VALID",
+          },
+          controller: {
+            title: "Controller",
+            sub: "@Get · @Post · @Body",
+            badge: "",
+          },
+          service: {
+            title: "Service / DI",
+            sub: "singletons · lifecycle",
+            badge: "",
+          },
+          openapi: {
+            title: "OpenAPI / SDK",
+            sub: "1 source → 4 artifacts",
+            badge: "",
+          },
+          response: {
+            title: "Response",
+            sub: "output · JSON",
+            badge: "201",
+          },
+          events: {
+            title: "Events",
+            sub: "queues · CQRS · jobs",
+            badge: "",
+          },
+        },
+      },
+      groups: {
+        runtime: "Runtime & core",
+        api: "API & agents",
+        async: "Async",
+        production: "Production",
+      },
+      facts: [
+        { label: "Runtimes", value: "Bun · Node · Deno" },
+        { label: "Contracts", value: "1 → 4 artifacts" },
+        { label: "Observability", value: "opt-in" },
+        { label: "Cost at rest", value: "0" },
+      ],
     },
     features: [
       {
@@ -804,6 +952,14 @@ const en: Messages = {
         tag: "Ecosystem",
         pills: ["capabilities", "adapters", "health"],
         wide: true,
+      },
+      {
+        key: "ports",
+        title: "Application ports",
+        description:
+          "Depend on stable contracts — notifier, storage, search, payments, workflow, flags — and swap the provider without touching the domain.",
+        tag: "Ecosystem",
+        pills: ["PORT_TOKENS", "notifier", "storage"],
       },
       {
         key: "agents",

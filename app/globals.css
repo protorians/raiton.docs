@@ -646,6 +646,34 @@
       radial-gradient(ellipse 50% 44% at 50% 100%, rgba(190, 30, 80, 0.06), transparent 72%);
   }
 
+  /* ------- connection workflow ------- */
+  /* Les blocs restent lisibles sans JS : l'état masqué n'est activé qu'une
+     fois le moteur scrollcraft monté (html.sc-ready). */
+  html.sc-ready [data-sc-cue] {
+    opacity: 0;
+    will-change: opacity, transform;
+    transition: none;
+  }
+
+  .workflow-edge {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.16);
+    stroke-width: 1.1;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .workflow-edge--dashed {
+    stroke: rgba(244, 202, 164, 0.28);
+    stroke-dasharray: 3 4;
+  }
+
+  .workflow-edge--live {
+    stroke: rgba(241, 90, 129, 0.5);
+    stroke-dasharray: 14 8;
+    animation: workflow-flow 2.6s linear infinite;
+  }
+
   .orb {
     border-radius: 999px;
     background: radial-gradient(circle at 34% 28%, #fff2e8, #f4caa4 34%, #f15a81 64%, #5a1226 100%);
@@ -2629,6 +2657,18 @@ html[data-splash="off"] .splash {
     opacity: 0.4;
     transform: translate3d(6px, 0, 0);
     clip-path: inset(0 0 70% 0);
+  }
+}
+
+@keyframes workflow-flow {
+  to {
+    stroke-dashoffset: -44;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflow-edge--live {
+    animation: none;
   }
 }
 

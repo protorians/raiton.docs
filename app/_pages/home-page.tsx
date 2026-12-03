@@ -2,30 +2,19 @@ import type { Metadata } from "next";
 import {
   ArrowRight,
   Boxes,
-  Bot,
   Check,
-  Database,
   Github,
-  Package,
-  Radio,
   Rocket,
-  ShieldCheck,
   Sparkles,
   Terminal,
-  Timer,
   Wand2,
-  Waypoints,
-  Webhook,
   Zap,
-  KeyRound,
-  Network,
-  Layers,
-  GitBranch,
 } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { CodeCopy } from "@/components/code-copy";
 import { CopyButton } from "@/components/copy-button";
+import { FeatureWorkflow } from "@/components/feature-workflow";
 import { HeroSignal } from "@/components/hero-signal";
 import { listDocs } from "@/lib/docs";
 import {
@@ -37,26 +26,6 @@ import {
 import { renderMarkdown } from "@/lib/markdown";
 import { BASE_PATH, SITE } from "@/lib/site";
 import { getLatestVersion, isNewInVersion } from "@/lib/versions";
-
-const FEATURE_ICONS = {
-  runtimes: Zap,
-  injection: Boxes,
-  contracts: Sparkles,
-  mcp: Radio,
-  scheduler: Timer,
-  events: Waypoints,
-  observability: ShieldCheck,
-  orm: Database,
-  authentication: KeyRound,
-  graphql: Network,
-  queues: Layers,
-  cqrs: GitBranch,
-  modules: Boxes,
-  agents: Bot,
-  hooks: Webhook,
-  vault: ShieldCheck,
-  kits: Package,
-} as const;
 
 const LIFECYCLE_ICONS = {
   create: Wand2,
@@ -177,6 +146,9 @@ export default async function main(thread: ThreadInterface) {
   );
 
   const docs = listDocs(v, locale);
+  const newSlugs = docs
+    .filter((doc) => isNewInVersion(doc.since, latest))
+    .map((doc) => doc.slug);
   const titles = docs.map((doc) => doc.title);
   const wallRows = [
     titles.filter((_, index) => index % 3 === 0),
@@ -339,69 +311,50 @@ export default async function main(thread: ThreadInterface) {
 
       {/* Pieces */}
       <section className="site-container py-16 lg:py-24">
-        <div className="max-w-2xl" data-reveal>
-          <p className="eyebrow">{home.featuresSection.eyebrow}</p>
-          <h2 className="mt-3 text-balance text-[2rem] font-bold leading-[1.05] tracking-[-0.04em] sm:text-[2.6rem]">
-            {home.featuresSection.title}
-          </h2>
-          <p className="lede mt-4 text-[14.5px]">
-            {home.featuresSection.lede}
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-6" data-reveal>
+          <div className="max-w-2xl">
+            <p className="eyebrow">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden />
+              {home.featuresSection.eyebrow}
+            </p>
+            <h2 className="mt-3 text-balance text-[2rem] font-bold leading-[1.05] tracking-[-0.04em] sm:text-[2.6rem]">
+              {home.featuresSection.title}
+            </h2>
+            <p className="lede mt-4 text-[14.5px]">
+              {home.featuresSection.lede}
+            </p>
+          </div>
+
+          <div className="flex flex-col items-start gap-3 sm:items-end">
+            <div className="flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--panel)] px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-[var(--muted)]">
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-[var(--mint)] shadow-[0_0_10px_var(--mint)]"
+                  aria-hidden
+                />
+                {interpolate(home.featuresSection.modulesLabel, {
+                  count: home.features.length,
+                })}
+              </span>
+              <span className="chip font-mono">Bun · Node · Deno</span>
+            </div>
+            <Link
+              href={localizePath(locale, `/docs/${v}`)}
+              className="btn btn-glass"
+            >
+              {home.featuresSection.cta} <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
 
-        <div className="mt-9 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {home.features.map((feature, index) => {
-            const Icon = FEATURE_ICONS[feature.key as keyof typeof FEATURE_ICONS] ?? Zap;
-            const href = localizePath(locale, `/docs/${v}/${feature.key}`);
-            const isNew = docs.some(
-              (doc) => doc.slug === feature.key && isNewInVersion(doc.since, latest),
-            );
-            return (
-              <Link
-                key={feature.title}
-                href={href}
-                className={`spotlight glass group relative flex flex-col rounded-2xl p-5 transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--accent)_28%,var(--border))] ${
-                  feature.wide ? "lg:col-span-2" : ""
-                }`}
-                data-spotlight
-                data-reveal
-                style={{ "--d": index % 3 } as CSSProperties}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--accent-soft)] text-[var(--accent-strong)]">
-                    <Icon className="h-[18px] w-[18px]" />
-                  </span>
-                  <span className="inline-flex items-center gap-2">
-                    {isNew && <span className="badge-new">{messages.docs.new}</span>}
-                    <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[var(--faint)]">
-                      {feature.tag}
-                    </span>
-                  </span>
-                </div>
-                <h3 className="mt-4 text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--fg)]">
-                  {feature.title}
-                </h3>
-                <p className="mt-1.5 flex-1 text-[12.8px] leading-relaxed text-[var(--muted)]">
-                  {feature.description}
-                </p>
-                {feature.pills && (
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {feature.pills.map((pill) => (
-                      <span
-                        key={pill}
-                        className="rounded-full border border-[var(--border)] bg-[rgba(255,255,255,.04)] px-2.5 py-1 font-mono text-[10px] text-[var(--fg-soft)]"
-                      >
-                        {pill}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                <span className="mt-4 inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--accent-strong)] opacity-70 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-                  {home.featuresSection.cta} <ArrowRight className="h-3 w-3" />
-                </span>
-              </Link>
-            );
-          })}
+        <div className="mt-9">
+          <FeatureWorkflow
+            labels={home.featuresSection}
+            features={home.features}
+            locale={locale}
+            version={v}
+            newSlugs={newSlugs}
+          />
         </div>
       </section>
 
