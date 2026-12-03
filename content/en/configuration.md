@@ -230,13 +230,29 @@ export default {
 | `cqrs.async` | object | `{ enabled: false }` | Asynchronous receipts |
 | `modules` | object | `{ enabled: true }` | Capability-based module kernel |
 | `modules.install` | `string[]` | — | Allowlist of modules |
+| `modules.modules` | object | — | Per-module configuration (`enabled`, `capabilities`, `options`) |
 | `modules.strict` | `boolean` | `false` | Fail when a required module is missing |
 | `ai` | object | `{ enabled: false }` | AI gateway and providers |
+| `ai.model` | `string` | — | Default model |
+| `ai.providers` | object | — | `type`, `apiKeyEnv`, `baseUrl`, `model`, `options` per provider |
+| `ai.defaults` | object | — | `temperature`, `maxTokens`, `timeoutMs` |
+| `ai.usage` | object | `{ enabled: true }` | Track tokens, cost and currency |
+| `ai.store` | `AiUsageStore` | — | Custom usage store (runtime) |
 | `agents` | object | `{ enabled: true }` | Agent runtime and tools |
 | `agents.maxSteps` | `number` | `8` | Maximum tool turns |
+| `agents.timeoutMs` | `number` | — | Declared time budget (not enforced automatically) |
+| `agents.defaultProvider` | `string` | — | Default provider |
+| `agents.defaultModel` | `string` | — | Default model |
+| `agents.expose` | object | `{ http: false, mcp: false }` | Exposure surfaces |
 | `vault` | object | `{ enabled: false }` | Vault and key lifecycle |
 | `vault.provider` | `string` | `local` | Key provider |
+| `vault.masterKeyEnv` | `string` | `RAITON_VAULT_MASTER_KEY` | Root key environment variable |
+| `vault.defaultKeyId` | `string` | — | Default key |
+| `vault.rotationDays` | `number` | — | Expected rotation window |
+| `vault.keyPrefix` | `string` | `vault` | Prefix for generated keys |
 | `kits` | object | `{ enabled: true }` | Domain kits and capabilities |
+| `kits.install` | `string[]` | — | Allowlist of kits |
+| `kits.kits` | object | — | `enabled` and `capabilities` per kit |
 | `https` | object | — | TLS configuration |
 | `observability` | object | `{ mode: "off" }` | Observability |
 | `validation` | object | `{ responses: "auto" }` | Output validation |
@@ -386,7 +402,9 @@ export default {
     install: ["notifications", "audit"],
     modules: {
       notifications: {
+        // Array (exact selection) or object ({ email: true, sms: false }).
         capabilities: ["email", "sms"],
+        adapter: "smtp",
         options: { from: "noreply@example.com" },
       },
       audit: true,
@@ -396,7 +414,8 @@ export default {
 ```
 
 A capability is only enabled by default when `default: true`. A required
-dependency is enabled automatically. See [Modules](/docs/modules).
+dependency is enabled automatically. The manager installs modules in the
+topological order of `requires`. See [Modules](/docs/modules).
 
 ## AI and agents
 
@@ -407,7 +426,13 @@ export default {
     provider: "openai",
     model: "gpt",
     providers: {
-      openai: { type: "openai", apiKeyEnv: "OPENAI_API_KEY" },
+      openai: {
+        type: "openai",
+        apiKeyEnv: "OPENAI_API_KEY",
+        baseUrl: "https://api.openai.com/v1",
+        model: "gpt",
+        options: { organization: "acme" },
+      },
     },
     defaults: { temperature: 0.2, maxTokens: 2_000, timeoutMs: 30_000 },
     usage: { enabled: true, currency: "USD" },
@@ -415,14 +440,17 @@ export default {
   agents: {
     enabled: true,
     maxSteps: 8,
+    timeoutMs: 60_000,
     defaultProvider: "openai",
+    defaultModel: "gpt",
     expose: { http: false, mcp: false },
   },
 }
 ```
 
 `ai` configures providers and usage; `agents` bounds runs and selects exposure
-surfaces. See [Agents and AI](/docs/agents).
+surfaces. `ai.store` accepts a runtime `AiUsageStore` (an object, not JSON). See
+[Agents and AI](/docs/agents).
 
 ## Vault
 
@@ -434,12 +462,14 @@ export default {
     masterKeyEnv: "RAITON_VAULT_MASTER_KEY",
     defaultKeyId: "app",
     rotationDays: 90,
+    keyPrefix: "vault",
   },
 }
 ```
 
-`local` is reserved for development. Register a KMS/HSM provider in production.
-See [Vault](/docs/vault).
+`local` is reserved for development; its root key must be at least 32
+characters. Register a KMS/HSM service in production. See
+[Vault](/docs/vault).
 
 ## Kits
 
@@ -449,7 +479,10 @@ export default {
     enabled: true,
     install: ["commerce"],
     kits: {
-      commerce: { capabilities: ["catalog", "checkout"] },
+      commerce: {
+        enabled: true,
+        capabilities: ["catalog", "checkout"],
+      },
     },
   },
 }

@@ -48,6 +48,45 @@ export class HealthcareKit {
 }
 ```
 
+Une classe `@Kit()` est un singleton injectable ; son `setup(context)` reçoit le
+`KitContext` et peut enregistrer des services.
+
+### Champs d'une définition
+
+| Champ | Type | Rôle |
+|---|---|---|
+| `name` | `string` | Identité unique |
+| `version` | `string` | Version du kit |
+| `description` | `string` | Description lisible |
+| `requires` | `string[]` | Modules génériques assemblés |
+| `capabilities` | `KitCapability[]` | `name`, `description`, `requires`, `default` |
+| `resources` | `KitResource[]` | Ressources du domaine |
+| `compliance` | `string[]` | Référentiels visés (`PCI-DSS`, `HIPAA`, …) |
+| `metadata` | objet | Données libres |
+| `setup(context)` | fonction | Installation du kit |
+
+Les `resources` acceptent les kinds `entity`, `repository`, `service`,
+`controller`, `event`, `workflow`, `admin`, `seed`, `migration` et `test`.
+Chaque ressource peut porter `path` et `requires`.
+
+### Contexte d'installation
+
+```ts
+interface KitContext {
+  readonly name: string
+  readonly definition: KitDefinition
+  readonly enabledCapabilities: ReadonlySet<string>
+  readonly services: {
+    get<T = unknown>(token: string): T | undefined
+    set<T = unknown>(token: string, value: T): void
+    has(token: string): boolean
+  }
+}
+```
+
+Le locator est partagé avec les modules : un kit peut consommer les
+[ports applicatifs](/docs/ports) exposés par les modules qu'il assemble.
+
 ## Scaffold
 
 ```bash
@@ -76,9 +115,44 @@ export default {
 
 | Option | Défaut | Rôle |
 |---|---|---|
-| `kits.enabled` | `true` | Installe les kits découverts |
+| `kits.enabled` | `true` | Active les kits découverts |
 | `kits.install` | — | Liste blanche de kits |
-| `kits.kits` | — | Capabilities par kit |
+| `kits.kits` | — | `enabled` et `capabilities` par kit |
+
+Une sélection de capabilities peut être un tableau ou un objet
+(`{ catalog: true, checkout: false }`). Sans sélection, seules les capabilities
+`default: true` sont actives. Une capability inconnue échoue avec `KIT_INVALID`.
+
+:::note
+Les fichiers `*.kit.ts` sont découverts, enregistrés et exposés dans le
+manifeste. Leur `setup()` n'est pas exécuté automatiquement au démarrage :
+appelez `installKit()` depuis votre bootstrap, un module ou un plugin.
+:::
+
+## Gestion programmatique
+
+```ts
+import { KitRegistry, installKit, scaffoldKit } from "raiton/framework"
+
+const kit = KitRegistry.get("commerce")!
+const state = await installKit(kit, {
+  capabilities: ["catalog", "checkout"],
+})
+const scaffold = scaffoldKit("commerce")
+```
+
+`installKit()` résout les capabilities, exécute `setup(context)` et enregistre le
+kit dans le locator sous son nom. Il renvoie un `KitState` (`registered`,
+`installed`, `failed`, `stopped`). `scaffoldKit()` est pur : il produit la liste
+des fichiers sans écrire sur disque ; `raiton kit new` se charge de l'écriture.
+`normalizeKitCapabilities()` et `resolveKitCapabilities()` sont exportés pour les
+outils et les tests.
+
+Le scaffold génère :
+
+- `source/<kit>/<kit>.kit.ts` — définition `defineKit()` ;
+- `source/<kit>/README.md` — point de départ du domaine ;
+- `source/<kit>/resources/.gitkeep` — dossier des ressources.
 
 ## Rôle dans l'écosystème
 
@@ -96,8 +170,18 @@ bun raiton kit list --json
 bun raiton kit new commerce --json
 ```
 
+## Erreurs stables
+
+| Code | Cause |
+|---|---|
+| `KIT_INVALID` | Définition ou capability invalide |
+| `KIT_DUPLICATE` | Kit déjà enregistré |
+| `KIT_NOT_FOUND` | Kit inconnu du registre |
+| `KIT_INSTALL_FAILED` | Échec de `setup(context)` |
+
 ## Voir aussi
 
+- [Ports applicatifs](/docs/ports)
 - [Modules et capabilities](/docs/modules)
 - [Configuration](/docs/configuration#kits)
 - [Manifeste et introspection](/docs/manifest)

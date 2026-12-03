@@ -156,6 +156,54 @@ commands. `COMMAND_*`, `QUERY_*` and `CQRS_*` codes come from the buses and
 pipeline. See [GraphQL](/docs/graphql), [Job queues](/docs/queues) and
 [CQRS](/docs/cqrs).
 
+## Ecosystem errors (6.20)
+
+Modules, agents, AI providers, vault and kits raise their own errors. They do
+not go through the HTTP payload: catch them in the code that calls the relevant
+API.
+
+| Code | Source | Cause |
+|---|---|---|
+| `MODULE_INVALID` | Modules | Invalid definition or capability |
+| `MODULE_DUPLICATE` | Modules | Module already registered |
+| `MODULE_NOT_FOUND` | Modules | Unknown module |
+| `MODULE_DEPENDENCY_MISSING` | Modules | Missing dependency or cycle |
+| `MODULE_CAPABILITY_MISSING` | Modules | Unknown, undeclared or disabled capability |
+| `MODULE_INSTALL_FAILED` | Modules | Adapter or `setup()` failure |
+| `MODULE_NOT_INSTALLED` | Modules | Stopping a module that is not installed |
+| `AGENT_NOT_FOUND` | Agents | Agent absent from the store |
+| `AGENT_PROVIDER_MISSING` | Agents | No provider resolved |
+| `AGENT_TOOL_NOT_FOUND` | Agents | Tool not found |
+| `AGENT_MAX_STEPS` | Agents | No final answer after `maxSteps` |
+| `AGENT_GUARDRAIL_BLOCKED` | Agents | Guardrail rejected the run or tool |
+| `AGENT_RUN_FAILED` | Agents | Invalid definition |
+| `AI_PROVIDER_NOT_FOUND` | AI | Requested provider not found |
+| `AI_PROVIDER_INVALID` | AI | Provider without a name or `chat()` |
+| `AI_REQUEST_FAILED` | AI | Provider call failure |
+| `VAULT_KEY_NOT_FOUND` | Vault | Key or version not found |
+| `VAULT_KEY_REVOKED` | Vault | Revoked key or destroyed key material |
+| `VAULT_DECRYPT_FAILED` | Vault | Invalid tag, AAD or key |
+| `VAULT_INVALID_ENVELOPE` | Vault | Missing or incompatible envelope |
+| `VAULT_DISABLED` | Vault | Vault used while disabled |
+| `KIT_INVALID` | Kits | Invalid definition or capability |
+| `KIT_DUPLICATE` | Kits | Kit already registered |
+| `KIT_NOT_FOUND` | Kits | Unknown kit |
+| `KIT_INSTALL_FAILED` | Kits | `setup(context)` failure |
+| `HOOK_TARGET_NOT_HOOKABLE` | Hooks | Target without `@Hookable` |
+| `HOOK_TARGET_NOT_MOUNTED` | Hooks | Target not mounted by the scan or bridge |
+| `HOOK_METHOD_UNKNOWN` | Hooks | Unknown target method |
+| `HOOK_METHOD_UNSUPPORTED` | Hooks | Method kind cannot be hooked |
+| `HOOK_HOOKABLE_METHOD_INVALID` | Hooks | Invalid method in `include` / `exclude` |
+| `HOOK_DUPLICATE` | Hooks | Hook declared twice |
+| `HOOK_PRIORITY_INVALID` | Hooks | Priority is not finite |
+| `HOOK_AROUND_INVALID` | Hooks | `next` missing or called more than once |
+
+These errors are raised by the `ModuleError`, `AgentError`, `AiError`,
+`VaultError` and `KitError` classes exported by `raiton/framework`. Each exposes
+`code`, a message and structured `details`.
+
+See [Hooks](/docs/hooks#cli-and-diagnostics) for detailed diagnostics.
+
 ## MCP errors
 
 The MCP transport uses JSON-RPC:

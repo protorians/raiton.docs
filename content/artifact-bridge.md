@@ -44,8 +44,11 @@ export default defineArtifactBridge({
     // Middleware applicatif
     { middleware: AuthMiddleware, name: "acme-auth" },
 
-    // Hook applicatif
+    // Hook de cycle de vie
     { hook: "onRequest", handler: auditHook, name: "acme-audit" },
+
+    // Hook d'artefact (@HookFor)
+    { artifactHook: WelcomeControllerHook },
   ],
 })
 ```
@@ -85,8 +88,14 @@ export default {
 | `"@acme/users"` | Import du module, inspection de tous les exports nommés et `default` |
 | `"./legacy/handlers.ts"` | Fichier local hors convention |
 | `{ middleware, name?, order? }` | Middleware global, après les middlewares intégrés |
-| `{ hook, handler, name? }` | Hook global (`onRequest`, `preParsing`, `preHandler`, `onSend`, `onResponse`) |
+| `{ hook, handler, name?, priority? }` | Hook de cycle de vie (`onRequest`, `preParsing`, `preHandler`, `onSend`, `onResponse`, `onError`) |
+| `{ artifactHook: Classe, name? }` | Classe `@HookFor(Target)` ; cible une méthode de contrôleur ou de service `@Hookable` |
 | `{ plugin }` | Délégation à `application.register(plugin)` ; accepte aussi une classe `@Plugin()` |
+
+Les modules, agents, kits et hooks d'artefacts exposés par un package sont
+découverts comme les autres artefacts décorés. Voir
+[Modules](/docs/modules), [Agents et IA](/docs/agents), [Kits métier](/docs/kits)
+et [Hooks](/docs/hooks).
 
 Une fonction sans métadonnée et sans descripteur est ambiguë : elle est rejetée
 avec `BRIDGE_ARTIFACT_AMBIGUOUS`.

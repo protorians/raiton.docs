@@ -10,8 +10,9 @@ Raiton is a TypeScript backend framework designed to build APIs and
 microservices without assembling a dozen libraries. It provides an HTTP server,
 a router, a dependency injection container, decorators, plugins, schema-first
 contracts, a scheduler, Bull/BullMQ queues, an MCP server, Passport
-authentication, GraphQL, CQRS, a module kernel, an AI agent runtime, a
-cryptographic vault, domain kits, hooks, an AI-assisted runtime debug and a CLI.
+authentication, GraphQL, CQRS, application ports, a module kernel, an AI agent
+runtime, a cryptographic vault, domain kits, hooks, an AI-assisted runtime debug
+and a CLI.
 
 The framework is **Bun-first**: it uses `Bun.serve` natively and takes advantage
 of direct TypeScript execution, HMR and artifacts. The same applications run on
@@ -61,7 +62,7 @@ you with [`raiton new`](/docs/cli-new); see the [quickstart](/docs/quickstart).
 | AI | MCP HTTP and stdio server, AI providers, agents, tools and guardrails |
 | Events | Typed contracts, DI subscribers, memory, Redis and RabbitMQ transports |
 | Persistence | Generated Prisma, Drizzle, TypeORM, Kysely and Sequelize kits |
-| Ecosystem | Capability-based modules, domain kits, adapters and aggregated health |
+| Ecosystem | Application ports, capability-based modules, domain kits, adapters and aggregated health |
 | Cryptography | Vault with versioned keys, rotation, signing and crypto-shredding |
 | Extensibility | Lifecycle hooks and observational artifact hooks |
 | Asynchronous | Cron scheduler, in-memory, Redis and RabbitMQ queues |

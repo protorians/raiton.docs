@@ -286,8 +286,7 @@ Default types: `service`, `provider`, `type`, `interface`, `repository`,
 
 ```ts
 import { ModuleManager } from "raiton/core"
-import { AgentRuntime } from "raiton/framework"
-import { VaultRuntime } from "raiton/framework"
+import { AgentRuntime, PORT_TOKENS, VaultRuntime } from "raiton/framework"
 ```
 
 | Class | Role |
@@ -296,11 +295,13 @@ import { VaultRuntime } from "raiton/framework"
 | `AgentRegistry` / `AgentRuntime` | Register agents and run them with tools, memory and guardrails |
 | `VaultRuntime` / `Vault` | Envelope encryption, rotation, signing and crypto-shredding |
 | `KitRegistry` | Register and resolve domain kits |
+| `PORT_TOKENS` | Application port tokens (`notifier`, `storage`, `search`, …) |
 | `HookStore` / artifact registry | Lifecycle hooks and Before/Around/After/OnError chains |
 
 The hook registry is compiled at startup by `ControllerBuilder` and exposed in
 the manifest. See [Modules](/docs/modules), [Agents and AI](/docs/agents),
-[Vault](/docs/vault), [Kits](/docs/kits) and [Hooks](/docs/hooks).
+[Vault](/docs/vault), [Kits](/docs/kits), [Ports](/docs/ports) and
+[Hooks](/docs/hooks).
 
 ## Runtime
 

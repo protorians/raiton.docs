@@ -10,7 +10,8 @@ since: "6.0"
 
 **3 décembre 2026** · `v6.20.0-beta.41` · [Comparer sur GitHub](https://github.com/protorians/raiton/compare/v6.19.1-beta.40...v6.20.0-beta.41)
 
-La version 6.20 ouvre l'écosystème Raiton. Un noyau de modules à capabilities
+La version 6.20 ouvre l'écosystème Raiton. Des ports applicatifs fixent les
+contrats entre applications et modules, un noyau de modules à capabilities
 structure les intégrations, un runtime d'agents IA expose fournisseurs, outils,
 mémoire et guardrails, un vault gère le cycle de vie des clés, des kits métier
 assemblent les verticales, et de nouveaux hooks observent les méthodes
@@ -26,6 +27,7 @@ d'artefacts. Le manifeste et le CLI publient ces surfaces.
 - Installation après le montage des artefacts, `teardown()` et fermeture de
   l'adaptateur à l'arrêt.
 - Commande `raiton module list|inspect`.
+- Harnais `createModuleHarness()` pour installer un module isolé hors serveur.
 
 ### Agents et IA
 
@@ -36,6 +38,8 @@ d'artefacts. Le manifeste et le CLI publient ces surfaces.
   `after-response`), traces expurgées et suivi d'usage.
 - Configuration `agents.maxSteps`, `defaultProvider` et surfaces `expose`.
 - Commande `raiton agent list|inspect`.
+- Harnais `createAgentHarness()` et `ScriptedAiProvider` pour des runs
+  déterministes.
 
 ### Vault
 
@@ -44,6 +48,8 @@ d'artefacts. Le manifeste et le CLI publient ces surfaces.
 - Rotation, révocation et crypto-shredding (`rotate`, `shred`).
 - Provider `local` pour le développement ; provider KMS/HSM enregistrable.
 - Commandes `raiton vault doctor|keys`.
+- Contrats `VaultService` et `VaultKeyProvider`, signature HMAC et harnais
+  `createVaultHarness()`.
 
 ### Kits métier
 
@@ -51,6 +57,8 @@ d'artefacts. Le manifeste et le CLI publient ces surfaces.
 - Ressources, capabilities, dépendances et référentiels de conformité.
 - Scaffold `raiton kit new <nom>` avec `--dry-run`, `--force` et `--json`.
 - Configuration `kits.install` et `kits.kits`.
+- Installation explicite avec `installKit()` : un kit découvert n'exécute pas
+  `setup()` automatiquement.
 
 ### Hooks
 
@@ -62,19 +70,36 @@ d'artefacts. Le manifeste et le CLI publient ces surfaces.
 - Bridge `{ artifactHook }`, découverte des `*.hook.ts` et HMR atomique.
 - Commandes `raiton hooks list|check`.
 
+### Ports applicatifs
+
+- `PORT_TOKENS` et dix contrats stables : `NotifierPort`, `StoragePort`,
+  `SearchPort`, `PaymentsPort`, `WorkflowPort`, `WebhooksPort`, `FlagsPort`,
+  `TranslatorPort`, `AnalyticsPort` et `IntegrationsPort`.
+- Les modules enregistrent leurs ports dans le locator de services ; le code
+  applicatif dépend du contrat, jamais du fournisseur.
+- Les types `PortToken`, `NotificationMessage`, `StoredObject`, `SearchHit`,
+  `PaymentIntent`, `WorkflowRun`, `WebhookDelivery`, `FlagContext` et
+  `IntegrationConnector` sont exportés par `raiton/types`.
+
 ### Manifeste et CLI
 
 - Nouvelles sections `hooks`, `modules`, `agents` et `kits`, expurgées.
 - Nouvelles commandes `module`, `agent`, `vault`, `kit` et `hooks`, avec
   `--json` et codes de sortie stables.
 - Les agents, modules et kits sont exposés aux clients IA via le manifeste.
+- Codes d'erreur stables `MODULE_*`, `AGENT_*`, `AI_*`, `VAULT_*`, `KIT_*` et
+  `HOOK_*`.
 
 ### Migration depuis 6.19
 
 Aucun changement cassant. `ai.enabled` et `vault.enabled` restent à `false` ;
 les modules, kits et hooks de cycle de vie existants continuent de fonctionner.
-Voir [Modules](/docs/modules), [Agents et IA](/docs/agents),
-[Vault](/docs/vault), [Kits métier](/docs/kits) et [Hooks](/docs/hooks).
+Six surfaces opt-in sont disponibles : ports, modules, agents/IA, vault, kits et
+hooks d'artefacts. Les kits découverts restent enregistrés sans exécuter
+`setup()` : appelez `installKit()` au démarrage.
+Voir [Ports](/docs/ports), [Modules](/docs/modules),
+[Agents et IA](/docs/agents), [Vault](/docs/vault),
+[Kits métier](/docs/kits) et [Hooks](/docs/hooks).
 
 ## 6.19.0-beta.39
 
@@ -649,6 +674,7 @@ bun raiton client --out ./sdk
 
 | Version | Point clé |
 |---|---|
+| 6.20 | Ports applicatifs, modules, agents, vault, kits et hooks |
 | 6.19 | CLI interactif, confirmations et animations |
 | 6.18 | Mise à jour intégrée, canaux de release et audit de compatibilité |
 | 6.17 | Authentification Passport, GraphQL, files BullMQ et CQRS |

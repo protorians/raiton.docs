@@ -1,22 +1,24 @@
 ---
 title: "Constantes"
-description: "Référence des constantes Raiton : clés METADATA_KEYS pour reflect-metadata, symboles stables et identifiants de microservices."
+description: "Référence des constantes Raiton : clés METADATA_KEYS pour reflect-metadata, jetons PORT_TOKENS, symboles stables et identifiants de microservices."
 section: reference
 order: 59
 since: "6.0"
 ---
 
-Le dossier `source/framework/constants/` expose les constantes système du
-framework via `raiton/framework`.
+Les constantes système du framework sont exposées via `raiton/framework`.
+`PORT_TOKENS` vient de `source/types/ports.ts` ; les autres de
+`source/framework/constants/`.
 
 ```ts
-import { METADATA_KEYS, MICROSERVICE_NAME } from "raiton/framework"
+import { METADATA_KEYS, MICROSERVICE_NAME, PORT_TOKENS } from "raiton/framework"
 ```
 
 | Constante | Rôle |
 |---|---|
 | [`METADATA_KEYS`](#metadatakeys) | Clés des métadonnées `reflect-metadata` utilisées par les décorateurs |
 | [`MICROSERVICE_NAME`](#microservicename) | Identifiants réservés aux microservices |
+| [`PORT_TOKENS`](#port_tokens) | Jetons des ports applicatifs |
 
 Ces constantes servent surtout à l'outillage avancé : inspection d'artifacts,
 génération de documentation, packages compilés séparément ou intégrations qui
@@ -79,7 +81,19 @@ la lecture des métadonnées entre packages.
 | `MCP_ELEMENTS` | `raiton:mcp:elements` | Éléments MCP (usage avancé) |
 | `MCP_ARGUMENTS` | `raiton:mcp:arguments` | Arguments des outils `@McpTool` |
 | `PLUGIN` | `raiton:plugin:meta` | `@Plugin` |
+| `MODULE` | `raiton:module:meta` | `@Module` et le noyau de modules |
+| `AGENT` | `raiton:agent:meta` | `@Agent` |
+| `AGENT_TOOLS` | `raiton:agent:tools` | Outils `@AgentTool` |
+| `AGENT_GUARDRAILS` | `raiton:agent:guardrails` | Guardrails `@AgentGuardrail` |
+| `KIT` | `raiton:kit:meta` | `@Kit` |
+| `ENCRYPTED` | `raiton:vault:encrypted` | Champs `@Encrypted` |
+| `HOOKABLE` | `raiton:hookable:meta` | `@Hookable` |
+| `HOOK_FOR` | `raiton:artifact-hook:meta` | `@HookFor` |
+| `ARTIFACT_HOOKS` | `raiton:artifact-hook:methods` | Méthodes de phase `@Before`, `@After`, `@Around`, `@OnError` |
 | `SCHEDULER` | `raiton:scheduler:meta` | `@Scheduler`, `@Cron`, `@Every`, `@Timeout`, `@Task` |
+| `EVENT_CONTRACT` | `raiton:event:contract` | `@EventContract` |
+| `EVENT_SUBSCRIBER` | `raiton:event:subscriber` | `@EventSubscriber` |
+| `EVENT_HANDLERS` | `raiton:event:handlers` | Méthodes `@OnEvent` |
 | `CONTRACT_INPUT` | `raiton:contract:input` | `@Input`, `@Output` et `@Example` (contrats de route) |
 | `CONTRACT_OUTPUT` | `raiton:contract:output` | Clé réservée à la sortie de contrat |
 | `PUBLIC_EXPORT` | `raiton:docs:public-export` | Marqueur de découvrabilité documentaire |
@@ -169,6 +183,29 @@ console.log(MICROSERVICE_NAME.INDEX) // "Current:Microservice"
 Dans la version actuelle, `MICROSERVICE_NAME` n'est pas consommée par le cœur du
 framework. Elle est conservée comme point d'extension stable pour les artifacts et
 les outils qui doivent nommer un index de microservice.
+
+## `PORT_TOKENS`
+
+`PORT_TOKENS` regroupe les jetons des [ports applicatifs](/docs/ports). C'est un
+objet gelé de chaînes stables, exporté par `raiton/framework` et `raiton/types` :
+
+```ts
+import { PORT_TOKENS } from "raiton/framework"
+
+PORT_TOKENS.notifier   // "raiton:port:notifier"
+PORT_TOKENS.storage    // "raiton:port:storage"
+PORT_TOKENS.search     // "raiton:port:search"
+PORT_TOKENS.payments   // "raiton:port:payments"
+PORT_TOKENS.workflow   // "raiton:port:workflow"
+PORT_TOKENS.webhooks   // "raiton:port:webhooks"
+PORT_TOKENS.flags      // "raiton:port:flags"
+PORT_TOKENS.translator // "raiton:port:translator"
+PORT_TOKENS.analytics  // "raiton:port:analytics"
+PORT_TOKENS.integrations // "raiton:port:integrations"
+```
+
+`PortToken` est l'union de ces valeurs. Les modules utilisent ces jetons dans le
+locator de services ; voir [Ports applicatifs](/docs/ports) pour les contrats.
 
 ## Bonnes pratiques
 

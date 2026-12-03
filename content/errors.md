@@ -157,6 +157,54 @@ des workers et des commandes de file. Les codes `COMMAND_*`, `QUERY_*` et
 `CQRS_*` proviennent des bus et du pipeline. Voir [GraphQL](/docs/graphql),
 [Files de jobs](/docs/queues) et [CQRS](/docs/cqrs).
 
+## Erreurs de l'écosystème (6.20)
+
+Les modules, agents, fournisseurs IA, vault et kits lèvent leurs propres erreurs.
+Elles ne passent pas par le payload HTTP : interceptez-les dans le code qui
+appelle l'API concernée.
+
+| Code | Source | Cause |
+|---|---|---|
+| `MODULE_INVALID` | Modules | Définition ou capability invalide |
+| `MODULE_DUPLICATE` | Modules | Module déjà enregistré |
+| `MODULE_NOT_FOUND` | Modules | Module inconnu |
+| `MODULE_DEPENDENCY_MISSING` | Modules | Dépendance manquante ou cycle |
+| `MODULE_CAPABILITY_MISSING` | Modules | Capability inconnue, non déclarée ou désactivée |
+| `MODULE_INSTALL_FAILED` | Modules | Échec de l'adaptateur ou de `setup()` |
+| `MODULE_NOT_INSTALLED` | Modules | Arrêt d'un module non installé |
+| `AGENT_NOT_FOUND` | Agents | Agent inconnu du store |
+| `AGENT_PROVIDER_MISSING` | Agents | Aucun fournisseur résolu |
+| `AGENT_TOOL_NOT_FOUND` | Agents | Outil introuvable |
+| `AGENT_MAX_STEPS` | Agents | Aucune réponse finale après `maxSteps` |
+| `AGENT_GUARDRAIL_BLOCKED` | Agents | Guardrail refusant le run ou l'outil |
+| `AGENT_RUN_FAILED` | Agents | Définition invalide |
+| `AI_PROVIDER_NOT_FOUND` | IA | Fournisseur demandé introuvable |
+| `AI_PROVIDER_INVALID` | IA | Fournisseur sans nom ou sans `chat()` |
+| `AI_REQUEST_FAILED` | IA | Échec d'un appel fournisseur |
+| `VAULT_KEY_NOT_FOUND` | Vault | Clé ou version introuvable |
+| `VAULT_KEY_REVOKED` | Vault | Clé révoquée ou matière détruite |
+| `VAULT_DECRYPT_FAILED` | Vault | Tag, AAD ou clé invalide |
+| `VAULT_INVALID_ENVELOPE` | Vault | Enveloppe absente ou incompatible |
+| `VAULT_DISABLED` | Vault | Vault utilisé alors qu'il est désactivé |
+| `KIT_INVALID` | Kits | Définition ou capability invalide |
+| `KIT_DUPLICATE` | Kits | Kit déjà enregistré |
+| `KIT_NOT_FOUND` | Kits | Kit inconnu |
+| `KIT_INSTALL_FAILED` | Kits | Échec de `setup(context)` |
+| `HOOK_TARGET_NOT_HOOKABLE` | Hooks | Cible sans `@Hookable` |
+| `HOOK_TARGET_NOT_MOUNTED` | Hooks | Cible non montée par le scan ou le bridge |
+| `HOOK_METHOD_UNKNOWN` | Hooks | Méthode cible inconnue |
+| `HOOK_METHOD_UNSUPPORTED` | Hooks | Type de méthode non hookable |
+| `HOOK_HOOKABLE_METHOD_INVALID` | Hooks | Méthode invalide dans `include` / `exclude` |
+| `HOOK_DUPLICATE` | Hooks | Hook déclaré deux fois |
+| `HOOK_PRIORITY_INVALID` | Hooks | Priorité non finie |
+| `HOOK_AROUND_INVALID` | Hooks | `next` absent ou appelé plusieurs fois |
+
+Ces erreurs sont levées par les classes `ModuleError`, `AgentError`, `AiError`,
+`VaultError` et `KitError` exportées par `raiton/framework`. Chacune expose
+`code`, un message et des `details` structurés.
+
+Voir [Hooks](/docs/hooks#cli-et-diagnostic) pour les diagnostics détaillés.
+
 ## Erreurs MCP
 
 Le transport MCP utilise JSON-RPC :

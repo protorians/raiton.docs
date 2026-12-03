@@ -10,9 +10,9 @@ Raiton est un framework backend TypeScript conçu pour construire des API et des
 microservices sans assembler une dizaine de bibliothèques. Il fournit un serveur
 HTTP, un routeur, un conteneur d'injection de dépendances, des décorateurs, des
 plugins, des contrats schema-first, un scheduler, des files Bull/BullMQ, un
-serveur MCP, l'authentification Passport, GraphQL, CQRS, un noyau de modules,
-un runtime d'agents IA, un vault cryptographique, des kits métier, des hooks,
-un debug runtime assisté par IA et une CLI.
+serveur MCP, l'authentification Passport, GraphQL, CQRS, des ports applicatifs,
+un noyau de modules, un runtime d'agents IA, un vault cryptographique, des kits
+métier, des hooks, un debug runtime assisté par IA et une CLI.
 
 Le framework est **Bun-first** : il utilise `Bun.serve` nativement et tire parti
 de l'exécution TypeScript directe, du HMR et des artifacts. Les mêmes
@@ -62,7 +62,7 @@ avec [`raiton new`](/docs/cli-new) ; voir le [démarrage rapide](/docs/quickstar
 | IA | Serveur MCP HTTP et stdio, fournisseurs IA, agents, outils et guardrails |
 | Événements | Contrats typés, abonnés DI, transports mémoire, Redis et RabbitMQ |
 | Persistance | Kits générés Prisma, Drizzle, TypeORM, Kysely et Sequelize |
-| Écosystème | Modules à capabilities, kits métier, adaptateurs et santé agrégée |
+| Écosystème | Ports applicatifs, modules à capabilities, kits métier, adaptateurs et santé agrégée |
 | Cryptographie | Vault à clés versionnées, rotation, signature et crypto-shredding |
 | Extensibilité | Hooks de cycle de vie et hooks d'artefacts observationnels |
 | Asynchrone | Scheduler cron, files mémoire, Redis et RabbitMQ |

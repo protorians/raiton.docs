@@ -77,18 +77,21 @@ canal. Une pré-release n'est jamais proposée à un projet stable. Voir
 
 ### 6.19 → 6.20
 
-Aucun changement cassant. Cinq surfaces opt-in sont ajoutées :
+Aucun changement cassant. Six surfaces opt-in sont ajoutées :
 
-1. [Modules](/docs/modules) : `modules.enabled` est actif par défaut ; un
+1. [Ports applicatifs](/docs/ports) : `PORT_TOKENS` et les contrats
+   `NotifierPort`, `StoragePort`, `SearchPort`, etc. Dépendance de types
+   uniquement ; les modules fournissent les implémentations.
+2. [Modules](/docs/modules) : `modules.enabled` est actif par défaut ; un
    module n'est installé que s'il est découvert ou listé dans `modules.install`.
    Utilisez `modules.strict` pour échouer sur une dépendance manquante.
-2. [Agents et IA](/docs/agents) : `ai.enabled` reste à `false` par défaut.
+3. [Agents et IA](/docs/agents) : `ai.enabled` reste à `false` par défaut.
    Déclarez vos fournisseurs, puis vos agents et outils.
-3. [Vault](/docs/vault) : `vault.enabled` est à `false` par défaut. Fournissez
-   `RAITON_VAULT_MASTER_KEY` ou enregistrez un provider KMS en production.
-4. [Kits métier](/docs/kits) : `kits.enabled` est actif par défaut ; les kits
+4. [Vault](/docs/vault) : `vault.enabled` est à `false` par défaut. Fournissez
+   `RAITON_VAULT_MASTER_KEY` ou enregistrez un service KMS en production.
+5. [Kits métier](/docs/kits) : `kits.enabled` est actif par défaut ; les kits
    doivent être découverts ou listés dans `kits.install`.
-5. [Hooks](/docs/hooks) : les hooks de cycle de vie existants restent
+6. [Hooks](/docs/hooks) : les hooks de cycle de vie existants restent
    compatibles. Ajoutez `@Hookable`, `@HookFor` et les décorateurs de phase pour
    observer une méthode ; ils ne remplacent jamais arguments ni résultat.
 

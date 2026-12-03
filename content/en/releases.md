@@ -10,8 +10,9 @@ since: "6.0"
 
 **December 3, 2026** · `v6.20.0-beta.41` · [Compare on GitHub](https://github.com/protorians/raiton/compare/v6.19.1-beta.40...v6.20.0-beta.41)
 
-Version 6.20 opens up the Raiton ecosystem. A capability-based module kernel
-structures integrations, an AI agent runtime exposes providers, tools, memory and
+Version 6.20 opens up the Raiton ecosystem. Application ports define the contracts
+between applications and modules, a capability-based module kernel structures
+integrations, an AI agent runtime exposes providers, tools, memory and
 guardrails, a vault manages key lifecycle, domain kits assemble verticals, and
 new hooks observe artifact methods. The manifest and CLI publish these surfaces.
 
@@ -24,6 +25,7 @@ new hooks observe artifact methods. The manifest and CLI publish these surfaces.
 - Installation after artifacts are mounted, `teardown()` and adapter close on
   shutdown.
 - `raiton module list|inspect` command.
+- `createModuleHarness()` to install an isolated module outside a server.
 
 ### Agents and AI
 
@@ -34,6 +36,7 @@ new hooks observe artifact methods. The manifest and CLI publish these surfaces.
   `after-response`), redacted traces and usage tracking.
 - `agents.maxSteps`, `defaultProvider` and `expose` surfaces configuration.
 - `raiton agent list|inspect` command.
+- `createAgentHarness()` and `ScriptedAiProvider` for deterministic runs.
 
 ### Vault
 
@@ -42,6 +45,8 @@ new hooks observe artifact methods. The manifest and CLI publish these surfaces.
 - Rotation, revocation and crypto-shredding (`rotate`, `shred`).
 - `local` provider for development; registerable KMS/HSM provider.
 - `raiton vault doctor|keys` commands.
+- `VaultService` and `VaultKeyProvider` contracts, HMAC signing and the
+  `createVaultHarness()` harness.
 
 ### Domain kits
 
@@ -49,6 +54,8 @@ new hooks observe artifact methods. The manifest and CLI publish these surfaces.
 - Resources, capabilities, dependencies and compliance frameworks.
 - `raiton kit new <name>` scaffold with `--dry-run`, `--force` and `--json`.
 - `kits.install` and `kits.kits` configuration.
+- Explicit installation with `installKit()`: a discovered kit does not run
+  `setup()` automatically.
 
 ### Hooks
 
@@ -60,19 +67,35 @@ new hooks observe artifact methods. The manifest and CLI publish these surfaces.
 - `{ artifactHook }` bridge entry, `*.hook.ts` discovery and atomic HMR.
 - `raiton hooks list|check` commands.
 
+### Application ports
+
+- `PORT_TOKENS` and ten stable contracts: `NotifierPort`, `StoragePort`,
+  `SearchPort`, `PaymentsPort`, `WorkflowPort`, `WebhooksPort`, `FlagsPort`,
+  `TranslatorPort`, `AnalyticsPort` and `IntegrationsPort`.
+- Modules register their ports in the service locator; application code depends
+  on the contract, never on the provider.
+- `PortToken`, `NotificationMessage`, `StoredObject`, `SearchHit`,
+  `PaymentIntent`, `WorkflowRun`, `WebhookDelivery`, `FlagContext` and
+  `IntegrationConnector` types are exported by `raiton/types`.
+
 ### Manifest and CLI
 
 - New redacted `hooks`, `modules`, `agents` and `kits` sections.
 - New `module`, `agent`, `vault`, `kit` and `hooks` commands, with `--json` and
   stable exit codes.
 - Agents, modules and kits are exposed to AI clients through the manifest.
+- Stable error codes `MODULE_*`, `AGENT_*`, `AI_*`, `VAULT_*`, `KIT_*` and
+  `HOOK_*`.
 
 ### Migration from 6.19
 
 No breaking changes. `ai.enabled` and `vault.enabled` remain `false`; existing
-modules, kits and lifecycle hooks keep working. See [Modules](/docs/modules),
-[Agents and AI](/docs/agents), [Vault](/docs/vault), [Domain kits](/docs/kits)
-and [Hooks](/docs/hooks).
+modules, kits and lifecycle hooks keep working. Six opt-in surfaces are
+available: ports, modules, agents/AI, vault, domain kits and artifact hooks.
+Discovered kits stay registered without running `setup()`: call `installKit()`
+at startup. See [Ports](/docs/ports), [Modules](/docs/modules),
+[Agents and AI](/docs/agents), [Vault](/docs/vault),
+[Domain kits](/docs/kits) and [Hooks](/docs/hooks).
 
 ## 6.19.0-beta.39
 
@@ -641,6 +664,7 @@ bun raiton client --out ./sdk
 
 | Version | Key point |
 |---|---|
+| 6.20 | Application ports, modules, agents, vault, kits and hooks |
 | 6.19 | Interactive CLI, confirmations and animations |
 | 6.18 | Built-in updates, release channels and compatibility audit |
 | 6.17 | Passport authentication, GraphQL, BullMQ queues and CQRS |

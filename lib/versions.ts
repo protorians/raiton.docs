@@ -49,10 +49,11 @@ const VERSION_COPY: Record<Locale, Record<string, VersionCopy>> = {
   fr: {
     "6.20": {
       released: "3 décembre 2026",
-      headline: "Modules, agents, vault, kits et hooks",
+      headline: "Ports, modules, agents, vault, kits et hooks",
       summary:
-        "Raiton 6.20 ouvre l'écosystème : un noyau de modules à capabilities, un runtime d'agents IA avec outils, mémoire et guardrails, un vault à chiffrement d'enveloppe, des kits métier avec conformité, et des hooks de cycle de vie comme d'artefacts. Le manifeste et le CLI exposent ces nouvelles surfaces.",
+        "Raiton 6.20 ouvre l'écosystème : des ports applicatifs stables, un noyau de modules à capabilities, un runtime d'agents IA avec outils, mémoire et guardrails, un vault à chiffrement d'enveloppe, des kits métier avec conformité, et des hooks de cycle de vie comme d'artefacts. Le manifeste et le CLI exposent ces nouvelles surfaces.",
       highlights: [
+        "Ports applicatifs : notifier, storage, search, payments, workflow, flags…",
         "Modules : capabilities, adaptateurs, dépendances et santé agrégée",
         "Agents IA : fournisseurs, outils, mémoire, guardrails et usage",
         "Vault : clés versionnées, rotation, signature et crypto-shredding",
@@ -243,10 +244,11 @@ const VERSION_COPY: Record<Locale, Record<string, VersionCopy>> = {
   en: {
     "6.20": {
       released: "December 3, 2026",
-      headline: "Modules, agents, vault, kits and hooks",
+      headline: "Ports, modules, agents, vault, kits and hooks",
       summary:
-        "Raiton 6.20 opens up the ecosystem: a capability-based module kernel, an AI agent runtime with tools, memory and guardrails, an envelope-encryption vault, domain kits with compliance, and both lifecycle and artifact hooks. The manifest and CLI expose these new surfaces.",
+        "Raiton 6.20 opens up the ecosystem: stable application ports, a capability-based module kernel, an AI agent runtime with tools, memory and guardrails, an envelope-encryption vault, domain kits with compliance, and both lifecycle and artifact hooks. The manifest and CLI expose these new surfaces.",
       highlights: [
+        "Application ports: notifier, storage, search, payments, workflow, flags…",
         "Modules: capabilities, adapters, dependencies and aggregated health",
         "AI agents: providers, tools, memory, guardrails and usage",
         "Vault: versioned keys, rotation, signing and crypto-shredding",

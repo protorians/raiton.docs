@@ -290,6 +290,9 @@ Artifact hooks are strictly observational. See [Hooks](/docs/hooks).
 |---|---|---|
 | `@Module(options)` | Class | Declares a capability-based module (`setup`, `teardown`, `health`) |
 
+`@Module` accepts `name`, `version`, `description`, `requires`,
+`optionalRequires`, `provides`, `capabilities`, `defaultConfig` and `adapterName`.
+The class can implement `setup`, `teardown`, `createAdapter` and `health`.
 `*.module.ts` files are discovered by the scan. See [Modules](/docs/modules).
 
 ## Agents
@@ -300,15 +303,21 @@ Artifact hooks are strictly observational. See [Hooks](/docs/hooks).
 | `@AgentTool(options)` | Method | Exposes a method as a tool |
 | `@AgentGuardrail(options)` | Method | Registers a guardrail |
 
-`*.agent.ts` files are discovered by the scan. See [Agents and AI](/docs/agents).
+`@Agent` accepts `name`, `description`, `instructions`, `model`, `provider`,
+`maxSteps` and `metadata`. `@AgentTool` accepts `name`, `description`,
+`inputSchema`, `outputSchema`, `scopes` and `destructive`. `@AgentGuardrail`
+accepts `name`. `*.agent.ts` files are discovered by the scan. See
+[Agents and AI](/docs/agents).
 
 ## Vault
 
 | Decorator | Target | Role |
 |---|---|---|
-| `@Encrypted(options?)` | Property | Encrypts the field with the vault |
+| `@Encrypted(options?)` | Property | Marks the field as vault-encrypted |
 
-Use `encryptEntity` / `decryptEntity` for entities. See [Vault](/docs/vault).
+`@Encrypted` accepts `keyId` and `aad`. Use `encryptEntity` /
+`decryptEntity` to apply encryption; the decorator alone does not change the
+value in memory. See [Vault](/docs/vault).
 
 ## Kits
 
@@ -316,7 +325,9 @@ Use `encryptEntity` / `decryptEntity` for entities. See [Vault](/docs/vault).
 |---|---|---|
 | `@Kit(options)` | Class | Declares a domain kit |
 
-`*.kit.ts` files are discovered by the scan. See [Domain kits](/docs/kits).
+`@Kit` accepts `name`, `version`, `description`, `requires`, `capabilities`,
+`resources`, `compliance` and `metadata`. `*.kit.ts` files are discovered by the
+scan. See [Domain kits](/docs/kits).
 
 ## Scheduler
 

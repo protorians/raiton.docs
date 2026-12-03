@@ -44,8 +44,11 @@ export default defineArtifactBridge({
     // Application middleware
     { middleware: AuthMiddleware, name: "acme-auth" },
 
-    // Application hook
+    // Lifecycle hook
     { hook: "onRequest", handler: auditHook, name: "acme-audit" },
+
+    // Artifact hook (@HookFor)
+    { artifactHook: WelcomeControllerHook },
   ],
 })
 ```
@@ -85,8 +88,14 @@ export default {
 | `"@acme/users"` | Imports the module, inspects every named and `default` export |
 | `"./legacy/handlers.ts"` | Local file outside the convention |
 | `{ middleware, name?, order? }` | Global middleware, after built-in middleware |
-| `{ hook, handler, name? }` | Global hook (`onRequest`, `preParsing`, `preHandler`, `onSend`, `onResponse`) |
+| `{ hook, handler, name?, priority? }` | Lifecycle hook (`onRequest`, `preParsing`, `preHandler`, `onSend`, `onResponse`, `onError`) |
+| `{ artifactHook: Class, name? }` | `@HookFor(Target)` class; targets a `@Hookable` controller or service method |
 | `{ plugin }` | Delegates to `application.register(plugin)`; also accepts a `@Plugin()` class |
+
+Modules, agents, kits and artifact hooks exposed by a package are discovered like
+other decorated artifacts. See [Modules](/docs/modules),
+[Agents and AI](/docs/agents), [Domain kits](/docs/kits) and
+[Hooks](/docs/hooks).
 
 A function without metadata and without a descriptor is ambiguous: it is
 rejected with `BRIDGE_ARTIFACT_AMBIGUOUS`.

@@ -52,6 +52,10 @@ Order is ascending by priority (default `0`), then stable by registration
 order. Controller and artifact hooks do not run on a cache hit or after an
 authentication, validation, 404 or 405 rejection.
 
+Once the route is resolved, `ctx.state.route` contains `method`, `path`,
+`version` and `pattern` (the mounted pattern). `preHandler` runs just before the
+handler, after authentication and contract validation.
+
 ## Artifact hooks
 
 ### Declare a hookable controller
@@ -120,6 +124,37 @@ export class WelcomeControllerHook {
 
 `@HookFor` registers the class as an injectable singleton: it can inject
 services without creating a startup cycle.
+
+### Options
+
+`@Hookable()` accepts:
+
+| Option | Default | Role |
+|---|---|---|
+| `include` | all | Eligible methods |
+| `exclude` | — | Excluded methods |
+| `priority` | `0` | Default priority for the class hooks |
+| `inherited` | `false` | Also hook inherited methods |
+| `exceptionPolicy` | `propagate` | Default policy (`propagate` or `ignore`) |
+| `methods` | — | Per-method `priority` and `exceptionPolicy` |
+
+`@HookFor(Target, options)` accepts `priority` and `exceptionPolicy`. Each phase
+decorator (`@Before`, `@After`, `@Around`, `@OnError`) accepts `priority` and
+`exceptionPolicy`, which override the hook class and then the target.
+
+### Context
+
+`ArtifactHookContext<Target, Method>` exposes read-only members:
+
+| Member | Role |
+|---|---|
+| `target` / `instance` | Target class and current instance |
+| `method` | Name of the hooked method |
+| `phase` | `before`, `after`, `around` or `error` |
+| `args` | Validated and converted arguments |
+| `result` / `error` | Observed result or error |
+| `request` | `ContextInterface` when an HTTP request is active |
+| `signal` | The surrounding task's `AbortSignal` |
 
 ### Hook a service
 
@@ -208,9 +243,9 @@ bun raiton hooks list --json
 bun raiton hooks check --json
 ```
 
-Stable codes: `HOOK_TARGET_NOT_HOOKABLE`, `HOOK_METHOD_UNKNOWN`,
-`HOOK_METHOD_UNSUPPORTED`, `HOOK_DUPLICATE`, `HOOK_PRIORITY_INVALID`,
-`HOOK_AROUND_INVALID`.
+Stable codes: `HOOK_TARGET_NOT_HOOKABLE`, `HOOK_TARGET_NOT_MOUNTED`,
+`HOOK_METHOD_UNKNOWN`, `HOOK_METHOD_UNSUPPORTED`, `HOOK_HOOKABLE_METHOD_INVALID`,
+`HOOK_DUPLICATE`, `HOOK_PRIORITY_INVALID`, `HOOK_AROUND_INVALID`.
 
 The manifest exposes `hooks.lifecycle`, `hooks.artifacts`, `hooks.diagnostics`
 and runtime capabilities (`AsyncLocalStorage`). No raw argument or result is

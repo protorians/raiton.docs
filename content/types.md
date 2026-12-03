@@ -72,6 +72,7 @@ entre deux fichiers, exposer une fonction réutilisable ou éviter `any`.
 | Typer un hook d'artefact | `ArtifactHookContext`, `HookableOptions` |
 | Typer un kit métier | `KitDefinition`, `KitResource` |
 | Typer une enveloppe chiffrée | `VaultEnvelope`, `VaultService` |
+| Typer un port applicatif | `NotifierPort`, `StoragePort`, `PortToken`, … |
 | Modéliser une réponse HTTP | `HttpResponseInterface` |
 
 Les types sont regroupés par domaine :
@@ -82,8 +83,9 @@ Les types sont regroupés par domaine :
   événements ;
 - [API et sécurité](/docs/types-api) : authentification, GraphQL, CQRS, MCP,
   CSRF, artefacts et réponses ;
-- modules, agents, vault et kits : `ModuleDefinition`, `AgentDefinition`,
-  `VaultEnvelope`, `KitDefinition`, importables depuis `raiton/types` ou leur
+- modules, agents, IA, vault, kits, hooks et ports : `ModuleDefinition`,
+  `AiProvider`, `AgentDefinition`, `VaultEnvelope`, `KitDefinition`,
+  `ArtifactHookContext`, `PORT_TOKENS`, importables depuis `raiton/types` ou leur
   sous-module (`raiton/types/module`, `raiton/types/agent`, …).
 
 ## Bootstrap : `ThreadInterface`
@@ -380,6 +382,11 @@ interface ConfigurableInterface {
   bull?: QueuesConfigInterface
   cqrs?: CqrsConfigInterface
   debug?: DebugConfigInterface
+  modules?: ModulesConfigInterface
+  ai?: AiConfigInterface
+  agents?: AgentsConfigInterface
+  vault?: VaultConfigInterface
+  kits?: KitsConfigInterface
   docs?: { dir?: string; lang?: "fr" | "en" }
 }
 ```
@@ -388,11 +395,33 @@ Chaque bloc possède son interface : `ObservabilityConfigInterface`,
 `ValidationConfigInterface`, `ShutdownConfigInterface`, `DevPageConfigInterface`,
 `McpConfigInterface`, `DebugConfigInterface`, `OrmConfigInterface`,
 `ArtifactsConfigInterface`, `EventsConfigInterface`, `AuthConfigInterface`,
-`GraphQLConfigInterface`, `QueuesConfigInterface` et `CqrsConfigInterface`.
+`GraphQLConfigInterface`, `QueuesConfigInterface`, `CqrsConfigInterface`,
+`ModulesConfigInterface`, `AiConfigInterface`, `AgentsConfigInterface`,
+`VaultConfigInterface` et `KitsConfigInterface`.
 
 `OrmType` est l'union `"prisma" | "drizzle" | "typeorm" | "kysely" |
 "sequelize"`. Voir [Configuration](/docs/configuration) pour la validation et
 [ORM](/docs/orm) pour `getOrm()`.
+
+## Modules, agents, IA, vault, kits et ports
+
+Les surfaces de l'écosystème ont leurs propres types, tous exportés par
+`raiton/types` :
+
+| Domaine | Types |
+|---|---|
+| Modules | `ModuleStatus`, `ModuleCapabilityDefinition`, `ModuleHealth`, `ModuleAdapter`, `ModuleConfig`, `ModuleServiceLocator`, `ModuleContext`, `ModuleAdapterFactory`, `ModuleDefinition`, `ModuleState`, `ModuleInstallResult`, `ModuleManagerOptions` |
+| IA | `AiRole`, `AiMessage`, `AiToolCall`, `AiToolDefinition`, `AiToolContext`, `AiUsage`, `AiModelInfo`, `AiChatRequest`, `AiChatResponse`, `AiEmbeddingRequest`, `AiEmbeddingResponse`, `AiStreamChunk`, `AiProvider`, `AiProviderContext`, `AiProviderRegistration`, `AiUsageRecord`, `AiUsageStore` |
+| Agents | `AgentMemory`, `AgentGuardrailContext`, `AgentGuardrailResult`, `AgentGuardrail`, `AgentDefinition`, `AgentRunOptions`, `AgentStep`, `AgentRunResult`, `AgentTraceEvent`, `AgentRuntimeOptions`, `AgentToolRegistryLike`, `AgentStore`, `AgentToolContext` |
+| Vault | `VaultKeyStatus`, `VaultKeyRecord`, `VaultKeyMaterial`, `VaultKeyProvider`, `VaultEnvelope`, `VaultEncryptOptions`, `VaultSignOptions`, `VaultConfig`, `VaultHealth`, `VaultService`, `EncryptedFieldOptions` |
+| Kits | `KitResourceKind`, `KitResource`, `KitCapability`, `KitDefinition`, `KitContext`, `KitScaffoldFile`, `KitScaffold`, `KitState` |
+| Hooks | `LifecycleHookName`, `ArtifactHookPhase`, `ArtifactHookDecoratorName`, `ExceptionPolicy`, `ArtifactHookPhaseOptions`, `ArtifactHookMethodOptions`, `HookableOptions`, `HookForOptions`, `HookableMetadata`, `ArtifactHookMethodMetadata`, `HookForMetadata`, `ArtifactHookContext`, `ArtifactHookHandler`, `ArtifactHookDefinition`, `HookDiagnosticSeverity`, `HookDiagnostic`, `LifecycleHookManifestEntry`, `ArtifactHookManifestEntry`, `HooksManifest`, `LifecycleHookOptions`, `LifecycleHookRegistration`, `ArtifactHookCapabilities` |
+| Ports | `PortToken`, `NotifierPort`, `NotificationMessage`, `NotificationReceipt`, `StoragePort`, `StoredObject`, `SearchPort`, `SearchDocument`, `SearchHit`, `PaymentsPort`, `PaymentIntent`, `WorkflowPort`, `WorkflowRun`, `WebhooksPort`, `WebhookDelivery`, `FlagsPort`, `FlagContext`, `TranslatorPort`, `AnalyticsPort`, `IntegrationsPort`, `IntegrationConnector` |
+
+Les types de configuration correspondants (`ModulesConfigInterface`,
+`AiConfigInterface`, `AiProviderConfigInterface`, `AgentsConfigInterface`,
+`VaultConfigInterface`, `KitsConfigInterface`) sont décrits dans
+[Configuration](/docs/configuration).
 
 ## Builder et utilitaires
 

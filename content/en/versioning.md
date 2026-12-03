@@ -77,18 +77,21 @@ that channel. A pre-release is never offered to a stable project. See
 
 ### 6.19 → 6.20
 
-No breaking changes. Five opt-in surfaces are added:
+No breaking changes. Six opt-in surfaces are added:
 
-1. [Modules](/docs/modules): `modules.enabled` is on by default; a module is
+1. [Application ports](/docs/ports): `PORT_TOKENS` and the `NotifierPort`,
+   `StoragePort`, `SearchPort`, etc. contracts. Types only; modules provide the
+   implementations.
+2. [Modules](/docs/modules): `modules.enabled` is on by default; a module is
    only installed when discovered or listed in `modules.install`. Use
    `modules.strict` to fail on a missing dependency.
-2. [Agents and AI](/docs/agents): `ai.enabled` stays `false` by default. Declare
+3. [Agents and AI](/docs/agents): `ai.enabled` stays `false` by default. Declare
    your providers, then your agents and tools.
-3. [Vault](/docs/vault): `vault.enabled` is `false` by default. Provide
-   `RAITON_VAULT_MASTER_KEY` or register a KMS provider in production.
-4. [Domain kits](/docs/kits): `kits.enabled` is on by default; kits must be
+4. [Vault](/docs/vault): `vault.enabled` is `false` by default. Provide
+   `RAITON_VAULT_MASTER_KEY` or register a KMS service in production.
+5. [Domain kits](/docs/kits): `kits.enabled` is on by default; kits must be
    discovered or listed in `kits.install`.
-5. [Hooks](/docs/hooks): existing lifecycle hooks remain compatible. Add
+6. [Hooks](/docs/hooks): existing lifecycle hooks remain compatible. Add
    `@Hookable`, `@HookFor` and the phase decorators to observe a method; they
    never replace arguments or results.
 

@@ -291,7 +291,10 @@ Les hooks d'artefacts sont strictement observationnels. Voir [Hooks](/docs/hooks
 |---|---|---|
 | `@Module(options)` | Classe | Déclare un module à capabilities (`setup`, `teardown`, `health`) |
 
-Les fichiers `*.module.ts` sont découverts par le scan. Voir
+`@Module` accepte `name`, `version`, `description`, `requires`,
+`optionalRequires`, `provides`, `capabilities`, `defaultConfig` et `adapterName`.
+La classe peut implémenter `setup`, `teardown`, `createAdapter` et `health`. Les
+fichiers `*.module.ts` sont découverts par le scan. Voir
 [Modules](/docs/modules).
 
 ## Agents
@@ -302,17 +305,21 @@ Les fichiers `*.module.ts` sont découverts par le scan. Voir
 | `@AgentTool(options)` | Méthode | Expose une méthode comme outil |
 | `@AgentGuardrail(options)` | Méthode | Enregistre un guardrail |
 
-Les fichiers `*.agent.ts` sont découverts par le scan. Voir
+`@Agent` accepte `name`, `description`, `instructions`, `model`, `provider`,
+`maxSteps` et `metadata`. `@AgentTool` accepte `name`, `description`,
+`inputSchema`, `outputSchema`, `scopes` et `destructive`. `@AgentGuardrail`
+accepte `name`. Les fichiers `*.agent.ts` sont découverts par le scan. Voir
 [Agents et IA](/docs/agents).
 
 ## Vault
 
 | Décorateur | Cible | Rôle |
 |---|---|---|
-| `@Encrypted(options?)` | Propriété | Chiffre le champ avec le vault |
+| `@Encrypted(options?)` | Propriété | Marque le champ comme chiffré par le vault |
 
-Utilisez `encryptEntity` / `decryptEntity` pour les entités. Voir
-[Vault](/docs/vault).
+`@Encrypted` accepte `keyId` et `aad`. Utilisez `encryptEntity` /
+`decryptEntity` pour appliquer le chiffrement ; le décorateur seul ne modifie
+pas la valeur en mémoire. Voir [Vault](/docs/vault).
 
 ## Kits
 
@@ -320,7 +327,9 @@ Utilisez `encryptEntity` / `decryptEntity` pour les entités. Voir
 |---|---|---|
 | `@Kit(options)` | Classe | Déclare un kit métier |
 
-Les fichiers `*.kit.ts` sont découverts par le scan. Voir [Kits métier](/docs/kits).
+`@Kit` accepte `name`, `version`, `description`, `requires`, `capabilities`,
+`resources`, `compliance` et `metadata`. Les fichiers `*.kit.ts` sont découverts
+par le scan. Voir [Kits métier](/docs/kits).
 
 ## Scheduler
 
