@@ -1,6 +1,6 @@
 ---
 title: "Configuration"
-description: "Reference for raiton.config.ts: loading, validation, global options, ORM, observability, debug, events, authentication, GraphQL, BullMQ queues, CQRS, artifacts, validation, shutdown, MCP and the development page."
+description: "Reference for raiton.config.ts: loading, validation, global options, ORM, observability, debug, events, authentication, GraphQL, BullMQ queues, CQRS, modules, AI, vault, kits, artifacts, validation, shutdown, MCP and the development page."
 section: reference
 order: 52
 since: "6.0"
@@ -228,6 +228,15 @@ export default {
 | `cqrs` | object | `{ enabled: false }` | Command and query buses |
 | `cqrs.idempotency` | object | `{ enabled: false }` | Command idempotency store |
 | `cqrs.async` | object | `{ enabled: false }` | Asynchronous receipts |
+| `modules` | object | `{ enabled: true }` | Capability-based module kernel |
+| `modules.install` | `string[]` | — | Allowlist of modules |
+| `modules.strict` | `boolean` | `false` | Fail when a required module is missing |
+| `ai` | object | `{ enabled: false }` | AI gateway and providers |
+| `agents` | object | `{ enabled: true }` | Agent runtime and tools |
+| `agents.maxSteps` | `number` | `8` | Maximum tool turns |
+| `vault` | object | `{ enabled: false }` | Vault and key lifecycle |
+| `vault.provider` | `string` | `local` | Key provider |
+| `kits` | object | `{ enabled: true }` | Domain kits and capabilities |
 | `https` | object | — | TLS configuration |
 | `observability` | object | `{ mode: "off" }` | Observability |
 | `validation` | object | `{ responses: "auto" }` | Output validation |
@@ -366,6 +375,87 @@ export default {
 ```
 
 See [CQRS](/docs/cqrs).
+
+## Modules
+
+```ts
+export default {
+  modules: {
+    enabled: true,
+    strict: false,
+    install: ["notifications", "audit"],
+    modules: {
+      notifications: {
+        capabilities: ["email", "sms"],
+        options: { from: "noreply@example.com" },
+      },
+      audit: true,
+    },
+  },
+}
+```
+
+A capability is only enabled by default when `default: true`. A required
+dependency is enabled automatically. See [Modules](/docs/modules).
+
+## AI and agents
+
+```ts
+export default {
+  ai: {
+    enabled: true,
+    provider: "openai",
+    model: "gpt",
+    providers: {
+      openai: { type: "openai", apiKeyEnv: "OPENAI_API_KEY" },
+    },
+    defaults: { temperature: 0.2, maxTokens: 2_000, timeoutMs: 30_000 },
+    usage: { enabled: true, currency: "USD" },
+  },
+  agents: {
+    enabled: true,
+    maxSteps: 8,
+    defaultProvider: "openai",
+    expose: { http: false, mcp: false },
+  },
+}
+```
+
+`ai` configures providers and usage; `agents` bounds runs and selects exposure
+surfaces. See [Agents and AI](/docs/agents).
+
+## Vault
+
+```ts
+export default {
+  vault: {
+    enabled: true,
+    provider: "local",
+    masterKeyEnv: "RAITON_VAULT_MASTER_KEY",
+    defaultKeyId: "app",
+    rotationDays: 90,
+  },
+}
+```
+
+`local` is reserved for development. Register a KMS/HSM provider in production.
+See [Vault](/docs/vault).
+
+## Kits
+
+```ts
+export default {
+  kits: {
+    enabled: true,
+    install: ["commerce"],
+    kits: {
+      commerce: { capabilities: ["catalog", "checkout"] },
+    },
+  },
+}
+```
+
+See [Domain kits](/docs/kits).
 
 ## Validation
 

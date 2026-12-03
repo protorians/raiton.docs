@@ -375,6 +375,48 @@ const fr = {
         tag: "Architecture",
         pills: ["commands", "queries", "outbox"],
       },
+      {
+        key: "modules",
+        title: "Modules à capabilities",
+        description:
+          "Déclarez des modules activables avec capabilities, adaptateurs, dépendances et santé agrégée. Les fichiers *.module.ts sont découverts automatiquement.",
+        tag: "Écosystème",
+        pills: ["capabilities", "adapters", "health"],
+        wide: true,
+      },
+      {
+        key: "agents",
+        title: "Agents et IA",
+        description:
+          "Fournisseurs IA, agents décorés ou programmatiques, outils, mémoire et guardrails. Les agents sont exposés dans le manifeste.",
+        tag: "IA",
+        pills: ["providers", "tools", "guardrails"],
+        wide: true,
+      },
+      {
+        key: "hooks",
+        title: "Hooks observables",
+        description:
+          "Hooks de cycle de vie et hooks d'artefacts strictement observationnels sur vos contrôleurs et services, avec priorités et diagnostic CLI.",
+        tag: "Architecture",
+        pills: ["@Hookable", "@HookFor", "onResponse"],
+      },
+      {
+        key: "vault",
+        title: "Vault cryptographique",
+        description:
+          "Clés nommées et versionnées, chiffrement d'enveloppe, rotation, signature et crypto-shredding pour l'effacement.",
+        tag: "Sécurité",
+        pills: ["envelope", "rotation", "shred"],
+      },
+      {
+        key: "kits",
+        title: "Kits métier",
+        description:
+          "Assemblez des modules génériques en verticales métier : ressources, conformité et scaffold raiton kit new.",
+        tag: "Écosystème",
+        pills: ["defineKit", "compliance", "scaffold"],
+      },
     ],
     codeSection: {
       title: "Déclaratif, typé, sans surprise.",
@@ -753,6 +795,48 @@ const en: Messages = {
           "Commands and queries with a single handler, a middleware pipeline, idempotency, transactions and async receipts.",
         tag: "Architecture",
         pills: ["commands", "queries", "outbox"],
+      },
+      {
+        key: "modules",
+        title: "Capability-based modules",
+        description:
+          "Declare toggleable modules with capabilities, adapters, dependencies and aggregated health. *.module.ts files are discovered automatically.",
+        tag: "Ecosystem",
+        pills: ["capabilities", "adapters", "health"],
+        wide: true,
+      },
+      {
+        key: "agents",
+        title: "Agents and AI",
+        description:
+          "AI providers, decorated or programmatic agents, tools, memory and guardrails. Agents are exposed in the manifest.",
+        tag: "AI",
+        pills: ["providers", "tools", "guardrails"],
+        wide: true,
+      },
+      {
+        key: "hooks",
+        title: "Observable hooks",
+        description:
+          "Lifecycle hooks and strictly observational artifact hooks on your controllers and services, with priorities and CLI diagnostics.",
+        tag: "Architecture",
+        pills: ["@Hookable", "@HookFor", "onResponse"],
+      },
+      {
+        key: "vault",
+        title: "Cryptographic vault",
+        description:
+          "Named and versioned keys, envelope encryption, rotation, signing and crypto-shredding for erasure.",
+        tag: "Security",
+        pills: ["envelope", "rotation", "shred"],
+      },
+      {
+        key: "kits",
+        title: "Domain kits",
+        description:
+          "Assemble generic modules into business verticals: resources, compliance and the raiton kit new scaffold.",
+        tag: "Ecosystem",
+        pills: ["defineKit", "compliance", "scaffold"],
       },
     ],
     codeSection: {

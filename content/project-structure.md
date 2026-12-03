@@ -98,6 +98,10 @@ principaux :
 | `*.command-handler.ts`, `*.query-handler.ts`, `*.cqrs-handler.ts` | Handler CQRS | Via DI |
 | `*.auth-strategy.ts` | Stratégie d'authentification Passport | Via DI |
 | `*.plugin.ts` | Plugin décoré `@Plugin()` | Oui |
+| `*.module.ts` | Module à capabilities (`defineModule` ou `@Module`) | Oui |
+| `*.agent.ts` | Agent IA (`defineAgent` ou `@Agent`) | Oui |
+| `*.kit.ts` | Kit métier (`defineKit` ou `@Kit`) | Oui |
+| `*.hook.ts` | Hook d'artefact `@HookFor()` | Oui |
 | `*.service.ts` | Service injectable | Via DI |
 | `*.repository.ts` | Dépôt | Via DI |
 | `*.use-case.ts` | Cas d'usage métier | Via DI |

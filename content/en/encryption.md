@@ -120,6 +120,8 @@ export class AuthService {
   `checkPassword()`.
 - Never log the password or the full hash.
 - Increase Argon2 costs over time, not the other way around.
+- To encrypt reversible data, use the [Vault](/docs/vault): `Encryption`
+  hashes, the vault encrypts and manages keys.
 
 ## Dependencies
 
@@ -128,6 +130,7 @@ algorithms use `node:crypto` and require nothing more.
 
 ## See also
 
+- [Vault and envelope encryption](/docs/vault)
 - [Security](/docs/security)
 - [Environment variables](/docs/environment)
 - [Injection](/docs/injection)

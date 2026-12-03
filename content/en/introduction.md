@@ -10,14 +10,15 @@ Raiton is a TypeScript backend framework designed to build APIs and
 microservices without assembling a dozen libraries. It provides an HTTP server,
 a router, a dependency injection container, decorators, plugins, schema-first
 contracts, a scheduler, Bull/BullMQ queues, an MCP server, Passport
-authentication, GraphQL, CQRS, an AI-assisted runtime debug and a CLI.
+authentication, GraphQL, CQRS, a module kernel, an AI agent runtime, a
+cryptographic vault, domain kits, hooks, an AI-assisted runtime debug and a CLI.
 
 The framework is **Bun-first**: it uses `Bun.serve` natively and takes advantage
 of direct TypeScript execution, HMR and artifacts. The same applications run on
 **Node.js** and **Deno** through dedicated adapters.
 
 :::note
-Raiton is currently published as a **beta** (`6.19.0-beta.39`). The public API is
+Raiton is currently published as a **beta** (`6.20.0-beta.41`). The public API is
 stable, but details may still change between minor versions. Check the
 [versioning policy](/docs/versioning) before going to production.
 :::
@@ -57,12 +58,15 @@ you with [`raiton new`](/docs/cli-new); see the [quickstart](/docs/quickstart).
 | Architecture | `@Injectable`, `@Inject`, scopes and lifecycle |
 | Contracts | `raiton/contracts`, `@Input`, `@Output`, stable validation |
 | Documentation | OpenAPI, Redoc interface, generated TypeScript client |
-| AI | MCP HTTP and stdio server, tools, prompts, resources |
+| AI | MCP HTTP and stdio server, AI providers, agents, tools and guardrails |
 | Events | Typed contracts, DI subscribers, memory, Redis and RabbitMQ transports |
 | Persistence | Generated Prisma, Drizzle, TypeORM, Kysely and Sequelize kits |
+| Ecosystem | Capability-based modules, domain kits, adapters and aggregated health |
+| Cryptography | Vault with versioned keys, rotation, signing and crypto-shredding |
+| Extensibility | Lifecycle hooks and observational artifact hooks |
 | Asynchronous | Cron scheduler, in-memory, Redis and RabbitMQ queues |
 | Production | HTTP security, HTTPS, health checks, metrics, traces |
-| Tooling | `new`, `generate`, `events`, `inspect`, `doctor`, `update`, project commands |
+| Tooling | `new`, `generate`, `module`, `agent`, `vault`, `kit`, `hooks`, `inspect`, `doctor`, `update` |
 
 ## How a request travels through Raiton
 

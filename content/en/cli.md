@@ -29,6 +29,11 @@ bun raiton --version
 | [`why`](/docs/cli-inspect) | Explain a route |
 | [`doctor`](/docs/cli-inspect) | Diagnose the project |
 | [`artifact`](/docs/cli-inspect) | List artifacts |
+| [`module`](/docs/modules#cli) | List and inspect modules |
+| [`agent`](/docs/agents#cli) | List and inspect AI agents |
+| [`vault`](/docs/vault#cli) | Diagnose the vault and its keys |
+| [`kit`](/docs/kits#cli) | List kits and generate a scaffold |
+| [`hooks`](/docs/hooks#cli-and-diagnostics) | List and check hooks |
 | [`call`](/docs/cli-debug) | Invoke a route with validation |
 | [`requests`](/docs/cli-debug) | List journaled requests |
 | [`explain`](/docs/cli-debug) | Explain a failure |
@@ -55,8 +60,9 @@ The `new`, `generate`, `inspect`, `why`, `doctor`, `openapi`, `client`,
 **6.11**. `events` and standalone MCP HTTP transports arrive in **6.13**. The
 `orm:<orm>` generators arrive in **6.14**, custom commands in **6.15**,
 `auth`, `graphql`, `queue` and `cqrs` in **6.17**, `update` in **6.18**, then
-the interactive mode and animations in **6.19**. In earlier versions, the CLI
-focuses on `dev`, `build`, `start` and `artifact`.
+the interactive mode and animations in **6.19**. The `module`, `agent`,
+`vault`, `kit` and `hooks` commands arrive in **6.20**. In earlier versions,
+the CLI focuses on `dev`, `build`, `start` and `artifact`.
 :::
 
 ## Authentication, GraphQL, queues and CQRS

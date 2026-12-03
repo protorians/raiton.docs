@@ -13,7 +13,9 @@ indirectly, but they remain accessible for advanced cases.
 `CacheManager` appeared in 6.7, `SchedulerManager` in 6.8, `EventBus` and
 `EventBusManager` in 6.13. `AuthManager`, `GraphQLRegistry`,
 `GraphQLExecutor`, `QueueManager` and the CQRS buses arrive in 6.17. Managers
-share the same `configure()` API where applicable.
+share the same `configure()` API where applicable. `ModuleManager`,
+`AgentRuntime`, `VaultRuntime`, `KitRegistry` and the artifact hook registry
+arrive in 6.20.
 :::
 
 ## Application
@@ -277,7 +279,28 @@ Default types: `service`, `provider`, `type`, `interface`, `repository`,
 `database`, `util`, `source`, `controller`, `socket`, `middleware`, `hook`,
 `plugin`, `event`, `listener`, `validator`, `strategy`, `resolver`, `processor`,
 `command-handler`, `query-handler`, `cqrs-handler`, `auth-strategy`, `use-case`,
-`dto`, `entity`, `model`, `schema`, `mcp`, `scheduler`.
+`dto`, `entity`, `model`, `schema`, `mcp`, `scheduler`, `module`, `agent`, `kit`,
+`hook`.
+
+## Modules, agents and vault
+
+```ts
+import { ModuleManager } from "raiton/core"
+import { AgentRuntime } from "raiton/framework"
+import { VaultRuntime } from "raiton/framework"
+```
+
+| Class | Role |
+|---|---|
+| `ModuleManager` | Install, inspect and stop capability-based modules |
+| `AgentRegistry` / `AgentRuntime` | Register agents and run them with tools, memory and guardrails |
+| `VaultRuntime` / `Vault` | Envelope encryption, rotation, signing and crypto-shredding |
+| `KitRegistry` | Register and resolve domain kits |
+| `HookStore` / artifact registry | Lifecycle hooks and Before/Around/After/OnError chains |
+
+The hook registry is compiled at startup by `ControllerBuilder` and exposed in
+the manifest. See [Modules](/docs/modules), [Agents and AI](/docs/agents),
+[Vault](/docs/vault), [Kits](/docs/kits) and [Hooks](/docs/hooks).
 
 ## Runtime
 

@@ -29,6 +29,11 @@ bun raiton --version
 | [`why`](/docs/cli-inspect) | Expliquer une route |
 | [`doctor`](/docs/cli-inspect) | Diagnostiquer le projet |
 | [`artifact`](/docs/cli-inspect) | Lister les artefacts |
+| [`module`](/docs/modules#cli) | Lister et inspecter les modules |
+| [`agent`](/docs/agents#cli) | Lister et inspecter les agents IA |
+| [`vault`](/docs/vault#cli) | Diagnostiquer le vault et ses clés |
+| [`kit`](/docs/kits#cli) | Lister les kits et générer un scaffold |
+| [`hooks`](/docs/hooks#cli-et-diagnostic) | Lister et vérifier les hooks |
 | [`call`](/docs/cli-debug) | Invoquer une route avec validation |
 | [`requests`](/docs/cli-debug) | Lister les requêtes journalisées |
 | [`explain`](/docs/cli-debug) | Expliquer un échec |
@@ -55,7 +60,8 @@ Les commandes `new`, `generate`, `inspect`, `why`, `doctor`, `openapi`, `client`
 `events` et les transports MCP HTTP autonomes arrivent en **6.13**. Les
 générateurs `orm:<orm>` arrivent en **6.14**, les commandes personnalisées en
 **6.15**, `auth`, `graphql`, `queue` et `cqrs` en **6.17**, `update` en
-**6.18**, puis le mode interactif et les animations en **6.19**. Dans les
+**6.18**, puis le mode interactif et les animations en **6.19**. Les commandes
+`module`, `agent`, `vault`, `kit` et `hooks` arrivent en **6.20**. Dans les
 versions antérieures, le CLI se concentre sur `dev`, `build`, `start` et
 `artifact`.
 :::

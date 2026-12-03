@@ -1,6 +1,6 @@
 ---
 title: "Configuration"
-description: "Référence de raiton.config.ts : chargement, validation, options globales, ORM, observabilité, debug, events, authentification, GraphQL, files BullMQ, CQRS, artefacts, validation, shutdown, MCP et page de développement."
+description: "Référence de raiton.config.ts : chargement, validation, options globales, ORM, observabilité, debug, events, authentification, GraphQL, files BullMQ, CQRS, modules, IA, vault, kits, artefacts, validation, shutdown, MCP et page de développement."
 section: reference
 order: 52
 since: "6.0"
@@ -228,6 +228,15 @@ export default {
 | `cqrs` | objet | `{ enabled: false }` | Bus de commandes et de requêtes |
 | `cqrs.idempotency` | objet | `{ enabled: false }` | Store d'idempotence des commandes |
 | `cqrs.async` | objet | `{ enabled: false }` | Accusés de réception asynchrones |
+| `modules` | objet | `{ enabled: true }` | Noyau de modules à capabilities |
+| `modules.install` | `string[]` | — | Liste blanche de modules |
+| `modules.strict` | `boolean` | `false` | Échoue si un module requis manque |
+| `ai` | objet | `{ enabled: false }` | Passerelle IA et fournisseurs |
+| `agents` | objet | `{ enabled: true }` | Runtime d'agents et outils |
+| `agents.maxSteps` | `number` | `8` | Nombre maximal de tours d'outils |
+| `vault` | objet | `{ enabled: false }` | Vault et cycle de vie des clés |
+| `vault.provider` | `string` | `local` | Fournisseur de clés |
+| `kits` | objet | `{ enabled: true }` | Kits métier et capabilities |
 | `https` | objet | — | Configuration TLS |
 | `observability` | objet | `{ mode: "off" }` | Observabilité |
 | `validation` | objet | `{ responses: "auto" }` | Validation de sortie |
@@ -367,6 +376,87 @@ export default {
 ```
 
 Voir [CQRS](/docs/cqrs).
+
+## Modules
+
+```ts
+export default {
+  modules: {
+    enabled: true,
+    strict: false,
+    install: ["notifications", "audit"],
+    modules: {
+      notifications: {
+        capabilities: ["email", "sms"],
+        options: { from: "noreply@example.com" },
+      },
+      audit: true,
+    },
+  },
+}
+```
+
+Une capability n'est active par défaut que si `default: true`. Une dépendance
+requise est activée automatiquement. Voir [Modules](/docs/modules).
+
+## IA et agents
+
+```ts
+export default {
+  ai: {
+    enabled: true,
+    provider: "openai",
+    model: "gpt",
+    providers: {
+      openai: { type: "openai", apiKeyEnv: "OPENAI_API_KEY" },
+    },
+    defaults: { temperature: 0.2, maxTokens: 2_000, timeoutMs: 30_000 },
+    usage: { enabled: true, currency: "USD" },
+  },
+  agents: {
+    enabled: true,
+    maxSteps: 8,
+    defaultProvider: "openai",
+    expose: { http: false, mcp: false },
+  },
+}
+```
+
+`ai` configure les fournisseurs et l'usage ; `agents` borne les runs et choisit
+les surfaces d'exposition. Voir [Agents et IA](/docs/agents).
+
+## Vault
+
+```ts
+export default {
+  vault: {
+    enabled: true,
+    provider: "local",
+    masterKeyEnv: "RAITON_VAULT_MASTER_KEY",
+    defaultKeyId: "app",
+    rotationDays: 90,
+  },
+}
+```
+
+`local` est réservé au développement. Enregistrez un provider KMS/HSM en
+production. Voir [Vault](/docs/vault).
+
+## Kits
+
+```ts
+export default {
+  kits: {
+    enabled: true,
+    install: ["commerce"],
+    kits: {
+      commerce: { capabilities: ["catalog", "checkout"] },
+    },
+  },
+}
+```
+
+Voir [Kits métier](/docs/kits).
 
 ## Validation
 

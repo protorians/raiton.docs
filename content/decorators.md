@@ -1,6 +1,6 @@
 ---
 title: "Décorateurs"
-description: "Référence complète des décorateurs Raiton : contrôleurs, routes, paramètres, injection, middlewares, cache, sockets, MCP, événements, scheduler, health checks et OpenAPI."
+description: "Référence complète des décorateurs Raiton : contrôleurs, routes, paramètres, injection, middlewares, cache, sockets, MCP, événements, scheduler, health checks, hooks, modules, agents, vault, kits et OpenAPI."
 section: reference
 order: 50
 since: "6.0"
@@ -10,11 +10,13 @@ Tous les décorateurs sont exportés par `raiton/framework`, sauf `@Input` et
 `@Output` qui viennent de `raiton/contracts`.
 
 :::note
-Cette référence couvre la version 6.19. Certains décorateurs sont plus récents
+Cette référence couvre la version 6.20. Certains décorateurs sont plus récents
 que d'autres : `@HealthCheck` (6.6), `@Cache` (6.7), `@Scheduler`, `@Cron`,
 `@Every`, `@Timeout`, `@Task` (6.8), `@Input`, `@Output` et `@Example` (6.9+),
-`@EventSubscriber` et `@OnEvent` (6.13), `@Plugin` (6.16), puis
-`@Authenticate`, `@Resolver`, `@Processor` et `@CommandHandler` (6.17).
+`@EventSubscriber` et `@OnEvent` (6.13), `@Plugin` (6.16),
+`@Authenticate`, `@Resolver`, `@Processor` et `@CommandHandler` (6.17), puis
+`@Hookable`, `@HookFor`, `@Before`, `@After`, `@Around`, `@OnError`, `@Module`,
+`@Agent`, `@AgentTool`, `@AgentGuardrail`, `@Encrypted` et `@Kit` (6.20).
 :::
 
 ```ts
@@ -258,6 +260,67 @@ la classe. Voir [Runtime événementiel](/docs/events) et
 
 Le suffixe `.plugin.ts` est découvert par le scan ; le nom du décorateur sert
 d'identité unique. Voir [Plugins](/docs/plugins).
+
+## Hooks
+
+| Décorateur | Cible | Rôle |
+|---|---|---|
+| `@Hookable(options?)` | Classe | Rend les méthodes d'un contrôleur ou service observables |
+| `@HookFor(Target, options?)` | Classe | Enregistre une classe de hooks pour une cible |
+| `@Before(method, options?)` | Méthode | Exécute avant la méthode cible |
+| `@After(method, options?)` | Méthode | Exécute après la méthode cible |
+| `@Around(method, options?)` | Méthode | Encadre la méthode, `next()` obligatoire |
+| `@OnError(method, options?)` | Méthode | Observe une erreur de la méthode cible |
+
+```ts
+@HookFor(WelcomeController, { exceptionPolicy: "propagate" })
+export class WelcomeControllerHook {
+  @Around("greet")
+  async around(ctx, next) {
+    const started = performance.now()
+    try { await next() } finally { console.log(performance.now() - started) }
+  }
+}
+```
+
+Les hooks d'artefacts sont strictement observationnels. Voir [Hooks](/docs/hooks).
+
+## Modules
+
+| Décorateur | Cible | Rôle |
+|---|---|---|
+| `@Module(options)` | Classe | Déclare un module à capabilities (`setup`, `teardown`, `health`) |
+
+Les fichiers `*.module.ts` sont découverts par le scan. Voir
+[Modules](/docs/modules).
+
+## Agents
+
+| Décorateur | Cible | Rôle |
+|---|---|---|
+| `@Agent(options)` | Classe | Déclare un agent IA |
+| `@AgentTool(options)` | Méthode | Expose une méthode comme outil |
+| `@AgentGuardrail(options)` | Méthode | Enregistre un guardrail |
+
+Les fichiers `*.agent.ts` sont découverts par le scan. Voir
+[Agents et IA](/docs/agents).
+
+## Vault
+
+| Décorateur | Cible | Rôle |
+|---|---|---|
+| `@Encrypted(options?)` | Propriété | Chiffre le champ avec le vault |
+
+Utilisez `encryptEntity` / `decryptEntity` pour les entités. Voir
+[Vault](/docs/vault).
+
+## Kits
+
+| Décorateur | Cible | Rôle |
+|---|---|---|
+| `@Kit(options)` | Classe | Déclare un kit métier |
+
+Les fichiers `*.kit.ts` sont découverts par le scan. Voir [Kits métier](/docs/kits).
 
 ## Scheduler
 

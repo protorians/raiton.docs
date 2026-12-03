@@ -97,6 +97,10 @@ Raiton's scanner recognizes files by their type. The main suffixes:
 | `*.command-handler.ts`, `*.query-handler.ts`, `*.cqrs-handler.ts` | CQRS handler | Via DI |
 | `*.auth-strategy.ts` | Passport authentication strategy | Via DI |
 | `*.plugin.ts` | Decorated `@Plugin()` plugin | Yes |
+| `*.module.ts` | Capability-based module (`defineModule` or `@Module`) | Yes |
+| `*.agent.ts` | AI agent (`defineAgent` or `@Agent`) | Yes |
+| `*.kit.ts` | Domain kit (`defineKit` or `@Kit`) | Yes |
+| `*.hook.ts` | Artifact hook `@HookFor()` | Yes |
 | `*.service.ts` | Injectable service | Via DI |
 | `*.repository.ts` | Repository | Via DI |
 | `*.use-case.ts` | Business use case | Via DI |

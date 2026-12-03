@@ -67,6 +67,11 @@ reusable function or avoid `any`.
 | Type a command or query | `CqrsContract`, `CqrsContextInterface` |
 | Type an authenticated identity | `AuthPrincipal`, `AuthContextInterface` |
 | Type a GraphQL resolver | `GraphQLContextInterface`, `GraphQLOperationDefinition` |
+| Type a module | `ModuleDefinition`, `ModuleContext`, `ModuleHealth` |
+| Type an agent or a tool | `AgentDefinition`, `AgentToolContext`, `AgentGuardrail` |
+| Type an artifact hook | `ArtifactHookContext`, `HookableOptions` |
+| Type a domain kit | `KitDefinition`, `KitResource` |
+| Type an encrypted envelope | `VaultEnvelope`, `VaultService` |
 | Model an HTTP response | `HttpResponseInterface` |
 
 Types are grouped by domain:
@@ -75,7 +80,10 @@ Types are grouped by domain:
   middleware, controllers, injection, plugins and configuration;
 - [Time and async](/docs/types-runtime): scheduler, job queues and events;
 - [API and security](/docs/types-api): authentication, GraphQL, CQRS, MCP,
-  CSRF, artifacts and responses.
+  CSRF, artifacts and responses;
+- modules, agents, vault and kits: `ModuleDefinition`, `AgentDefinition`,
+  `VaultEnvelope`, `KitDefinition`, importable from `raiton/types` or their
+  submodule (`raiton/types/module`, `raiton/types/agent`, …).
 
 ## Bootstrap: `ThreadInterface`
 

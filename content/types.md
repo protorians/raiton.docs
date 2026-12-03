@@ -67,6 +67,11 @@ entre deux fichiers, exposer une fonction réutilisable ou éviter `any`.
 | Typer une commande ou une requête | `CqrsContract`, `CqrsContextInterface` |
 | Typer une identité authentifiée | `AuthPrincipal`, `AuthContextInterface` |
 | Typer un resolver GraphQL | `GraphQLContextInterface`, `GraphQLOperationDefinition` |
+| Typer un module | `ModuleDefinition`, `ModuleContext`, `ModuleHealth` |
+| Typer un agent ou un outil | `AgentDefinition`, `AgentToolContext`, `AgentGuardrail` |
+| Typer un hook d'artefact | `ArtifactHookContext`, `HookableOptions` |
+| Typer un kit métier | `KitDefinition`, `KitResource` |
+| Typer une enveloppe chiffrée | `VaultEnvelope`, `VaultService` |
 | Modéliser une réponse HTTP | `HttpResponseInterface` |
 
 Les types sont regroupés par domaine :
@@ -76,7 +81,10 @@ Les types sont regroupés par domaine :
 - [Temps et asynchrone](/docs/types-runtime) : scheduler, files de jobs et
   événements ;
 - [API et sécurité](/docs/types-api) : authentification, GraphQL, CQRS, MCP,
-  CSRF, artefacts et réponses.
+  CSRF, artefacts et réponses ;
+- modules, agents, vault et kits : `ModuleDefinition`, `AgentDefinition`,
+  `VaultEnvelope`, `KitDefinition`, importables depuis `raiton/types` ou leur
+  sous-module (`raiton/types/module`, `raiton/types/agent`, …).
 
 ## Bootstrap : `ThreadInterface`
 

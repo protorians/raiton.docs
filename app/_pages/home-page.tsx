@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import {
   ArrowRight,
   Boxes,
+  Bot,
   Check,
   Database,
   Github,
+  Package,
   Radio,
   Rocket,
   ShieldCheck,
@@ -13,6 +15,7 @@ import {
   Timer,
   Wand2,
   Waypoints,
+  Webhook,
   Zap,
   KeyRound,
   Network,
@@ -48,6 +51,11 @@ const FEATURE_ICONS = {
   graphql: Network,
   queues: Layers,
   cqrs: GitBranch,
+  modules: Boxes,
+  agents: Bot,
+  hooks: Webhook,
+  vault: ShieldCheck,
+  kits: Package,
 } as const;
 
 const LIFECYCLE_ICONS = {

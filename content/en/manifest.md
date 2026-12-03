@@ -8,7 +8,7 @@ since: "6.9"
 
 Raiton produces a versioned **manifest** that describes the actual state of the
 project: routes, artifacts, injection graph, configuration, environment
-variables and MCP servers.
+variables, MCP servers, hooks, modules, agents and kits.
 
 ```bash
 bun raiton inspect --json
@@ -20,7 +20,7 @@ bun raiton inspect --json
 {
   "schemaVersion": "1.0.0",
   "generatedAt": "2026-11-27T10:00:00.000Z",
-  "framework": { "name": "raiton", "version": "6.19.0-beta.39" },
+  "framework": { "name": "raiton", "version": "6.20.0-beta.41" },
   "runtime": "bun",
   "project": {
     "rootDir": "./source",
@@ -134,7 +134,63 @@ bun raiton inspect --json
     ],
     "queries": [],
     "versions": { "user.create@1": [1] }
-  }
+  },
+  "hooks": {
+    "lifecycle": [
+      { "phase": "onRequest", "priority": 0, "order": 0, "name": "audit" }
+    ],
+    "artifacts": [
+      {
+        "hook": "WelcomeControllerHook",
+        "target": "WelcomeController",
+        "method": "greet",
+        "phase": "around",
+        "priority": 0,
+        "exceptionPolicy": "propagate",
+        "origin": "scan",
+        "file": "source/welcome.controller.hook.ts"
+      }
+    ],
+    "diagnostics": [],
+    "capabilities": {
+      "lifecycle": ["onRequest", "preParsing", "preHandler", "onSend", "onResponse", "onError"],
+      "artifactPhases": ["before", "after", "around", "error"],
+      "asyncLocalStorage": true
+    }
+  },
+  "modules": [
+    {
+      "name": "notifications",
+      "status": "installed",
+      "version": "0.1.0",
+      "description": "Email, SMS and push notifications",
+      "capabilities": ["email", "sms"],
+      "requires": [],
+      "optionalRequires": [],
+      "provides": ["notifications:service"]
+    }
+  ],
+  "agents": [
+    {
+      "name": "support",
+      "description": "Answer support questions",
+      "model": "gpt",
+      "provider": "openai",
+      "maxSteps": 8,
+      "tools": ["order"],
+      "guardrails": ["allow"]
+    }
+  ],
+  "kits": [
+    {
+      "name": "commerce",
+      "version": "0.1.0",
+      "description": "Commerce domain kit",
+      "requires": ["auth", "notify", "storage", "payments"],
+      "resources": 3,
+      "compliance": ["PCI-DSS"]
+    }
+  ]
 }
 ```
 
@@ -187,6 +243,23 @@ Each section also publishes the surface's **runtime capabilities**
 `raiton graphql`, `raiton queue` and `raiton cqrs`. See
 [Authentication](/docs/authentication), [GraphQL](/docs/graphql),
 [Job queues](/docs/queues) and [CQRS](/docs/cqrs).
+
+## Hooks, modules, agents and kits
+
+The manifest also describes the ecosystem and extensibility:
+
+| Section | Content |
+|---|---|
+| `hooks` | Lifecycle hooks, artifact hooks, diagnostics and capabilities (`AsyncLocalStorage`) |
+| `modules` | Installed modules, status, version, capabilities, dependencies and provided tokens |
+| `agents` | Agents, model, provider, tools and guardrails |
+| `kits` | Domain kits, version, resources, dependencies and compliance |
+
+Hooks, modules, agents and kits are redacted: no argument, result, secret or key
+material is published. These sections power `raiton hooks`, `raiton module`,
+`raiton agent` and `raiton kit`. See [Hooks](/docs/hooks),
+[Modules](/docs/modules), [Agents and AI](/docs/agents) and
+[Domain kits](/docs/kits).
 
 ## Explore routes
 

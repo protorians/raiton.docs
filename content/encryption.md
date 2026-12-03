@@ -118,6 +118,14 @@ export class AuthService {
 - Utilisez un sel unique par mot de passe (géré par Argon2/bcrypt).
 - Ne comparez pas les hashes avec `===` pour les mots de passe : utilisez
   `checkPassword()`.
+- Pour chiffrer des données réversibles, utilisez le [Vault](/docs/vault) :
+  `Encryption` hache, le vault chiffre et gère les clés.
+
+## Voir aussi
+
+- [Vault et chiffrement d'enveloppe](/docs/vault)
+- [Sécurité](/docs/security)
+- [Authentification](/docs/authentication)
 - Ne loggez jamais le mot de passe ou le hash complet.
 - Augmentez les coûts Argon2 avec le temps, pas l'inverse.
 
