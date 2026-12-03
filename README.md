@@ -71,7 +71,8 @@ Les versions sont déclarées dans `lib/versions.ts` :
 
 ```ts
 export const VERSIONS = [
-  { id: "6.19", label: "v6.19", status: "latest", ... },
+  { id: "6.20", label: "v6.20", status: "latest", ... },
+  { id: "6.19", label: "v6.19", status: "archived", ... },
   { id: "6.18", label: "v6.18", status: "archived", ... },
   { id: "6.17", label: "v6.17", status: "archived", ... },
   { id: "6.16", label: "v6.16", status: "archived", ... },

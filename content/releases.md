@@ -1,10 +1,80 @@
 ---
 title: "Notes de version"
-description: "Nouveautés, corrections et points de migration de Raiton 6.19."
+description: "Nouveautés, corrections et points de migration de Raiton 6.20."
 section: versions
 order: 70
 since: "6.0"
 ---
+
+## 6.20.0-beta.41
+
+**3 décembre 2026** · `v6.20.0-beta.41` · [Comparer sur GitHub](https://github.com/protorians/raiton/compare/v6.19.1-beta.40...v6.20.0-beta.41)
+
+La version 6.20 ouvre l'écosystème Raiton. Un noyau de modules à capabilities
+structure les intégrations, un runtime d'agents IA expose fournisseurs, outils,
+mémoire et guardrails, un vault gère le cycle de vie des clés, des kits métier
+assemblent les verticales, et de nouveaux hooks observent les méthodes
+d'artefacts. Le manifeste et le CLI publient ces surfaces.
+
+### Modules et capabilities
+
+- `defineModule()` et le décorateur `@Module()` pour les fichiers
+  `*.module.ts`.
+- Capabilities activables (`default`, `requires`), adaptateurs, tokens
+  `provides`, dépendances et santé agrégée.
+- Configuration `modules.install`, `modules.modules` et `modules.strict`.
+- Installation après le montage des artefacts, `teardown()` et fermeture de
+  l'adaptateur à l'arrêt.
+- Commande `raiton module list|inspect`.
+
+### Agents et IA
+
+- Contrats `AiProvider`, `defineProvider()` et configuration `ai`.
+- Agents programmatiques (`defineAgent`, `defineTool`) et décorés (`@Agent`,
+  `@AgentTool`, `@AgentGuardrail`) dans les fichiers `*.agent.ts`.
+- `AgentRuntime` avec mémoire, guardrails (`before-run`, `before-tool`,
+  `after-response`), traces expurgées et suivi d'usage.
+- Configuration `agents.maxSteps`, `defaultProvider` et surfaces `expose`.
+- Commande `raiton agent list|inspect`.
+
+### Vault
+
+- Chiffrement d'enveloppe avec clés nommées et versionnées, AAD et signature.
+- Champs `@Encrypted()` et helpers `encryptEntity` / `decryptEntity`.
+- Rotation, révocation et crypto-shredding (`rotate`, `shred`).
+- Provider `local` pour le développement ; provider KMS/HSM enregistrable.
+- Commandes `raiton vault doctor|keys`.
+
+### Kits métier
+
+- `defineKit()` et `@Kit()` pour les fichiers `*.kit.ts`.
+- Ressources, capabilities, dépendances et référentiels de conformité.
+- Scaffold `raiton kit new <nom>` avec `--dry-run`, `--force` et `--json`.
+- Configuration `kits.install` et `kits.kits`.
+
+### Hooks
+
+- Hooks de cycle de vie (`onRequest`, `preParsing`, `preHandler`, `onSend`,
+  `onResponse`, `onError`) avec priorités stables.
+- Hooks d'artefacts strictement observationnels : `@Hookable`, `@HookFor`,
+  `@Before`, `@After`, `@Around` et `@OnError`.
+- Politique d'exception (`propagate` / `ignore`) et codes stables `HOOK_*`.
+- Bridge `{ artifactHook }`, découverte des `*.hook.ts` et HMR atomique.
+- Commandes `raiton hooks list|check`.
+
+### Manifeste et CLI
+
+- Nouvelles sections `hooks`, `modules`, `agents` et `kits`, expurgées.
+- Nouvelles commandes `module`, `agent`, `vault`, `kit` et `hooks`, avec
+  `--json` et codes de sortie stables.
+- Les agents, modules et kits sont exposés aux clients IA via le manifeste.
+
+### Migration depuis 6.19
+
+Aucun changement cassant. `ai.enabled` et `vault.enabled` restent à `false` ;
+les modules, kits et hooks de cycle de vie existants continuent de fonctionner.
+Voir [Modules](/docs/modules), [Agents et IA](/docs/agents),
+[Vault](/docs/vault), [Kits métier](/docs/kits) et [Hooks](/docs/hooks).
 
 ## 6.19.0-beta.39
 

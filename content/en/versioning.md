@@ -12,7 +12,7 @@ Raiton follows `MAJOR.MINOR.PATCH` versioning with a pre-release suffix
 during beta:
 
 ```text
-6.19.0-beta.39
+6.20.0-beta.41
 │ │ │  │   └─ beta build number
 │ │ │  └───── pre-release
 │ │ └──────── patch
@@ -31,7 +31,8 @@ codes and published contracts remain stable.
 
 | Version | Status | Documentation |
 |---|---|---|
-| 6.19 | **latest** | [Read](/docs/6.19) |
+| 6.20 | **latest** | [Read](/docs/6.20) |
+| 6.19 | archived | [Read](/docs/6.19) |
 | 6.18 | archived | [Read](/docs/6.18) |
 | 6.17 | archived | [Read](/docs/6.17) |
 | 6.16 | archived | [Read](/docs/6.16) |
@@ -73,6 +74,26 @@ that channel. A pre-release is never offered to a stable project. See
 [`raiton update`](/docs/cli-update).
 
 ## Migration
+
+### 6.19 → 6.20
+
+No breaking changes. Five opt-in surfaces are added:
+
+1. [Modules](/docs/modules): `modules.enabled` is on by default; a module is
+   only installed when discovered or listed in `modules.install`. Use
+   `modules.strict` to fail on a missing dependency.
+2. [Agents and AI](/docs/agents): `ai.enabled` stays `false` by default. Declare
+   your providers, then your agents and tools.
+3. [Vault](/docs/vault): `vault.enabled` is `false` by default. Provide
+   `RAITON_VAULT_MASTER_KEY` or register a KMS provider in production.
+4. [Domain kits](/docs/kits): `kits.enabled` is on by default; kits must be
+   discovered or listed in `kits.install`.
+5. [Hooks](/docs/hooks): existing lifecycle hooks remain compatible. Add
+   `@Hookable`, `@HookFor` and the phase decorators to observe a method; they
+   never replace arguments or results.
+
+The manifest gains the `hooks`, `modules`, `agents` and `kits` sections, and the
+CLI gains the `hooks`, `module`, `agent`, `vault` and `kit` commands.
 
 ### 6.18 → 6.19
 

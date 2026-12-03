@@ -28,7 +28,8 @@ interface VersionCopy {
 }
 
 const VERSIONS_BASE: VersionBase[] = [
-  { id: "6.19", label: "v6.19", tag: "v6.19.0-beta.39", status: "latest" },
+  { id: "6.20", label: "v6.20", tag: "v6.20.0-beta.41", status: "latest" },
+  { id: "6.19", label: "v6.19", tag: "v6.19.0-beta.39", status: "archived" },
   { id: "6.18", label: "v6.18", tag: "v6.18.1-beta.38", status: "archived" },
   { id: "6.17", label: "v6.17", tag: "v6.17.0-beta.36", status: "archived" },
   { id: "6.16", label: "v6.16", tag: "v6.16.0-beta.35", status: "archived" },
@@ -46,6 +47,21 @@ const VERSIONS_BASE: VersionBase[] = [
 
 const VERSION_COPY: Record<Locale, Record<string, VersionCopy>> = {
   fr: {
+    "6.20": {
+      released: "3 décembre 2026",
+      headline: "Modules, agents, vault, kits et hooks",
+      summary:
+        "Raiton 6.20 ouvre l'écosystème : un noyau de modules à capabilities, un runtime d'agents IA avec outils, mémoire et guardrails, un vault à chiffrement d'enveloppe, des kits métier avec conformité, et des hooks de cycle de vie comme d'artefacts. Le manifeste et le CLI exposent ces nouvelles surfaces.",
+      highlights: [
+        "Modules : capabilities, adaptateurs, dépendances et santé agrégée",
+        "Agents IA : fournisseurs, outils, mémoire, guardrails et usage",
+        "Vault : clés versionnées, rotation, signature et crypto-shredding",
+        "Kits métier : defineKit, ressources, conformité et scaffold",
+        "Hooks d'artefacts : @Hookable, @HookFor, @Before, @After, @Around, @OnError",
+        "Commandes raiton module, agent, vault, kit et hooks",
+        "Manifeste : sections modules, agents, kits et hooks",
+      ],
+    },
     "6.19": {
       released: "1 décembre 2026",
       headline: "CLI interactif et animations",
@@ -225,6 +241,21 @@ const VERSION_COPY: Record<Locale, Record<string, VersionCopy>> = {
     },
   },
   en: {
+    "6.20": {
+      released: "December 3, 2026",
+      headline: "Modules, agents, vault, kits and hooks",
+      summary:
+        "Raiton 6.20 opens up the ecosystem: a capability-based module kernel, an AI agent runtime with tools, memory and guardrails, an envelope-encryption vault, domain kits with compliance, and both lifecycle and artifact hooks. The manifest and CLI expose these new surfaces.",
+      highlights: [
+        "Modules: capabilities, adapters, dependencies and aggregated health",
+        "AI agents: providers, tools, memory, guardrails and usage",
+        "Vault: versioned keys, rotation, signing and crypto-shredding",
+        "Domain kits: defineKit, resources, compliance and scaffolding",
+        "Artifact hooks: @Hookable, @HookFor, @Before, @After, @Around, @OnError",
+        "raiton module, agent, vault, kit and hooks commands",
+        "Manifest: modules, agents, kits and hooks sections",
+      ],
+    },
     "6.19": {
       released: "December 1, 2026",
       headline: "Interactive CLI and animations",
