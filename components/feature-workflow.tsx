@@ -14,10 +14,10 @@ type GroupKey = "runtime" | "api" | "async" | "production";
 const GROUP_ORDER: GroupKey[] = ["runtime", "api", "async", "production"];
 
 const GROUP_COLOR: Record<GroupKey, string> = {
-  runtime: "#86e0a8",
-  api: "#f4caa4",
-  async: "#ff8fa8",
-  production: "#9db8ff",
+  runtime: "#f4caa4",
+  api: "#f15a81",
+  async: "#d98da0",
+  production: "#9c878c",
 };
 
 const FEATURE_GROUP: Record<string, GroupKey> = {
@@ -162,23 +162,18 @@ export function FeatureWorkflow({
         style={{ left: `${node.x}%`, top: `${node.y}%`, width: node.width }}
       >
         <div
-          className="rounded-xl border px-3 py-2.5"
+          className="rounded-md border px-3 py-2.5"
           data-sc-cue={cueFor(node.key)}
           data-sc-rise="0.45"
           style={{
-            borderColor: node.accent ? `${color}66` : "rgba(255,255,255,.12)",
-            background: node.accent
-              ? `linear-gradient(180deg, ${color}1f, rgba(12,7,10,.96))`
-              : "linear-gradient(180deg, rgba(28,17,21,.96), rgba(12,7,10,.96))",
-            boxShadow: node.accent
-              ? `inset 0 1px 0 rgba(255,255,255,.08), 0 18px 40px -28px ${color}aa`
-              : "inset 0 1px 0 rgba(255,255,255,.06), 0 14px 34px -28px rgba(0,0,0,.9)",
+            borderColor: node.accent ? `${color}99` : "rgba(255,255,255,.14)",
+            background: "rgba(12,7,10,.96)",
           }}
         >
           <div className="flex items-center gap-1.5">
             <span
-              className="h-1.5 w-1.5 shrink-0 rounded-full"
-              style={{ background: color, boxShadow: `0 0 9px ${color}80` }}
+              className="h-1.5 w-1.5 shrink-0 rounded-sm"
+              style={{ background: color }}
               aria-hidden
             />
             <span className="truncate text-[11.5px] font-semibold text-white/90">
@@ -204,7 +199,7 @@ export function FeatureWorkflow({
   return (
     <ScrollCraftStage key={locale}>
       <div
-        className="relative overflow-hidden rounded-[22px] border border-white/[0.13] bg-[linear-gradient(180deg,#181015_0%,#0b0609_58%,#070408_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,.09),0_2px_10px_rgba(0,0,0,.4),0_50px_120px_-50px_rgba(0,0,0,.85)]"
+        className="relative overflow-hidden rounded-lg border border-white/[0.13] bg-[#0b0609]"
         data-sc-act="flow"
       >
         <div
@@ -219,17 +214,11 @@ export function FeatureWorkflow({
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute -right-32 -top-44 h-[440px] w-[440px] rounded-full bg-[radial-gradient(circle,rgba(241,90,129,.18),transparent_66%)] blur-2xl"
-          aria-hidden
-        />
-
-        <div
           className="relative z-[1] flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/[0.09] bg-white/[0.02] px-5 py-3"
           data-sc-cue="0.04"
           data-sc-rise="0.2"
         >
           <span className="inline-flex items-center gap-2 font-mono text-[9.5px] font-semibold uppercase tracking-[0.18em] text-white/55">
-            <span className="h-1.5 w-1.5 animate-soft-pulse rounded-full bg-[#86e0a8] shadow-[0_0_10px_#86e0a8]" />
             {flow.label}
           </span>
           <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.16em] text-white/35">
@@ -251,7 +240,7 @@ export function FeatureWorkflow({
               {labels.mapLabel}
             </p>
 
-            <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-white/[0.12] bg-white/[0.045] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,.08)]">
+            <div className="mt-4 flex items-center gap-2.5 rounded-lg border border-white/[0.12] bg-white/[0.045] px-3 py-2.5">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[rgba(241,90,129,.14)] font-mono text-[11px] font-bold text-[#ff9db0]">
                 R
               </span>
@@ -277,11 +266,8 @@ export function FeatureWorkflow({
                   />
                   <div className="flex items-center gap-2">
                     <span
-                      className="h-1.5 w-1.5 shrink-0 rounded-full"
-                      style={{
-                        background: GROUP_COLOR[group],
-                        boxShadow: `0 0 10px ${GROUP_COLOR[group]}80`,
-                      }}
+                      className="h-1.5 w-1.5 shrink-0 rounded-sm"
+                      style={{ background: GROUP_COLOR[group] }}
                       aria-hidden
                     />
                     <span className="truncate text-[11.5px] text-white/70">
@@ -316,7 +302,6 @@ export function FeatureWorkflow({
                   >
                     <dt className="text-[10.5px] text-white/40">{fact.label}</dt>
                     <dd className="flex shrink-0 items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-white/70">
-                      <span className="h-1 w-1 rounded-full bg-[#86e0a8]" aria-hidden />
                       {fact.value}
                     </dd>
                   </div>
@@ -402,11 +387,10 @@ export function FeatureWorkflow({
                         />
                       )}
                       <span
-                        className="relative mt-[5px] h-2.5 w-2.5 shrink-0 rounded-full border"
+                        className="relative mt-[5px] h-2.5 w-2.5 shrink-0 rounded-sm border"
                         style={{
                           backgroundColor: color,
                           borderColor: `${color}88`,
-                          boxShadow: `0 0 8px ${color}66`,
                         }}
                         aria-hidden
                       />

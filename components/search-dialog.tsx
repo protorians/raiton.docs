@@ -161,7 +161,7 @@ export function SearchDialog() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="group inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[rgba(255,255,255,.05)] pl-0 pr-0 text-[12.5px] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--fg)] lg:h-9 lg:w-auto lg:justify-start lg:pl-3 lg:pr-2 lg:min-w-[220px]"
+        className="group inline-flex h-10 w-10 items-center justify-center gap-2 rounded-md border border-[var(--border)] bg-[var(--panel-solid)] pl-0 pr-0 text-[12.5px] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--fg)] lg:h-9 lg:w-auto lg:justify-start lg:pl-3 lg:pr-2 lg:min-w-[220px]"
         aria-label={messages.search.buttonAria}
       >
         <Search className="h-3.5 w-3.5" />
@@ -175,7 +175,7 @@ export function SearchDialog() {
         open &&
         createPortal(
           <div
-            className="fixed inset-0 z-[200] flex items-start justify-center bg-[rgba(5,1,3,.7)] px-4 pt-[10vh] backdrop-blur-md"
+            className="fixed inset-0 z-[200] flex items-start justify-center bg-[rgba(5,1,3,.7)] px-4 pt-[10vh]"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) setOpen(false);
             }}
@@ -184,7 +184,7 @@ export function SearchDialog() {
               role="dialog"
               aria-modal="true"
               aria-label={messages.search.dialogAria}
-              className="w-full max-w-[640px] overflow-hidden rounded-[22px] border border-[var(--border-strong)] bg-[var(--panel-solid)] shadow-[inset_0_1px_0_rgba(255,255,255,.1),0_50px_140px_-30px_rgba(0,0,0,.95)]"
+              className="w-full max-w-[640px] overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[var(--panel-solid)]"
             >
               <div className="flex items-center gap-3 border-b border-[var(--border)] px-4">
                 <Search className="h-4 w-4 text-[var(--muted)]" />
@@ -233,7 +233,7 @@ export function SearchDialog() {
                     type="button"
                     onMouseEnter={() => setCursor(index)}
                     onClick={() => navigate(index)}
-                    className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
+                    className={`flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
                       cursor === index
                         ? "bg-[var(--accent-soft)]"
                         : "hover:bg-[var(--bg-soft)]"

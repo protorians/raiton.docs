@@ -4,6 +4,7 @@ import { Github, Heart } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/logo";
+import { VisualStyleToggle } from "@/components/visual-style-toggle";
 import {
   getLocaleFromPathname,
   getMessages,
@@ -138,7 +139,8 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[var(--border)] pt-6 text-[12px] text-[var(--faint)] sm:flex-row sm:items-center">
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-[var(--border)] pt-6 text-[12px] text-[var(--faint)] sm:flex-row sm:items-center">
+          <VisualStyleToggle locale={locale} />
           <p>
             © {new Date().getFullYear()} {SITE.fullName}.{" "}
             {interpolate(messages.footer.license, { license: SITE.license })}

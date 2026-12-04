@@ -96,7 +96,7 @@ export function SiteHeader() {
     <header className="site-header sticky top-2 z-50 px-3 pt-2 sm:top-3 sm:px-4 sm:pt-3">
       <div
         data-nav-light
-        className="nav-glass mx-auto grid h-[58px] w-full max-w-[1240px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-[20px] px-2 py-1.5 pl-2.5 sm:h-[60px] sm:px-2.5"
+        className="nav-glass mx-auto grid h-[58px] w-full max-w-[1240px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-2 py-1.5 pl-2.5 sm:h-[60px] sm:px-2.5"
       >
         <Link
           href={localizePath(locale, "/")}
@@ -112,11 +112,11 @@ export function SiteHeader() {
         >
           <div
             ref={navRef}
-            className="nav-inset relative flex items-center gap-0.5 rounded-full border border-[var(--border)] p-1"
+            className="nav-inset relative flex items-center gap-0.5 rounded-md border border-[var(--border)] p-1"
           >
             <span
               aria-hidden
-              className="nav-pill absolute top-1 h-[calc(100%-8px)] rounded-full transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(.23,1,.32,1)]"
+              className="nav-pill absolute top-1 h-[calc(100%-8px)] rounded-md transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(.23,1,.32,1)]"
               style={{
                 transform: `translateX(${pill.left}px)`,
                 width: pill.width,
@@ -130,7 +130,7 @@ export function SiteHeader() {
                   linkRefs.current[link.href] = node;
                 }}
                 href={link.href}
-                className="relative z-[1] rounded-full px-3 py-2 text-[13px] font-medium text-[var(--muted)] transition-colors hover:text-[var(--fg)] data-[active=true]:text-[var(--fg)] lg:px-3.5"
+                className="relative z-[1] rounded-md px-3 py-2 text-[13px] font-medium text-[var(--muted)] transition-colors hover:text-[var(--fg)] data-[active=true]:text-[var(--fg)] lg:px-3.5"
                 data-active={isActive(link)}
                 aria-current={isActive(link) ? "page" : undefined}
               >
@@ -169,13 +169,13 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div className="nav-glass mx-auto mt-2 w-full max-w-[1240px] rounded-[20px] p-3 md:hidden">
+        <div className="nav-glass mx-auto mt-2 w-full max-w-[1240px] rounded-lg p-3 md:hidden">
           <nav className="mt-1 grid gap-1" aria-label={messages.header.mobileNavAria}>
             {LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="nav-hover flex items-center justify-between rounded-xl px-3 py-2.5 text-[14px] text-[var(--fg-soft)] hover:text-[var(--fg)]"
+                className="nav-hover flex items-center justify-between rounded-lg px-3 py-2.5 text-[14px] text-[var(--fg-soft)] hover:text-[var(--fg)]"
               >
                 {link.label}
                 <span className="font-mono text-[11px] text-[var(--faint)]">↗</span>
@@ -198,7 +198,7 @@ export function SiteHeader() {
             href={SITE.github}
             target="_blank"
             rel="noreferrer"
-            className="nav-hover mt-2 flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13.5px] text-[var(--fg-soft)]"
+            className="nav-hover mt-2 flex items-center gap-2 rounded-lg px-3 py-2.5 text-[13.5px] text-[var(--fg-soft)]"
           >
             <Github className="h-4 w-4" /> {messages.common.github}
           </a>

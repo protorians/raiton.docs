@@ -31,7 +31,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
 
   return (
     <label
-      className={`relative inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[rgba(255,255,255,.05)] font-medium text-[var(--muted)] transition-colors hover:border-[var(--accent)] ${
+      className={`relative inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--panel-solid)] font-medium text-[var(--muted)] transition-colors hover:border-[var(--accent)] ${
         compact ? "h-8 pl-2.5 pr-7 text-[11.5px]" : "h-9 pl-3 pr-8 text-[12px]"
       }`}
       title={messages.header.changeLanguage}

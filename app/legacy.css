@@ -1,0 +1,543 @@
+/* ------------------------------------------------------------------
+   Legacy visual style
+
+   Everything here only applies when <html> carries `.legacy-visual`,
+   which the footer toggle sets. The default (flat) style lives in
+   globals.css and is never touched by these overrides.
+   ------------------------------------------------------------------ */
+
+.legacy-only {
+  display: none;
+}
+
+html.legacy-visual .legacy-only {
+  display: block;
+}
+
+html.legacy-visual .legacy-only-flex {
+  display: flex;
+}
+
+.legacy-only-sm {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  html.legacy-visual .legacy-only-sm {
+    display: block;
+  }
+
+  html.legacy-visual .legacy-only-sm.legacy-flex {
+    display: flex;
+  }
+}
+
+/* ------- the glowing night behind every page ------- */
+.atmosphere__stars,
+.atmosphere__aurora,
+.atmosphere__grain {
+  display: none;
+}
+
+html.legacy-visual .atmosphere {
+  background:
+    radial-gradient(ellipse 70% 55% at 14% -8%, rgba(241, 90, 129, 0.16), transparent 62%),
+    radial-gradient(ellipse 55% 50% at 88% 4%, rgba(244, 202, 164, 0.11), transparent 65%),
+    radial-gradient(ellipse 80% 60% at 50% 108%, rgba(190, 30, 80, 0.08), transparent 70%),
+    var(--bg);
+}
+
+html.legacy-visual:not(.dark) .atmosphere {
+  background:
+    radial-gradient(ellipse 70% 55% at 12% -10%, rgba(241, 90, 129, 0.13), transparent 62%),
+    radial-gradient(ellipse 55% 50% at 90% 2%, rgba(244, 202, 164, 0.24), transparent 65%),
+    radial-gradient(ellipse 85% 60% at 50% 110%, rgba(190, 30, 80, 0.05), transparent 70%),
+    var(--bg);
+}
+
+html.legacy-visual .atmosphere__stars {
+  display: block;
+  position: absolute;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  opacity: 0.85;
+  transition: opacity 0.6s linear;
+}
+
+html.legacy-visual:not(.dark) .atmosphere__stars {
+  opacity: 0;
+}
+
+html.legacy-visual .atmosphere__aurora {
+  display: block;
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.5;
+  will-change: transform;
+}
+
+html.legacy-visual .atmosphere__aurora--one {
+  left: -12%;
+  top: -18%;
+  width: 48vw;
+  height: 38vw;
+  background: radial-gradient(closest-side, rgba(241, 90, 129, 0.24), transparent 72%);
+  animation: aurora 26s ease-in-out infinite;
+}
+
+html.legacy-visual .atmosphere__aurora--two {
+  right: -16%;
+  top: 2%;
+  width: 42vw;
+  height: 34vw;
+  background: radial-gradient(closest-side, rgba(244, 202, 164, 0.22), transparent 72%);
+  animation: aurora 32s ease-in-out infinite reverse;
+}
+
+html.legacy-visual .atmosphere__grain {
+  display: block;
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+}
+
+/* ------- frosted, glowing surfaces ------- */
+html.legacy-visual .glass {
+  border-radius: 1rem;
+  background: linear-gradient(180deg, rgba(255, 240, 242, 0.05), rgba(255, 240, 242, 0.02));
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.025),
+    0 24px 60px -42px rgba(0, 0, 0, 0.9);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+html.legacy-visual:not(.dark) .glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.72));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 24px 60px -44px rgba(18, 32, 64, 0.45);
+}
+
+html.legacy-visual .glass-window {
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #1b1015, #0a0609);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 2px 8px rgba(0, 0, 0, 0.35),
+    0 18px 46px rgba(0, 0, 0, 0.42),
+    0 48px 110px rgba(2, 4, 10, 0.42);
+}
+
+html.legacy-visual:not(.dark) .glass-window {
+  background: linear-gradient(180deg, #1a0f14, #0a0609);
+  border-color: rgba(10, 15, 28, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 60px -28px rgba(10, 20, 44, 0.55);
+}
+
+html.legacy-visual .spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+  background: radial-gradient(
+    340px circle at var(--px, 50%) var(--py, 0%),
+    rgba(244, 202, 164, 0.15),
+    transparent 62%
+  );
+}
+
+html.legacy-visual .spotlight:hover::before,
+html.legacy-visual .spotlight:focus-within::before {
+  opacity: 1;
+}
+
+html.legacy-visual .spotlight > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ------- pill buttons, glows and gradients ------- */
+html.legacy-visual .btn {
+  border-radius: 999px;
+  transition:
+    background-color 0.18s var(--ease),
+    border-color 0.18s var(--ease),
+    color 0.18s var(--ease),
+    box-shadow 0.18s var(--ease),
+    transform 0.18s var(--ease);
+}
+
+html.legacy-visual .btn-primary {
+  border: 0;
+  background: linear-gradient(180deg, var(--accent-hi), var(--accent));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 10px 30px -12px rgba(var(--glow), 0.65);
+}
+
+html.legacy-visual .btn-primary:hover {
+  background: linear-gradient(180deg, #ffb3c3, var(--accent-hi));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 14px 38px -12px rgba(var(--glow), 0.8);
+}
+
+html.legacy-visual:not(.dark) .btn-primary {
+  background: linear-gradient(180deg, #c81f4c, #a81240);
+}
+
+html.legacy-visual:not(.dark) .btn-primary:hover {
+  background: linear-gradient(180deg, #b31545, #8f0d33);
+}
+
+html.legacy-visual .btn-ghost,
+html.legacy-visual .btn-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.045));
+  border: 1px solid var(--border-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+html.legacy-visual .btn-ghost:hover,
+html.legacy-visual .btn-glass:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border-strong));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+}
+
+html.legacy-visual:not(.dark) .btn-ghost,
+html.legacy-visual:not(.dark) .btn-glass {
+  background: linear-gradient(180deg, #ffffff, #f4f7fd);
+  border-color: var(--border-strong);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 6px 18px -14px rgba(18, 32, 64, 0.5);
+}
+
+html.legacy-visual:not(.dark) .btn-ghost:hover,
+html.legacy-visual:not(.dark) .btn-glass:hover {
+  border-color: var(--accent);
+  background: #ffffff;
+}
+
+html.legacy-visual .chip {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+html.legacy-visual:not(.dark) .chip {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+html.legacy-visual .icon-btn {
+  border-radius: 999px;
+}
+
+html.legacy-visual .icon-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+html.legacy-visual:not(.dark) .icon-btn:hover {
+  background: rgba(10, 15, 28, 0.05);
+}
+
+/* ------- navigation ------- */
+html.legacy-visual .nav-glass {
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(40, 24, 30, 0.64), rgba(18, 10, 13, 0.58));
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 18px 40px -18px rgba(0, 0, 0, 0.72);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+
+html.legacy-visual .nav-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    260px 58px at var(--nx, 30%) 0%,
+    rgba(255, 255, 255, 0.12),
+    transparent 72%
+  );
+}
+
+html.legacy-visual:not(.dark) .nav-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.66));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 18px 40px -26px rgba(18, 32, 64, 0.4);
+}
+
+html.legacy-visual:not(.dark) .nav-glass::before {
+  background: radial-gradient(
+    260px 58px at var(--nx, 30%) 0%,
+    rgba(255, 255, 255, 0.9),
+    transparent 72%
+  );
+}
+
+html.legacy-visual .nav-inset,
+html.legacy-visual .nav-pill,
+html.legacy-visual .nav-link {
+  border-radius: 999px;
+}
+
+html.legacy-visual .nav-pill {
+  background: var(--nav-pill);
+  box-shadow: var(--nav-pill-shadow);
+}
+
+html.legacy-visual .sidebar-link[data-active="true"] {
+  box-shadow: inset 0 0 0 1px rgba(241, 90, 129, 0.12);
+}
+
+html.legacy-visual .sidebar-link[data-active="true"]::before {
+  border-radius: 999px;
+  box-shadow: 0 0 12px rgba(241, 90, 129, 0.6);
+}
+
+html.legacy-visual .toc-link[data-active="true"]::before {
+  left: -4.5px;
+  height: 7px;
+  width: 7px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 4px rgba(241, 90, 129, 0.14);
+}
+
+html.legacy-visual .version-pill {
+  border-radius: 999px;
+}
+
+html.legacy-visual .version-pill[data-status="latest"] {
+  border-color: rgba(241, 90, 129, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html.legacy-visual .version-pill[data-status="archived"] {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+html.legacy-visual .badge-new {
+  border-radius: 999px;
+  border-color: rgba(241, 90, 129, 0.28);
+}
+
+/* ------- hero ------- */
+html.legacy-visual .hero-grid {
+  display: block;
+  background-image:
+    linear-gradient(to right, rgba(241, 90, 129, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(241, 90, 129, 0.06) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 72% 62% at 50% 32%, #000 28%, transparent 76%);
+}
+
+html.legacy-visual:not(.dark) .hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(208, 42, 88, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(208, 42, 88, 0.07) 1px, transparent 1px);
+}
+
+html.legacy-visual .hero-glow {
+  display: block;
+  background:
+    radial-gradient(ellipse 42% 50% at 74% 18%, rgba(241, 90, 129, 0.22), transparent 70%),
+    radial-gradient(ellipse 36% 44% at 20% 10%, rgba(244, 202, 164, 0.17), transparent 72%),
+    radial-gradient(ellipse 50% 44% at 50% 100%, rgba(190, 30, 80, 0.08), transparent 72%);
+}
+
+html.legacy-visual:not(.dark) .hero-glow {
+  background:
+    radial-gradient(ellipse 42% 50% at 74% 18%, rgba(241, 90, 129, 0.18), transparent 70%),
+    radial-gradient(ellipse 36% 44% at 20% 10%, rgba(244, 202, 164, 0.35), transparent 72%),
+    radial-gradient(ellipse 50% 44% at 50% 100%, rgba(190, 30, 80, 0.06), transparent 72%);
+}
+
+html.legacy-visual .hero-window {
+  transform: perspective(2000px) rotateY(-8deg) rotateX(3deg) rotateZ(1deg);
+  transform-style: preserve-3d;
+  transition: transform 0.9s var(--ease);
+  will-change: transform;
+}
+
+html.legacy-visual .hero-window:hover {
+  transform: perspective(2000px) rotateY(-2deg) rotateX(1deg) rotateZ(0deg);
+}
+
+@media (max-width: 1023px) {
+  html.legacy-visual .hero-window,
+  html.legacy-visual .hero-window:hover {
+    transform: none;
+  }
+}
+
+html.legacy-visual .hero-float {
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(24, 13, 17, 0.88);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.9);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+html.legacy-visual .orb {
+  border-radius: 999px;
+  background: radial-gradient(circle at 34% 28%, #fff2e8, #f4caa4 34%, #f15a81 64%, #5a1226 100%);
+  box-shadow:
+    inset -14px -18px 38px rgba(42, 10, 20, 0.55),
+    inset 10px 12px 24px rgba(255, 255, 255, 0.35),
+    0 30px 80px -24px rgba(241, 90, 129, 0.6);
+}
+
+html.legacy-visual .release-panel {
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #1c1015, #0b0609);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 60px 120px -50px rgba(0, 0, 0, 0.95);
+}
+
+html.legacy-visual .release-glow {
+  display: block;
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(48px);
+  background: rgba(241, 90, 129, 0.22);
+  pointer-events: none;
+}
+
+/* ------- the documentation wall ------- */
+html.legacy-visual .docs-wall__item {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+html.legacy-visual:not(.dark) .docs-wall__item {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* ------- release notes overlay ------- */
+html.legacy-visual .release-notes {
+  background:
+    radial-gradient(ellipse 58% 52% at 50% 36%, rgba(241, 90, 129, 0.15), transparent 70%),
+    radial-gradient(ellipse 42% 36% at 80% 78%, rgba(244, 202, 164, 0.09), transparent 72%),
+    rgba(3, 1, 2, 0.74);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  backdrop-filter: blur(14px) saturate(130%);
+}
+
+html.legacy-visual:not(.dark) .release-notes {
+  background:
+    radial-gradient(ellipse 58% 52% at 50% 36%, rgba(208, 42, 88, 0.12), transparent 70%),
+    radial-gradient(ellipse 42% 36% at 80% 78%, rgba(181, 115, 69, 0.09), transparent 72%),
+    rgba(42, 18, 24, 0.4);
+}
+
+html.legacy-visual .release-notes__panel {
+  border-radius: 26px;
+  background: linear-gradient(160deg, #1a1015, #0a0608);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 60px 160px -40px rgba(0, 0, 0, 0.96);
+}
+
+html.legacy-visual:not(.dark) .release-notes__panel {
+  background: linear-gradient(160deg, #fffdfb, #fff4ee);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 40px 120px -48px rgba(74, 18, 32, 0.42),
+    0 0 0 8px rgba(255, 255, 255, 0.1);
+}
+
+html.legacy-visual .release-notes__brand {
+  background:
+    radial-gradient(ellipse 110% 70% at 12% -6%, rgba(241, 90, 129, 0.28), transparent 64%),
+    radial-gradient(ellipse 82% 60% at 94% 108%, rgba(244, 202, 164, 0.16), transparent 70%),
+    linear-gradient(180deg, #1c1015, #08050a);
+}
+
+html.legacy-visual .release-notes__scan {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background: radial-gradient(ellipse 70% 44% at 50% 46%, rgba(241, 90, 129, 0.18), transparent 70%);
+}
+
+html.legacy-visual .release-notes__tear {
+  display: block;
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 34%;
+  z-index: 2;
+  height: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0 8%,
+    rgba(241, 90, 129, 0.8) 8% 38%,
+    rgba(255, 255, 255, 0.14) 38% 44%,
+    transparent 44% 52%,
+    rgba(134, 224, 168, 0.55) 52% 78%,
+    transparent 78%
+  );
+  box-shadow:
+    0 6px 0 rgba(241, 90, 129, 0.16),
+    0 -8px 0 rgba(134, 224, 168, 0.12);
+  animation: release-notes-tear 0.55s steps(3, end) 0.9s both;
+}
+
+html.legacy-visual .release-notes__brand-dot,
+html.legacy-visual .release-notes__pulse {
+  border-radius: 50%;
+}
+
+html.legacy-visual .release-notes__brand-dot {
+  box-shadow: 0 0 10px rgba(241, 90, 129, 0.9);
+  animation: release-notes-pulse 2.6s ease-in-out infinite;
+}
+
+html.legacy-visual .release-notes__pulse {
+  box-shadow: 0 0 9px rgba(var(--glow), 0.85);
+  animation: release-notes-pulse 2.6s ease-in-out infinite;
+}
+
+html.legacy-visual .release-notes__close {
+  border-radius: 50%;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+html.legacy-visual .release-notes__version-chip {
+  border-color: rgba(241, 90, 129, 0.3);
+  border-radius: 999px;
+}

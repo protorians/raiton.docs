@@ -128,7 +128,7 @@ export function DocsShell({
       </div>
 
       <div className="border-t border-[var(--border)] p-4">
-        <div className="glass rounded-xl p-3">
+        <div className="glass rounded-lg p-3">
           <p className="text-[11px] font-semibold text-[var(--fg)]">{messages.docs.issueTitle}</p>
           <p className="mt-1 text-[11px] leading-relaxed text-[var(--muted)]">
             {messages.docs.issueBody}
@@ -148,11 +148,11 @@ export function DocsShell({
 
   return (
     <div className="site-container">
-      <div className="sticky top-[4.2rem] z-30 flex items-center gap-3 border-b border-[var(--border)] bg-[var(--header)] px-1 py-2.5 backdrop-blur-xl lg:hidden">
+      <div className="sticky top-[4.2rem] z-30 flex items-center gap-3 border-b border-[var(--border)] bg-[var(--bg)] px-1 py-2.5 lg:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--panel)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--fg)]"
+          className="inline-flex items-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--panel)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--fg)]"
         >
           <Menu className="h-4 w-4" />
           {messages.docs.menu}
@@ -173,7 +173,7 @@ export function DocsShell({
       {open && (
         <div className="fixed inset-0 z-[80] lg:hidden">
           <div
-            className="absolute inset-0 bg-[rgba(5,1,3,.68)] backdrop-blur-sm"
+            className="absolute inset-0 bg-[rgba(5,1,3,.68)]"
             onClick={() => setOpen(false)}
           />
           <div className="absolute inset-y-0 left-0 w-[min(86vw,320px)] overflow-y-auto border-r border-[var(--border)] bg-[var(--panel-solid)] shadow-2xl">

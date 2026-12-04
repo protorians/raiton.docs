@@ -149,7 +149,7 @@ export async function DocPage({
             </div>
           )}
 
-          <details className="glass mt-6 rounded-xl p-4 xl:hidden">
+          <details className="glass mt-6 rounded-lg p-4 xl:hidden">
             <summary className="cursor-pointer text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
               {messages.docs.onThisPage}
             </summary>
@@ -186,7 +186,7 @@ export async function DocPage({
             {previous ? (
               <Link
                 href={localizePath(locale, `/docs/${version.id}/${previous.slug}`)}
-                className="glass spotlight group rounded-xl p-4 transition-colors hover:border-[var(--accent)]" data-spotlight
+                className="glass spotlight group rounded-lg p-4 transition-colors hover:border-[var(--accent)]" data-spotlight
               >
                 <span className="flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[var(--faint)]">
                   <ChevronLeft className="h-3.5 w-3.5" /> {messages.docs.previous}
@@ -201,7 +201,7 @@ export async function DocPage({
             {next && (
               <Link
                 href={localizePath(locale, `/docs/${version.id}/${next.slug}`)}
-                className="glass spotlight group rounded-xl p-4 text-right transition-colors hover:border-[var(--accent)] sm:col-start-2" data-spotlight
+                className="glass spotlight group rounded-lg p-4 text-right transition-colors hover:border-[var(--accent)] sm:col-start-2" data-spotlight
               >
                 <span className="flex items-center justify-end gap-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[var(--faint)]">
                   {messages.docs.next} <ChevronRight className="h-3.5 w-3.5" />

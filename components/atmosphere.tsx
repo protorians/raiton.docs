@@ -12,9 +12,13 @@ type Star = {
   depth: number;
 };
 
+function isLegacy() {
+  return document.documentElement.classList.contains("legacy-visual");
+}
+
 /**
- * One fixed sky behind every page. Very low cost: 50-150 dots, capped DPR,
- * paused when the tab is hidden, drawn once when motion is reduced.
+ * Legacy night sky. The aurora, grain and stars are display:none unless the
+ * footer toggle turns on `.legacy-visual`; the canvas only animates then.
  */
 export function Atmosphere() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -67,7 +71,7 @@ export function Atmosphere() {
         context.fill();
       }
 
-      if (!reduced.matches && visible) {
+      if (!reduced.matches && visible && isLegacy()) {
         pointer.x += (pointer.tx - pointer.x) * 0.045;
         pointer.y += (pointer.ty - pointer.y) * 0.045;
         frame = window.requestAnimationFrame(draw);
@@ -81,7 +85,7 @@ export function Atmosphere() {
 
     const onVisibility = () => {
       visible = document.visibilityState === "visible";
-      if (visible && !reduced.matches) {
+      if (visible && !reduced.matches && isLegacy()) {
         window.cancelAnimationFrame(frame);
         frame = window.requestAnimationFrame(draw);
       }
@@ -89,14 +93,20 @@ export function Atmosphere() {
 
     const restart = () => {
       window.cancelAnimationFrame(frame);
+      if (!isLegacy()) {
+        context.clearRect(0, 0, width, height);
+        return;
+      }
       resize();
       frame = window.requestAnimationFrame(draw);
     };
 
     resize();
-    frame = window.requestAnimationFrame(draw);
+    restart();
     window.addEventListener("resize", restart);
     window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("raiton:visual-style", restart);
+    window.addEventListener("storage", restart);
     document.addEventListener("visibilitychange", onVisibility);
     reduced.addEventListener("change", restart);
 
@@ -104,6 +114,8 @@ export function Atmosphere() {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", restart);
       window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("raiton:visual-style", restart);
+      window.removeEventListener("storage", restart);
       document.removeEventListener("visibilitychange", onVisibility);
       reduced.removeEventListener("change", restart);
     };

@@ -20,7 +20,7 @@ export function VersionSwitcher({ compact = false }: { compact?: boolean }) {
 
   return (
     <label
-      className={`relative inline-flex items-center rounded-full border border-[var(--border)] bg-[rgba(255,255,255,.05)] text-[12px] font-medium text-[var(--muted)] transition-colors hover:border-[var(--accent)] ${
+      className={`relative inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--panel-solid)] text-[12px] font-medium text-[var(--muted)] transition-colors hover:border-[var(--accent)] ${
         compact ? "h-8 pl-3 pr-7" : "h-9 pl-3.5 pr-8"
       }`}
       title={messages.common.version}

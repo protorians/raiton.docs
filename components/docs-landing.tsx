@@ -141,7 +141,7 @@ export function DocsLanding({
                 <Link
                   key={slug}
                   href={localizePath(locale, `/docs/${version.id}/${slug}`)}
-                  className="group flex items-start gap-3.5 glass spotlight rounded-xl p-4 transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-card"
+                  className="group flex items-start gap-3.5 glass spotlight rounded-lg p-4 transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-[var(--accent)]"
                   data-spotlight
                   data-reveal
                 >
@@ -174,7 +174,7 @@ export function DocsLanding({
               return (
                 <div
                   key={section.id}
-                  className="glass spotlight rounded-xl p-5"
+                  className="glass spotlight rounded-lg p-5"
                   data-spotlight
                   data-reveal
                 >
@@ -226,7 +226,7 @@ export function DocsLanding({
       </section>
 
       <section className="mt-14 grid gap-5 lg:grid-cols-[1.1fr_.9fr]">
-        <div className="glass rounded-2xl p-6" data-reveal>
+        <div className="glass rounded-lg p-6" data-reveal>
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-[var(--accent)]" />
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--faint)]">
@@ -253,7 +253,7 @@ export function DocsLanding({
           </Link>
         </div>
 
-        <div className="glass rounded-2xl p-6" data-reveal>
+        <div className="glass rounded-lg p-6" data-reveal>
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--faint)]">
             {t.allVersions}
           </p>

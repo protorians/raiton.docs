@@ -19,7 +19,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
           <span className="text-[18px] font-bold leading-none tracking-[-0.035em] text-[var(--fg)]">
             raiton
           </span>
-          <span className="hidden rounded-full border border-[var(--border)] bg-[rgba(255,255,255,.05)] px-1.5 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)] sm:inline-flex">
+          <span className="hidden rounded-md border border-[var(--border)] bg-[var(--panel-solid)] px-1.5 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)] sm:inline-flex">
             docs
           </span>
         </span>

@@ -57,21 +57,14 @@ export function HeroSignal() {
   const stage = STAGES[active];
 
   return (
-    <div className="glass relative overflow-hidden rounded-[26px] p-5 sm:p-7">
-      <div
-        className="pointer-events-none absolute -right-24 -top-32 h-72 w-72 rounded-full blur-3xl"
-        style={{ background: "rgba(241,90,129,.18)" }}
-        aria-hidden
-      />
-      <div className="pointer-events-none absolute -bottom-32 -left-24 h-64 w-64 rounded-full bg-[rgba(244,202,164,.16)] blur-3xl" aria-hidden />
-
+    <div className="glass relative overflow-hidden rounded-lg p-5 sm:p-7">
       <div className="relative flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="kick">
             <Activity className="h-3.5 w-3.5" /> Le signal Raiton
           </p>
           <h2 className="mt-2 text-balance text-[21px] font-semibold tracking-[-0.03em] sm:text-[25px]">
-            Une requête. Toute la chaîne s&apos;allume.
+            Une requête, cinq étapes typées.
           </h2>
         </div>
         <button
@@ -108,9 +101,9 @@ export function HeroSignal() {
                 className="group flex min-w-0 flex-col items-center gap-2.5 text-center"
               >
                 <span
-                  className={`relative block h-[13px] w-[13px] rounded-full border transition-[background-color,border-color,box-shadow] duration-300 ${
+                  className={`relative block h-[13px] w-[13px] rounded-sm border transition-[background-color,border-color] duration-300 ${
                     isActive
-                      ? "border-[var(--accent)] bg-[var(--accent)] shadow-[0_0_0_5px_rgba(241,90,129,.18),0_0_18px_rgba(241,90,129,.65)]"
+                      ? "border-[var(--accent)] bg-[var(--accent)]"
                       : isPast
                         ? "border-[rgba(241,90,129,.5)] bg-[rgba(241,90,129,.5)]"
                         : "border-[var(--border-strong)] bg-[var(--bg)] group-hover:border-[var(--accent)]"
@@ -145,7 +138,7 @@ export function HeroSignal() {
         </div>
         <pre
           key={stage.key}
-          className="animate-fade-up overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--code-bg)] p-3.5 font-mono text-[11px] leading-[1.7] text-[var(--fg-soft)] sm:text-[11.5px]"
+          className="animate-fade-up overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--code-bg)] p-3.5 font-mono text-[11px] leading-[1.7] text-[var(--fg-soft)] sm:text-[11.5px]"
         >
           <code>{stage.code}</code>
         </pre>

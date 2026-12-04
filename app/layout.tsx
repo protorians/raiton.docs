@@ -11,6 +11,7 @@ import { SplashScreen } from "@/components/splash-screen";
 import { DEFAULT_LOCALE } from "@/lib/i18n";
 import { BASE_PATH, SITE, getSiteCopy } from "@/lib/site";
 import "./globals.css";
+import "./legacy.css";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://raiton.protorians.dev").replace(/\/$/, "");
 const metadataBase = new URL(`${siteUrl}${BASE_PATH}`);
@@ -70,6 +71,16 @@ const themeScript = `
       var stored = localStorage.getItem('raiton-theme');
       var dark = stored ? stored === 'dark' : true;
       document.documentElement.classList.toggle('dark', dark);
+    } catch (e) {}
+  })();
+`;
+
+const visualScript = `
+  (function () {
+    try {
+      if (localStorage.getItem('raiton-visual-style') === 'legacy') {
+        document.documentElement.classList.add('legacy-visual');
+      }
     } catch (e) {}
   })();
 `;
@@ -145,6 +156,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang={DEFAULT_LOCALE} suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: visualScript }} />
         <script dangerouslySetInnerHTML={{ __html: splashScript }} />
         <script dangerouslySetInnerHTML={{ __html: localeScript }} />
         <noscript>

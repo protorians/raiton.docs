@@ -135,6 +135,10 @@ const fr = {
     license: "Licence {license}.",
     designedWith: "Conçu avec",
     by: "par",
+    visualStyle: "Style visuel",
+    visualStyleAria: "Choisir le style visuel du site",
+    visualStyleCurrent: "Flat",
+    visualStyleLegacy: "Glossy",
     columns: {
       documentation: "Documentation",
       reference: "Référence",
@@ -634,6 +638,10 @@ const en: Messages = {
     license: "{license} License.",
     designedWith: "Designed with",
     by: "by",
+    visualStyle: "Visual style",
+    visualStyleAria: "Choose the site's visual style",
+    visualStyleCurrent: "Flat",
+    visualStyleLegacy: "Glossy",
     columns: {
       documentation: "Documentation",
       reference: "Reference",
