@@ -222,8 +222,8 @@ const fr = {
       "Des contrôleurs lisibles, une injection de dépendances explicite, des contrats qui alimentent la validation, OpenAPI et le client typé. Tout le nécessaire pour livrer une API TypeScript sans assembler dix bibliothèques.",
     descriptionArchived:
       "Retrouvez les concepts, le CLI, les fonctionnalités et la référence API tels qu'ils existaient dans Raiton {version}. Les pages introduites plus tard ne figurent pas dans cette archive.",
-    startCta: "Démarrer en 5 minutes",
-    exploreCli: "Explorer le CLI",
+    startCta: "Ouvrir le démarrage rapide",
+    exploreCli: "Voir les commandes CLI",
     pagesCount: "{count} pages · {version}",
     archiveNotice:
       "Vous consultez la documentation archivée de Raiton {version}. Les nouvelles fonctionnalités peuvent ne pas y figurer.",
@@ -250,12 +250,13 @@ const fr = {
       "Raiton est un framework backend TypeScript modulaire : injection de dépendances, contrôleurs, contrats schema-first, MCP, événements typés, authentification Passport, GraphQL, files BullMQ, CQRS, scheduler et observabilité. Optimisé pour Bun, compatible Node.js et Deno.",
     hero: {
       beta: "beta",
-      titleFirst: "Le backend TypeScript,",
-      titleSecond: "sans cérémonie.",
-      lede: "Contrôleurs, injection de dépendances, contrats, MCP, événements typés, authentification, GraphQL, files de jobs et CQRS. Un seul framework, trois runtimes, zéro magie inutile.",
-      start: "Commencer",
-      github: "Voir sur GitHub",
-      installNote: "Fonctionne aussi avec npm, pnpm et Deno. TypeScript 5+.",
+      definition:
+        "Raiton est un framework TypeScript pour les équipes qui construisent des API et des backends sans assembler une pile de bibliothèques.",
+      titleFirst: "Décrivez le contrat.",
+      titleSecond: "Raiton livre l’API.",
+      start: "Créer une API en 5 min",
+      github: "Lire le code source",
+      installNote: "Les trois runtimes exécutent le même contrôleur.",
     },
     proof: [
       {
@@ -276,10 +277,9 @@ const fr = {
       },
     ],
     featuresSection: {
-      eyebrow: "02 / Surface",
-      title: "Tout ce qu’une API attend. Rien de plus.",
-      lede: "Raiton assemble les briques indispensables d’un backend TypeScript derrière une API cohérente, typée et documentée. Vous gardez le contrôle sur chaque couche.",
-      cta: "Lire la documentation",
+      eyebrow: "Capacités",
+      title: "Tout ce qu’une API attend.",
+      cta: "Lire les pages de référence",
       mapLabel: "Carte du framework",
       coreLabel: "Raiton core",
       modulesLabel: "{count} capacités",
@@ -356,7 +356,7 @@ const fr = {
         key: "runtimes",
         title: "Bun-first, trois runtimes",
         description:
-          "Bun.serve natif en production, adaptateurs Node.js et Deno complets. Le même contrôleur, le même bootstrap, le même comportement.",
+          "Bun.serve natif en production, adaptateurs Node.js et Deno complets.",
         tag: "Runtime",
         pills: ["Bun", "Node.js", "Deno"],
         wide: true,
@@ -365,14 +365,14 @@ const fr = {
         key: "injection",
         title: "Injection explicite",
         description:
-          "Singletons, transients, cycles onInit/onMount/onUnmount et détection des dépendances circulaires. Rien d’implicite.",
+          "Singletons, transients, cycles onInit/onMount/onUnmount et détection des dépendances circulaires.",
         tag: "Architecture",
       },
       {
         key: "contracts",
         title: "Contrats schema-first",
         description:
-          "Une définition TypeBox alimente la validation runtime, les types TypeScript, OpenAPI et le client généré. Une seule source de vérité.",
+          "Une définition TypeBox alimente la validation runtime, les types TypeScript, OpenAPI et le client généré.",
         tag: "Contrats",
       },
       {
@@ -388,14 +388,14 @@ const fr = {
         key: "scheduler",
         title: "Scheduler et files",
         description:
-          "Cron, intervalles, tâches nommées et backends mémoire, Redis ou RabbitMQ. HMR et injection de dépendances inclus.",
+          "Cron, intervalles, tâches nommées et backends mémoire, Redis ou RabbitMQ.",
         tag: "Jobs",
       },
       {
         key: "events",
         title: "Événements typés",
         description:
-          "Contrats TypeBox, abonnés injectables et transports mémoire, Redis Streams ou RabbitMQ. Retries, DLQ, idempotence, ordre par clé et outbox pour les traitements fiables.",
+          "Contrats TypeBox, abonnés injectables et transports mémoire, Redis Streams ou RabbitMQ. Retries, DLQ, idempotence, ordre par clé et outbox.",
         tag: "Événements",
         pills: ["defineEvent", "DLQ", "outbox"],
         wide: true,
@@ -404,7 +404,7 @@ const fr = {
         key: "observability",
         title: "Observabilité opt-in",
         description:
-          "Corrélation, métriques Prometheus, traces OTLP et arrêt gracieux. Désactivée, elle n’ajoute aucun coût sur le chemin chaud.",
+          "Corrélation, métriques Prometheus, traces OTLP et arrêt gracieux.",
         tag: "Production",
         pills: ["Prometheus", "OTLP", "health"],
         wide: true,
@@ -470,7 +470,7 @@ const fr = {
         key: "agents",
         title: "Agents et IA",
         description:
-          "Fournisseurs IA, agents décorés ou programmatiques, outils, mémoire et guardrails. Les agents sont exposés dans le manifeste.",
+          "Fournisseurs IA, agents décorés ou programmatiques, outils, mémoire et guardrails.",
         tag: "IA",
         pills: ["providers", "tools", "guardrails"],
         wide: true,
@@ -501,17 +501,17 @@ const fr = {
       },
     ],
     codeSection: {
-      title: "Déclaratif, typé, sans surprise.",
+      title: "Le contrat valide, documente et type.",
       lede: "Un contrôleur se lit comme la route qu’il décrit. Le contrat alimente la validation et la documentation sans duplication.",
-      cta: "Construire une API complète",
+      cta: "Coder l’exemple complet",
       local: "Puis, en local :",
       hmr: "HMR sur les contrôleurs, services, sockets, MCP et jobs.",
     },
     lifecycle: {
       eyebrow: "Le cycle complet",
       title: "Du premier fichier au premier déploiement.",
-      lede: "Le CLI couvre l’onboarding, la génération de code, le diagnostic, les contrats et la génération de client. Les commandes machine renvoient un JSON stable, les erreurs un code de sortie prévisible.",
-      cta: "Explorer le CLI",
+      lede: "Le CLI crée le projet, génère le code, diagnostique et produit l’OpenAPI et le client. Les commandes machine renvoient un JSON stable.",
+      cta: "Voir les commandes CLI",
       items: [
         {
           key: "create",
@@ -534,45 +534,11 @@ const fr = {
         },
       ],
     },
-    startSection: {
-      eyebrow: "Documentation",
-      title: "Par où commencer ?",
-      cta: "Toute la documentation",
-      items: [
-        {
-          key: "quickstart",
-          slug: "quickstart",
-          title: "Démarrage rapide",
-          detail: "Serveur en 5 minutes",
-        },
-        {
-          key: "application",
-          slug: "application",
-          title: "Application & cycle de vie",
-          detail: "Application, routes, DI",
-        },
-        {
-          key: "contracts",
-          slug: "contracts",
-          title: "Contrats",
-          detail: "Validation, OpenAPI, SDK",
-        },
-        {
-          key: "decorators",
-          slug: "decorators",
-          title: "Référence",
-          detail: "Décorateurs et API core",
-        },
-      ],
-      wallFooter: "{count} pages · {version} · une seule source",
-    },
     release: {
       readNotes: "Lire les notes de version",
-      readyEyebrow: "Prêt à construire ?",
-      readyTitle: "Votre première API tourne avant la pause café.",
-      readyBody:
-        "Un projet complet, un serveur qui répond, des tests qui passent. Ensuite, vous décidez de la base de données.",
-      start: "Démarrer",
+      readyEyebrow: "Nouveau projet",
+      readyTitle: "Un projet testé, en une commande.",
+      start: "Créer le projet",
       command: "bun raiton new my-api --yes",
     },
   },
@@ -725,8 +691,8 @@ const en: Messages = {
       "Readable controllers, explicit dependency injection, and contracts that power validation, OpenAPI and the typed client. Everything you need to ship a TypeScript API without assembling ten libraries.",
     descriptionArchived:
       "Explore the concepts, CLI, features and API reference as they existed in Raiton {version}. Pages introduced later are not part of this archive.",
-    startCta: "Get started in 5 minutes",
-    exploreCli: "Explore the CLI",
+    startCta: "Open the quick start",
+    exploreCli: "See the CLI commands",
     pagesCount: "{count} pages · {version}",
     archiveNotice:
       "You are viewing the archived Raiton {version} documentation. New features may not be included.",
@@ -753,12 +719,13 @@ const en: Messages = {
       "Raiton is a modular TypeScript backend framework: dependency injection, controllers, schema-first contracts, MCP, typed events, Passport authentication, GraphQL, BullMQ queues, CQRS, scheduler and observability. Optimized for Bun, compatible with Node.js and Deno.",
     hero: {
       beta: "beta",
-      titleFirst: "The TypeScript backend,",
-      titleSecond: "without the ceremony.",
-      lede: "Controllers, dependency injection, contracts, MCP, typed events, authentication, GraphQL, job queues and CQRS. One framework, three runtimes, zero unnecessary magic.",
-      start: "Get started",
-      github: "View on GitHub",
-      installNote: "Also works with npm, pnpm and Deno. TypeScript 5+.",
+      definition:
+        "Raiton is a TypeScript framework for teams building APIs and backends without assembling a stack of libraries.",
+      titleFirst: "Describe the contract.",
+      titleSecond: "Raiton ships the API.",
+      start: "Create an API in 5 min",
+      github: "Read the source",
+      installNote: "The same controller runs on all three runtimes.",
     },
     proof: [
       {
@@ -779,10 +746,9 @@ const en: Messages = {
       },
     ],
     featuresSection: {
-      eyebrow: "02 / Surface",
-      title: "Everything an API expects. Nothing more.",
-      lede: "Raiton brings the essential building blocks of a TypeScript backend together behind one coherent, typed and documented API. You stay in control of every layer.",
-      cta: "Read the documentation",
+      eyebrow: "Capabilities",
+      title: "Everything an API expects.",
+      cta: "Read the reference pages",
       mapLabel: "Framework map",
       coreLabel: "Raiton core",
       modulesLabel: "{count} capabilities",
@@ -859,7 +825,7 @@ const en: Messages = {
         key: "runtimes",
         title: "Bun-first, three runtimes",
         description:
-          "Native Bun.serve in production, complete Node.js and Deno adapters. The same controller, the same bootstrap, the same behaviour.",
+          "Native Bun.serve in production, complete Node.js and Deno adapters.",
         tag: "Runtime",
         pills: ["Bun", "Node.js", "Deno"],
         wide: true,
@@ -868,14 +834,14 @@ const en: Messages = {
         key: "injection",
         title: "Explicit injection",
         description:
-          "Singletons, transients, onInit/onMount/onUnmount cycles and circular dependency detection. Nothing implicit.",
+          "Singletons, transients, onInit/onMount/onUnmount cycles and circular dependency detection.",
         tag: "Architecture",
       },
       {
         key: "contracts",
         title: "Schema-first contracts",
         description:
-          "A single TypeBox definition powers runtime validation, TypeScript types, OpenAPI and the generated client. One source of truth.",
+          "A single TypeBox definition powers runtime validation, TypeScript types, OpenAPI and the generated client.",
         tag: "Contracts",
       },
       {
@@ -891,14 +857,14 @@ const en: Messages = {
         key: "scheduler",
         title: "Scheduler and queues",
         description:
-          "Cron, intervals, named tasks and in-memory, Redis or RabbitMQ backends. HMR and dependency injection included.",
+          "Cron, intervals, named tasks and in-memory, Redis or RabbitMQ backends.",
         tag: "Jobs",
       },
       {
         key: "events",
         title: "Typed events",
         description:
-          "TypeBox contracts, injectable subscribers and memory, Redis Streams or RabbitMQ transports. Retries, DLQ, idempotency, key ordering and outbox for reliable processing.",
+          "TypeBox contracts, injectable subscribers and memory, Redis Streams or RabbitMQ transports. Retries, DLQ, idempotency, key ordering and outbox.",
         tag: "Events",
         pills: ["defineEvent", "DLQ", "outbox"],
         wide: true,
@@ -907,7 +873,7 @@ const en: Messages = {
         key: "observability",
         title: "Opt-in observability",
         description:
-          "Correlation, Prometheus metrics, OTLP traces and graceful shutdown. Disabled by default, it adds no cost to the hot path.",
+          "Correlation, Prometheus metrics, OTLP traces and graceful shutdown.",
         tag: "Production",
         pills: ["Prometheus", "OTLP", "health"],
         wide: true,
@@ -973,7 +939,7 @@ const en: Messages = {
         key: "agents",
         title: "Agents and AI",
         description:
-          "AI providers, decorated or programmatic agents, tools, memory and guardrails. Agents are exposed in the manifest.",
+          "AI providers, decorated or programmatic agents, tools, memory and guardrails.",
         tag: "AI",
         pills: ["providers", "tools", "guardrails"],
         wide: true,
@@ -1004,17 +970,17 @@ const en: Messages = {
       },
     ],
     codeSection: {
-      title: "Declarative, typed, no surprises.",
+      title: "The contract validates, documents and types.",
       lede: "A controller reads like the route it describes. The contract drives validation and documentation without duplication.",
-      cta: "Build a complete API",
+      cta: "Build the full example",
       local: "Then, locally:",
       hmr: "HMR across controllers, services, sockets, MCP and jobs.",
     },
     lifecycle: {
       eyebrow: "The full cycle",
       title: "From the first file to the first deployment.",
-      lede: "The CLI covers onboarding, code generation, diagnostics, contracts and client generation. Machine commands return stable JSON, and errors return predictable exit codes.",
-      cta: "Explore the CLI",
+      lede: "The CLI creates the project, generates code, runs diagnostics and produces the OpenAPI contract and typed client. Machine commands return stable JSON.",
+      cta: "See the CLI commands",
       items: [
         {
           key: "create",
@@ -1037,45 +1003,11 @@ const en: Messages = {
         },
       ],
     },
-    startSection: {
-      eyebrow: "Documentation",
-      title: "Where should you start?",
-      cta: "All documentation",
-      items: [
-        {
-          key: "quickstart",
-          slug: "quickstart",
-          title: "Quick start",
-          detail: "A server in 5 minutes",
-        },
-        {
-          key: "application",
-          slug: "application",
-          title: "Application & lifecycle",
-          detail: "Application, routes, DI",
-        },
-        {
-          key: "contracts",
-          slug: "contracts",
-          title: "Contracts",
-          detail: "Validation, OpenAPI, SDK",
-        },
-        {
-          key: "decorators",
-          slug: "decorators",
-          title: "Reference",
-          detail: "Decorators and core API",
-        },
-      ],
-      wallFooter: "{count} pages · {version} · a single source",
-    },
     release: {
       readNotes: "Read the release notes",
-      readyEyebrow: "Ready to build?",
-      readyTitle: "Your first API runs before the coffee break.",
-      readyBody:
-        "A complete project, a server that responds, passing tests. Then you decide on the database.",
-      start: "Get started",
+      readyEyebrow: "New project",
+      readyTitle: "A tested project, in one command.",
+      start: "Create the project",
       command: "bun raiton new my-api --yes",
     },
   },

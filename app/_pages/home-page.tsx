@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import {
   ArrowRight,
-  Boxes,
   Check,
   Github,
   Rocket,
-  Sparkles,
   Terminal,
   Wand2,
   Zap,
@@ -31,13 +29,6 @@ const LIFECYCLE_ICONS = {
   create: Wand2,
   develop: Terminal,
   ship: Rocket,
-} as const;
-
-const START_ICONS = {
-  quickstart: Zap,
-  application: Boxes,
-  contracts: Sparkles,
-  decorators: Terminal,
 } as const;
 
 export function homeMetadata(locale: Locale): Metadata {
@@ -70,28 +61,23 @@ export async function HomePage({ locale }: { locale: Locale }) {
   const latest = getLatestVersion(locale);
   const v = latest.id;
 
-  const heroCode = await renderMarkdown(
-    `\`\`\`ts
-import {
-  Body, Controllable, Post,
-} from "raiton/framework"
-import { Input, Output, t } from "raiton/contracts"
+  const heroSnippet = `// users.controller.ts — one typed, validated POST route
+import { Body, Controllable, Post } from "raiton/framework"
+import { Input, Output, t, type Infer } from "raiton/contracts"
 
-const CreateUser = t.object({
-  email: t.string().email(),
-  name: t.string().min(2),
-})
+const CreateUser = t.object({ email: t.string().email() })
+const User = t.object({ id: t.string(), email: t.string() })
 
 @Controllable("/users")
 export class UsersController {
-  @Post("/")
-  @Input(CreateUser)
-  @Output(User)
-  create(@Body() input: CreateUser) {
-    return this.users.create(input)
+  @Post("/") @Input(CreateUser) @Output(User)
+  create(@Body() input: Infer<typeof CreateUser>) {
+    return { id: crypto.randomUUID(), ...input }
   }
-}
-\`\`\``,
+}`;
+
+  const heroCode = await renderMarkdown(
+    `\`\`\`ts\n${heroSnippet}\n\`\`\``,
     { version: v, locale, basePath: BASE_PATH, nightCode: true },
   );
 
@@ -149,35 +135,29 @@ export default async function main(thread: ThreadInterface) {
   const newSlugs = docs
     .filter((doc) => isNewInVersion(doc.since, latest))
     .map((doc) => doc.slug);
-  const titles = docs.map((doc) => doc.title);
-  const wallRows = [
-    titles.filter((_, index) => index % 3 === 0),
-    titles.filter((_, index) => index % 3 === 1),
-    titles.filter((_, index) => index % 3 === 2),
-  ];
 
   return (
     <div>
       <CodeCopy />
 
       {/* Arrival */}
-      <section
-        className="relative overflow-hidden border-b border-[var(--border)]"
-        data-parallax-root
-      >
-        <div className="absolute inset-0 hero-glow" aria-hidden />
-        <div className="absolute inset-0 hero-grid opacity-80" aria-hidden />
+      <section className="relative overflow-hidden border-b border-[var(--border)]">
+        <div className="legacy-only absolute inset-0 hero-glow" aria-hidden />
+        <div className="legacy-only absolute inset-0 hero-grid opacity-80" aria-hidden />
 
         <div className="site-container relative grid min-w-0 items-center gap-14 py-14 lg:grid-cols-[1.02fr_.98fr] lg:gap-10 lg:py-20">
           <div className="relative z-[2] min-w-0" data-reveal>
-            <div className="flex flex-wrap items-center gap-2">
+            <p className="mb-6 max-w-xl text-[13.5px] leading-relaxed text-[var(--fg-soft)]">
+              {home.hero.definition}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="version-pill" data-status="latest">
                 {latest.label} · {home.hero.beta}
               </span>
-              <span className="chip">Bun-first</span>
-              <span className="chip">Node.js</span>
-              <span className="chip">Deno</span>
-              <span className="chip">MIT</span>
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-[var(--faint)]">
+                Bun · Node.js · Deno · MIT
+              </span>
             </div>
 
             <h1 className="display-title mt-6 text-[2.55rem] sm:text-[3.9rem] lg:text-[4.35rem]">
@@ -185,10 +165,6 @@ export default async function main(thread: ThreadInterface) {
               <br />
               <span className="text-[var(--accent)]">{home.hero.titleSecond}</span>
             </h1>
-
-            <p className="lede mt-6 max-w-xl text-[16px] sm:text-[17px]">
-              {home.hero.lede}
-            </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
@@ -202,14 +178,14 @@ export default async function main(thread: ThreadInterface) {
               </a>
             </div>
 
-            <div className="glass mt-8 flex max-w-md items-center gap-2 rounded-xl p-1.5 pl-4">
+            <div className="mt-8 flex max-w-md items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--panel-solid)] p-1.5 pl-4">
               <span className="font-mono text-[13px] text-[var(--faint)]">$</span>
               <code className="flex-1 truncate font-mono text-[12.5px] text-[var(--fg-soft)]">
                 bun add raiton reflect-metadata
               </code>
               <CopyButton
                 value="bun add raiton reflect-metadata"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[var(--accent-soft)] px-3 py-2 text-[11.5px] font-medium text-[var(--accent-strong)] transition-colors hover:bg-[rgba(241,90,129,.2)]"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-soft)] px-3 py-2 text-[11.5px] font-medium text-[var(--accent-strong)] transition-colors hover:border-[var(--accent)]"
               />
             </div>
 
@@ -220,40 +196,29 @@ export default async function main(thread: ThreadInterface) {
           </div>
 
           <div className="relative mx-auto min-w-0 w-full max-w-full lg:max-w-[560px]">
-            <div
-              className="pointer-events-none absolute inset-x-[-12%] top-[-18%] bottom-[-10%] rounded-[50%] opacity-90 blur-3xl"
-              data-parallax
-              style={{ "--depth": 18 } as CSSProperties}
-              aria-hidden
-            >
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_58%_38%,rgba(241,90,129,.32),transparent_62%)]" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_28%_72%,rgba(244,202,164,.24),transparent_60%)]" />
-            </div>
-
-            <div data-parallax className="min-w-0" style={{ "--depth": 7 } as CSSProperties}>
-              <div className="hero-window glass-window relative max-w-full overflow-hidden rounded-[20px]">
-                <div className="flex items-center gap-2 border-b border-white/10 bg-white/[0.03] px-4 py-2.5">
-                  <span className="flex gap-1.5">
-                    <span className="block h-2 w-2 rounded-full bg-[#ff5f57]" />
-                    <span className="block h-2 w-2 rounded-full bg-[#febc2e]" />
-                    <span className="block h-2 w-2 rounded-full bg-[#28c840]" />
-                  </span>
-                  <span className="ml-1 font-mono text-[11px] text-white/55">
-                    users.controller.ts
-                  </span>
-                  <span className="ml-auto rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-white/45">
-                    ts
-                  </span>
-                </div>
-                <div
-                  className="code-night text-white/85"
-                  dangerouslySetInnerHTML={{ __html: heroCode.html }}
+            <div className="hero-window glass-window relative max-w-full overflow-hidden rounded-lg">
+              <div className="flex items-center gap-2 border-b border-white/10 bg-white/[0.03] px-4 py-2.5">
+                <span className="legacy-only-flex gap-1.5" aria-hidden>
+                  <span className="block h-2 w-2 rounded-full bg-[#ff5f57]" />
+                  <span className="block h-2 w-2 rounded-full bg-[#febc2e]" />
+                  <span className="block h-2 w-2 rounded-full bg-[#28c840]" />
+                </span>
+                <span className="font-mono text-[11px] text-white/55">
+                  users.controller.ts
+                </span>
+                <CopyButton
+                  value={heroSnippet}
+                  className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-[10px] text-white/55 transition-colors hover:border-white/25 hover:text-white/85"
                 />
               </div>
+              <div
+                className="code-night text-white/85"
+                dangerouslySetInnerHTML={{ __html: heroCode.html }}
+              />
             </div>
 
             <div
-              className="pointer-events-none absolute -left-4 -top-14 hidden rounded-xl border border-white/[0.14] bg-[rgba(24,13,17,.92)] px-3 py-2 shadow-[0_18px_40px_-18px_rgba(0,0,0,.9)] backdrop-blur-md sm:block"
+              className="legacy-only-sm hero-float pointer-events-none absolute -left-4 -top-14 hidden px-3 py-2 sm:block"
               data-parallax
               style={{ "--depth": 24 } as CSSProperties}
             >
@@ -264,7 +229,7 @@ export default async function main(thread: ThreadInterface) {
             </div>
 
             <div
-              className="pointer-events-none absolute -bottom-6 -right-3 hidden rounded-xl border border-white/[0.14] bg-[rgba(24,13,17,.86)] px-3 py-2 shadow-[0_18px_40px_-18px_rgba(0,0,0,.9)] backdrop-blur-md sm:block"
+              className="legacy-only-sm hero-float pointer-events-none absolute -bottom-6 -right-3 hidden px-3 py-2 sm:block"
               data-parallax
               style={{ "--depth": 30 } as CSSProperties}
             >
@@ -273,11 +238,11 @@ export default async function main(thread: ThreadInterface) {
             </div>
 
             <div
-              className="pointer-events-none absolute -bottom-3 left-10 flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-[rgba(24,13,17,.86)] px-3 py-1.5 shadow-[0_18px_40px_-18px_rgba(0,0,0,.9)] backdrop-blur-md"
+              className="legacy-only-sm legacy-flex hero-float pointer-events-none absolute -bottom-3 left-10 hidden items-center gap-1.5 px-3 py-1.5 sm:flex"
               data-parallax
               style={{ "--depth": 20 } as CSSProperties}
             >
-              <span className="h-1.5 w-1.5 animate-soft-pulse rounded-full bg-[#86e0a8]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#86e0a8]" />
               <span className="font-mono text-[10px] text-white/70">HMR connected</span>
             </div>
           </div>
@@ -292,7 +257,7 @@ export default async function main(thread: ThreadInterface) {
       </section>
 
       {/* Proof */}
-      <section className="border-y border-[var(--border)] bg-[rgba(255,235,240,.022)]">
+      <section className="border-y border-[var(--border)]">
         <div className="site-container grid divide-y divide-[var(--border)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
           {home.proof.map((item, index) => (
             <div
@@ -314,29 +279,26 @@ export default async function main(thread: ThreadInterface) {
         <div className="flex flex-wrap items-end justify-between gap-6" data-reveal>
           <div className="max-w-2xl">
             <p className="eyebrow">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden />
+              <span
+                className="legacy-only h-1.5 w-1.5 rounded-full bg-[var(--accent)]"
+                aria-hidden
+              />
               {home.featuresSection.eyebrow}
             </p>
             <h2 className="mt-3 text-balance text-[2rem] font-bold leading-[1.05] tracking-[-0.04em] sm:text-[2.6rem]">
               {home.featuresSection.title}
             </h2>
-            <p className="lede mt-4 text-[14.5px]">
-              {home.featuresSection.lede}
-            </p>
           </div>
 
           <div className="flex flex-col items-start gap-3 sm:items-end">
-            <div className="flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--panel)] px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-[var(--muted)]">
-                <span
-                  className="h-1.5 w-1.5 rounded-full bg-[var(--mint)] shadow-[0_0_10px_var(--mint)]"
-                  aria-hidden
-                />
+            <div className="flex flex-wrap items-center gap-3 font-mono text-[9.5px] uppercase tracking-[0.1em] text-[var(--faint)]">
+              <span>
                 {interpolate(home.featuresSection.modulesLabel, {
                   count: home.features.length,
                 })}
               </span>
-              <span className="chip font-mono">Bun · Node · Deno</span>
+              <span aria-hidden>·</span>
+              <span>Bun · Node · Deno</span>
             </div>
             <Link
               href={localizePath(locale, `/docs/${v}`)}
@@ -359,7 +321,7 @@ export default async function main(thread: ThreadInterface) {
       </section>
 
       {/* The code */}
-      <section className="border-y border-[var(--border)] bg-[rgba(255,235,240,.022)]">
+      <section className="border-y border-[var(--border)]">
         <div className="site-container py-16 lg:py-24">
           <div className="flex flex-wrap items-end justify-between gap-5" data-reveal>
             <div className="max-w-2xl">
@@ -382,17 +344,12 @@ export default async function main(thread: ThreadInterface) {
             ].map((snippet, index) => (
               <div
                 key={snippet.file}
-                className="glass-window overflow-hidden rounded-2xl"
+                className="glass-window overflow-hidden rounded-lg"
                 data-reveal
                 style={{ "--d": index } as CSSProperties}
               >
                 <div className="flex items-center gap-2 border-b border-white/10 bg-white/[0.03] px-4 py-2.5">
-                  <span className="flex gap-1.5">
-                    <span className="block h-2 w-2 rounded-full bg-[#ff5f57]/80" />
-                    <span className="block h-2 w-2 rounded-full bg-[#febc2e]/80" />
-                    <span className="block h-2 w-2 rounded-full bg-[#28c840]/80" />
-                  </span>
-                  <span className="ml-1 truncate font-mono text-[11px] text-white/55">
+                  <span className="truncate font-mono text-[11px] text-white/55">
                     {snippet.file}
                   </span>
                   <span className="ml-auto shrink-0 font-mono text-[9px] uppercase tracking-[0.1em] text-white/35">
@@ -404,14 +361,14 @@ export default async function main(thread: ThreadInterface) {
                     className="code-night max-h-[390px] overflow-y-auto text-white/85"
                     dangerouslySetInnerHTML={{ __html: snippet.html }}
                   />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#0a0609] to-transparent" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#0b0609] to-transparent" />
                 </div>
               </div>
             ))}
           </div>
 
           <div
-            className="glass mt-5 flex flex-wrap items-center gap-2 rounded-xl px-4 py-3"
+            className="glass mt-5 flex flex-wrap items-center gap-2 rounded-lg px-4 py-3"
             data-reveal
           >
             <Terminal className="h-4 w-4 text-[var(--accent)]" />
@@ -453,11 +410,11 @@ export default async function main(thread: ThreadInterface) {
               return (
                 <div
                   key={item.title}
-                  className="glass relative flex flex-col rounded-2xl p-5"
+                  className="glass relative flex flex-col rounded-lg p-5"
                   data-reveal
                   style={{ "--d": index } as CSSProperties}
                 >
-                  <span className="relative z-[1] inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--panel-solid)] text-[var(--accent-strong)]">
+                  <span className="relative z-[1] inline-flex h-9 w-9 items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--panel-solid)] text-[var(--accent-strong)]">
                     <Icon className="h-4 w-4" />
                   </span>
                   <h3 className="mt-4 text-[15px] font-semibold">{item.title}</h3>
@@ -474,86 +431,20 @@ export default async function main(thread: ThreadInterface) {
         </div>
       </section>
 
-      {/* Where to go */}
-      <section className="border-y border-[var(--border)] bg-[rgba(255,235,240,.022)]">
-        <div className="site-container py-16 lg:py-20">
-          <div className="flex flex-wrap items-end justify-between gap-4" data-reveal>
-            <div>
-              <p className="eyebrow">{home.startSection.eyebrow}</p>
-              <h2 className="mt-3 text-[2rem] font-bold tracking-[-0.04em]">
-                {home.startSection.title}
-              </h2>
-            </div>
-            <Link href={localizePath(locale, "/docs")} className="btn btn-glass">
-              {home.startSection.cta} <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {home.startSection.items.map((item, index) => {
-              const Icon = START_ICONS[item.key as keyof typeof START_ICONS] ?? Zap;
-              return (
-                <Link
-                  key={item.slug}
-                  href={localizePath(locale, `/docs/${v}/${item.slug}`)}
-                  className="spotlight glass group rounded-xl p-4 transition-colors hover:border-[color-mix(in_srgb,var(--accent)_28%,var(--border))]"
-                  data-spotlight
-                  data-reveal
-                  style={{ "--d": index } as CSSProperties}
-                >
-                  <Icon className="h-4 w-4 text-[var(--accent-strong)]" />
-                  <p className="mt-3 text-[13.5px] font-medium group-hover:text-[var(--accent-strong)]">
-                    {item.title}
-                  </p>
-                  <p className="mt-0.5 text-[11.5px] text-[var(--muted)]">{item.detail}</p>
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="mt-10" data-reveal>
-            <div className="docs-wall" aria-hidden>
-              <div className="docs-wall__plane">
-                {wallRows.map((row, rowIndex) => (
-                  <div
-                    key={rowIndex}
-                    className="docs-wall__row"
-                    style={
-                      {
-                        "--dur": `${74 + rowIndex * 9}s`,
-                        "--dir": rowIndex % 2 === 1 ? "reverse" : "normal",
-                      } as CSSProperties
-                    }
-                  >
-                    {[...row, ...row].map((title, index) => (
-                      <span key={`${title}-${index}`} className="docs-wall__item">
-                        {title}
-                      </span>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <p className="mt-1 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--faint)]">
-              {interpolate(home.startSection.wallFooter, {
-                count: docs.length,
-                version: latest.label,
-              })}
-            </p>
-          </div>
-        </div>
-      </section>
-
       {/* The release and the door */}
       <section className="site-container py-16 lg:py-20">
         <div className="grid gap-6 lg:grid-cols-[1.15fr_.85fr]">
-          <div className="glass rounded-2xl p-6 sm:p-8" data-reveal>
+          <div className="glass rounded-lg p-6 sm:p-8" data-reveal>
             <div className="flex flex-wrap items-center gap-2">
               <span className="version-pill" data-status="latest">
                 {latest.label} · {messages.common.latest}
               </span>
-              <span className="chip font-mono">{latest.tag}</span>
-              <span className="chip">{latest.released}</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--faint)]">
+                {latest.tag}
+              </span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--faint)]">
+                {latest.released}
+              </span>
             </div>
             <h2 className="mt-4 text-[1.6rem] font-bold tracking-[-0.035em]">
               {latest.headline}
@@ -561,30 +452,25 @@ export default async function main(thread: ThreadInterface) {
             <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-[var(--muted)]">
               {latest.summary}
             </p>
-            <ul className="mt-5 grid gap-2 sm:grid-cols-2">
-              {latest.highlights.map((highlight) => (
-                <li
-                  key={highlight}
-                  className="flex gap-2 text-[12.5px] leading-relaxed text-[var(--fg-soft)]"
-                >
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--mint)]" />
-                  {highlight}
-                </li>
-              ))}
-            </ul>
             <Link
               href={localizePath(locale, `/docs/${v}/releases`)}
-              className="mt-6 inline-flex items-center gap-1 text-[12.5px] font-medium text-[var(--accent-strong)]"
+              className="mt-4 inline-flex items-center gap-1 text-[12.5px] font-medium text-[var(--accent-strong)]"
             >
               {home.release.readNotes} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[linear-gradient(180deg,#1c1015,#0b0609)] p-8 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.14),0_60px_120px_-50px_rgba(0,0,0,.95)]">
-            <div className="orb absolute -right-10 -top-14 h-40 w-40 opacity-80 sm:-right-14 sm:-top-16 sm:h-52 sm:w-52" aria-hidden />
-            <div className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-[rgba(241,90,129,.22)] blur-3xl" aria-hidden />
+          <div className="release-panel relative overflow-hidden rounded-lg border border-[var(--border)] bg-[#100a0d] p-8 text-white">
             <div
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_88%_0%,rgba(10,4,7,.6),transparent_58%)]"
+              className="legacy-only orb absolute -right-10 -top-14 h-40 w-40 opacity-80 sm:-right-14 sm:-top-16 sm:h-52 sm:w-52"
+              aria-hidden
+            />
+            <div
+              className="release-glow legacy-only absolute -bottom-24 -left-16 h-64 w-64"
+              aria-hidden
+            />
+            <div
+              className="legacy-only pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_88%_0%,rgba(10,4,7,.6),transparent_58%)]"
               aria-hidden
             />
             <div className="relative">
@@ -594,13 +480,10 @@ export default async function main(thread: ThreadInterface) {
               <h2 className="mt-3 text-[1.7rem] font-bold leading-[1.1] tracking-[-0.035em]">
                 {home.release.readyTitle}
               </h2>
-              <p className="mt-3 text-[13px] leading-relaxed text-white/65">
-                {home.release.readyBody}
-              </p>
               <div className="mt-6 flex flex-wrap gap-2.5">
                 <Link
                   href={localizePath(locale, `/docs/${v}/quickstart`)}
-                  className="inline-flex h-10 items-center gap-2 rounded-full bg-[linear-gradient(180deg,#ff8fa8,#f15a81)] px-4 text-[12.5px] font-semibold text-[#2c0e17] shadow-[inset_0_1px_0_rgba(255,255,255,.7),0_8px_24px_-10px_rgba(241,90,129,.6)] transition-transform hover:-translate-y-0.5"
+                  className="inline-flex h-10 items-center gap-2 rounded-md bg-[#f15a81] px-4 text-[12.5px] font-semibold text-[#2c0e17] transition-colors hover:bg-[#ff8fa8]"
                 >
                   {home.release.start} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -608,7 +491,7 @@ export default async function main(thread: ThreadInterface) {
                   href={SITE.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-10 items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-4 text-[12.5px] font-medium text-white/90 transition-colors hover:border-white/40 hover:bg-white/[0.12]"
+                  className="inline-flex h-10 items-center gap-2 rounded-md border border-white/20 bg-transparent px-4 text-[12.5px] font-medium text-white/90 transition-colors hover:border-white/40"
                 >
                   <Github className="h-3.5 w-3.5" /> {messages.common.github}
                 </a>
